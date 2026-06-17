@@ -1,0 +1,13 @@
+node_modules
+.next
+.turbo
+.git
+.vercel
+*.log
+.env*
+!.env.example
+Dockerfile
+.dockerignore
+README.md
+out
+coverage

@@ -1,0 +1,133 @@
+services:
+  # ── Postgres 16 with pgvector ───────────────────────────────────────────
+  # Flyway migrations under backend/src/main/resources/db/migration auto-run
+  # on first backend startup. V24/V25 seed demo data (30 leads + units +
+  # tasks + visits etc.) so the app has something to look at immediately.
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sth-crm-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: sthcrm
+      POSTGRES_USER: sthcrm
+      POSTGRES_PASSWORD: sthcrm_dev
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sthcrm"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis 7 — caching, idempotency keys, refresh tokens ─────────────────
+  redis:
+    image: redis:7
+    container_name: sth-crm-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── RabbitMQ — async work (FCM fanout, transcription, AI analysis) ──────
+  # Management UI exposed on :15672 (login sthcrm / sthcrm_dev).
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: sth-crm-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: sthcrm
+      RABBITMQ_DEFAULT_PASS: sthcrm_dev
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # ── Spring Boot backend ─────────────────────────────────────────────────
+  # Builds from ./backend/Dockerfile (multi-stage Maven build → 21-jre).
+  # All provider switches default to "mock" so nothing dials/sends/charges
+  # external services unless you fill in real API keys below.
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sth-crm-backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      # Database — points at the postgres service above (NOT localhost)
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: sthcrm
+      DB_USER: sthcrm
+      DB_PASSWORD: sthcrm_dev
+
+      # JWT — change in production
+      JWT_SECRET: dev-jwt-secret-change-me-at-least-256-bits-for-production
+      JWT_ACCESS_EXPIRY_HOURS: 8
+      JWT_REFRESH_EXPIRY_DAYS: 30
+
+      # Redis + RabbitMQ — service names, not localhost
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: sthcrm
+      RABBITMQ_PASS: sthcrm_dev
+
+      # Server
+      SERVER_PORT: 8080
+      APP_BASE_URL: http://localhost:3000
+
+      # AWS S3 — disabled so KB indexer uses placeholder strings
+      AWS_S3_ENABLED: "false"
+      AWS_REGION: ap-south-1
+      AWS_S3_BUCKET: sth-crm-uploads
+
+      # Provider switches — ALL MOCK by default (no external calls, no costs)
+      TELEPHONY_PROVIDER: mock
+      TELEPHONY_WEBHOOK_BASE_URL: http://localhost:8080
+      WHATSAPP_PROVIDER: mock
+      WHATSAPP_WEBHOOK_BASE_URL: http://localhost:8080
+      EMAIL_PROVIDER: mock
+      EMAIL_FROM_ADDRESS: noreply@sthcrm.in
+      EMAIL_FROM_NAME: Sri Tirumala Housing
+      EMAIL_TRACKING_BASE_URL: http://localhost:8080
+      AI_STT_PROVIDER: mock
+      AI_LLM_PROVIDER: mock
+      AI_EMBEDDING_PROVIDER: mock
+
+      # If you want REAL providers, set these via a .env file alongside this
+      # docker-compose.yml — Docker Compose auto-loads it — and override the
+      # *_PROVIDER above:
+      #   ANTHROPIC_API_KEY=sk-ant-...
+      #   AI_LLM_PROVIDER=anthropic
+      # See backend/.env.example for the full list.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  pg_data:
+  redis_data:
+  rabbitmq_data:
