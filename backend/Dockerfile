@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.6
 
 # ---- Build stage: compile the Spring Boot fat-jar ----------------------------
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /workspace
 
 # Cache dependencies first by copying only the POM.
@@ -14,7 +14,7 @@ RUN mvn -B -q -DskipTests package \
  && mv target/$(ls target | grep -E 'sth-crm.*\.jar$' | head -1) target/app.jar
 
 # ---- Runtime stage: slim JRE on multi-arch (amd64 + arm64) --------------------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # curl is handy for healthchecks inside the container.
