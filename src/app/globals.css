@@ -1,0 +1,329 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* ─── STH-CRM Brand Palette ──────────────────────────────────────────
+   *  Anchor colors from the official brand guide:
+   *    --brand-red-600   #D51F2B   (Secondary — primary UI actions, brand)
+   *    --brand-yellow-400 #F1E71A  (Primary — highlights, accents, achievements)
+   *    --brand-navy-600  #252A57   (Premium — headers, admin chrome, hero)
+   *  Each scale is hand-tuned around its anchor so 600 hits the exact hex.
+   *  Pre-existing classes like bg-brand-red-50/600/700 keep working — only
+   *  the resolved color shifts to the new anchor.
+   */
+  --color-brand-red-50: #fdf2f3;
+  --color-brand-red-100: #fce4e6;
+  --color-brand-red-200: #f9c8cc;
+  --color-brand-red-300: #f49ba2;
+  --color-brand-red-400: #ec6470;
+  --color-brand-red-500: #e22f3e;
+  --color-brand-red-600: #d51f2b;   /* ← brand */
+  --color-brand-red-700: #b21822;
+  --color-brand-red-800: #93151c;
+  --color-brand-red-900: #7a141b;
+
+  --color-brand-yellow-50: #fefce4;
+  --color-brand-yellow-100: #fdf9bb;
+  --color-brand-yellow-200: #fcf38c;
+  --color-brand-yellow-300: #f8eb52;
+  --color-brand-yellow-400: #f1e71a;  /* ← brand */
+  --color-brand-yellow-500: #d9cf18;
+  --color-brand-yellow-600: #b8b016;
+  --color-brand-yellow-700: #978f13;
+  --color-brand-yellow-800: #786f10;
+  --color-brand-yellow-900: #5a530d;
+
+  --color-brand-navy-50: #f0f1f7;
+  --color-brand-navy-100: #d8dae8;
+  --color-brand-navy-200: #b1b5d1;
+  --color-brand-navy-300: #828aae;
+  --color-brand-navy-400: #555e8b;
+  --color-brand-navy-500: #353d6e;
+  --color-brand-navy-600: #252a57;   /* ← brand */
+  --color-brand-navy-700: #1d2247;
+  --color-brand-navy-800: #161a35;
+  --color-brand-navy-900: #0f1226;
+
+  --color-neutral-50: #fafaf9;
+  --color-neutral-100: #f5f5f4;
+  --color-neutral-200: #e7e5e4;
+  --color-neutral-300: #d6d3d1;
+  --color-neutral-400: #a8a29e;
+  --color-neutral-500: #78716c;
+  --color-neutral-600: #57534e;
+  --color-neutral-700: #44403c;
+  --color-neutral-800: #292524;
+  --color-neutral-900: #1c1917;
+
+  --color-success-50: #f0fdf4;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-600: #d97706;
+
+  --color-info-50: #eff6ff;
+  --color-info-600: #2563eb;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* shadcn semantic tokens → STH-CRM design system
+   * Primary = brand red (#D51F2B). Destructive uses a darker shade so it
+   * reads as "danger" not "brand". Accent uses navy-50 so hover states feel
+   * premium rather than red-shaded. Ring lightens to red-200 for focus.
+   */
+  --background: #fafaf9;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #d51f2b;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f4;
+  --secondary-foreground: #1c1917;
+  --muted: #f5f5f4;
+  --muted-foreground: #57534e;
+  --accent: #fdf2f3;
+  --accent-foreground: #93151c;
+  --destructive: #b21822;
+  --border: #e7e5e4;
+  --input: #d6d3d1;
+  --ring: #f9c8cc;
+
+  /* Charts — primary red + premium navy + neutral + supporting accents */
+  --chart-1: #d51f2b;   /* brand red */
+  --chart-2: #252a57;   /* brand navy */
+  --chart-3: #57534e;   /* neutral grey */
+  --chart-4: #16a34a;   /* success green */
+  --chart-5: #f1e71a;   /* brand yellow */
+
+  /* Sidebar — white with red active state (unchanged structurally) */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c1917;
+  --sidebar-primary: #d51f2b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fdf2f3;
+  --sidebar-accent-foreground: #93151c;
+  --sidebar-border: #e7e5e4;
+  --sidebar-ring: #f9c8cc;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+
+  /* Typography — Bricolage Grotesque for headings */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-bricolage), serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shimmer skeleton loading effect */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f5f5f4 25%, #e7e5e4 50%, #f5f5f4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Animated bar fill for score factors */
+@keyframes bar-fill {
+  from {
+    width: 0%;
+  }
+}
+
+.animate-bar-fill {
+  animation: bar-fill 0.6s ease-out forwards;
+}
+
+/* Badge pulse for notification dot */
+@keyframes badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.badge-pulse {
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+/* CSS tooltip for collapsed sidebar */
+.css-tooltip {
+  position: relative;
+}
+
+.css-tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 8px;
+  padding: 4px 10px;
+  background: #292524;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 50;
+}
+
+.css-tooltip:hover::after {
+  opacity: 1;
+}
+
+/* Marquee animation for logo bar */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Mentor chat — three-dot thinking indicator + blinking caret while text streams */
+@keyframes mentor-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes mentor-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ─── 21st.dev / react-bits motion primitives ─────────────────────── */
+
+/* Aurora background — drifting color clouds for hero sections. */
+@keyframes aurora {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-10%, 10%) scale(1.15); }
+  66%  { transform: translate(10%, -8%) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.aurora-blob {
+  animation: aurora 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Shiny text — metallic gradient sweep used on display headlines. */
+@keyframes shine {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.shiny-text {
+  animation: shine 6s linear infinite;
+}
+
+/* Border beam — glowing rim-light that travels around a card's perimeter. */
+@keyframes border-beam {
+  100% { offset-distance: 100%; }
+}
+
+.animate-border-beam {
+  animation: border-beam var(--duration, 8s) infinite linear;
+}
+
+/* gradient-radial utility (Tailwind 4 doesn't ship this by default). */
+.bg-gradient-radial {
+  background-image: radial-gradient(circle, var(--tw-gradient-stops));
+}
+
