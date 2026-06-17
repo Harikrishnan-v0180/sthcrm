@@ -1,0 +1,162 @@
+spring:
+  application:
+    name: sth-crm
+
+  servlet:
+    multipart:
+      # Stories cap at 100MB (videos); KB docs + call recordings fit in this too.
+      max-file-size: 105MB
+      max-request-size: 110MB
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sthcrm}
+    username: ${DB_USER:sthcrm}
+    password: ${DB_PASSWORD:sthcrm_dev}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: public
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:sthcrm}
+    password: ${RABBITMQ_PASSWORD:sthcrm_dev}
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    time-zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-key-change-in-production-min-256-bits-long-enough}
+    access-expiry-hours: ${JWT_ACCESS_EXPIRY_HOURS:8}
+    refresh-expiry-days: ${JWT_REFRESH_EXPIRY_DAYS:30}
+  login:
+    max-failed-attempts: 5
+    lockout-minutes: 15
+  otp:
+    length: 6
+    ttl-minutes: 5
+    max-attempts: 3
+  push:
+    fcm:
+      service-account-json: ${FCM_SERVICE_ACCOUNT_JSON:}
+      service-account-path: ${FCM_SERVICE_ACCOUNT_PATH:}
+  telephony:
+    provider: ${TELEPHONY_PROVIDER:mock}
+    webhook-base-url: ${TELEPHONY_WEBHOOK_BASE_URL:http://localhost:8080}
+    exotel:
+      sid: ${EXOTEL_SID:}
+      token: ${EXOTEL_TOKEN:}
+      subdomain: ${EXOTEL_SUBDOMAIN:}
+      caller-id: ${EXOTEL_CALLER_ID:}
+  whatsapp:
+    provider: ${WHATSAPP_PROVIDER:mock}
+    webhook-base-url: ${WHATSAPP_WEBHOOK_BASE_URL:http://localhost:8080}
+    aisensy:
+      api-key: ${AISENSY_API_KEY:}
+      partner-id: ${AISENSY_PARTNER_ID:}
+  email:
+    provider: ${EMAIL_PROVIDER:mock}
+    from-address: ${EMAIL_FROM_ADDRESS:noreply@sthcrm.in}
+    from-name: ${EMAIL_FROM_NAME:Sri Tirumala Housing}
+    tracking-base-url: ${EMAIL_TRACKING_BASE_URL:http://localhost:8080}
+    # Public base URL where /assets/brand/* logos resolve from. Embedded in
+    # outbound HTML so recipient mail clients can fetch them.
+    asset-base-url: ${EMAIL_ASSET_BASE_URL:http://localhost:8080}
+    # Public-facing app URL for "Open CRM" buttons in transactional emails.
+    app-base-url: ${APP_BASE_URL:http://localhost:3000}
+    sendgrid:
+      api-key: ${SENDGRID_API_KEY:}
+  ai:
+    stt:
+      provider: ${AI_STT_PROVIDER:mock}
+      deepgram:
+        api-key: ${DEEPGRAM_API_KEY:}
+      whisper:
+        api-key: ${WHISPER_API_KEY:}
+        base-url: ${WHISPER_BASE_URL:https://api.openai.com}
+    llm:
+      provider: ${AI_LLM_PROVIDER:mock}
+      anthropic:
+        api-key: ${ANTHROPIC_API_KEY:}
+        model: ${ANTHROPIC_MODEL:claude-sonnet-4-20250514}
+    embedding:
+      provider: ${AI_EMBEDDING_PROVIDER:mock}
+      openai:
+        api-key: ${OPENAI_API_KEY:}
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    kb:
+      chunk-size-chars: 2000
+      chunk-overlap-chars: 200
+      max-results: 5
+      max-file-size-mb: 50
+  aws:
+    # Static credentials (from backend/.env). Leave blank to fall back to the
+    # SDK default chain (useful in prod where an EC2/ECS role provides them).
+    access-key-id: ${AWS_ACCESS_KEY_ID:}
+    secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
+    s3:
+      enabled: ${AWS_S3_ENABLED:false}
+      region: ${AWS_REGION:ap-south-1}
+      bucket: ${AWS_S3_BUCKET:sth-crm-uploads}
+      recordings-prefix: call-recordings/
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Sentry — error + performance reporting.
+# Leave SENTRY_DSN unset to disable (the SDK is a no-op when there's no DSN).
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:prod}
+  release: ${SENTRY_RELEASE:}
+  # Capture 100% of errors, 10% of perf transactions in prod (tune later).
+  traces-sample-rate: ${SENTRY_TRACES_SAMPLE_RATE:0.1}
+  send-default-pii: false
+  logging:
+    minimum-event-level: warn
+    minimum-breadcrumb-level: info
+  # Don't ship spans for healthcheck pings or actuator probes.
+  ignored-spring-init: true
+  in-app-includes:
+    - in.thebotcompany.sthcrm

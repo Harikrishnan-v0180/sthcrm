@@ -65,7 +65,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
-    authApi.logout().catch(() => {});
+    authApi.logout().catch(() => { });
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');

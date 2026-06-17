@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sthcrm_test}
+    username: ${DB_USER:sthcrm}
+    password: ${DB_PASSWORD:sthcrm_dev}
+
+  flyway:
+    clean-disabled: false
+
+  # Don't try to connect to RabbitMQ in tests — no broker is up in CI and
+  # every @RabbitListener consumer spams "Connection refused" on startup.
+  # Publishers (RabbitTemplate.convertAndSend) still resolve but their
+  # transient errors are swallowed by the service layer.
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+      direct:
+        auto-startup: false
