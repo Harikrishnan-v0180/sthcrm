@@ -63,7 +63,7 @@ services:
       dockerfile: Dockerfile
     container_name: sth-crm-backend
     ports:
-      - "8080:8080"
+      - "8081:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -103,13 +103,13 @@ services:
 
       # Provider switches — ALL MOCK by default (no external calls, no costs)
       TELEPHONY_PROVIDER: mock
-      TELEPHONY_WEBHOOK_BASE_URL: http://localhost:8080
+      TELEPHONY_WEBHOOK_BASE_URL: http://localhost:8081
       WHATSAPP_PROVIDER: mock
-      WHATSAPP_WEBHOOK_BASE_URL: http://localhost:8080
+      WHATSAPP_WEBHOOK_BASE_URL: http://localhost:8081
       EMAIL_PROVIDER: mock
       EMAIL_FROM_ADDRESS: noreply@sthcrm.in
       EMAIL_FROM_NAME: Sri Tirumala Housing
-      EMAIL_TRACKING_BASE_URL: http://localhost:8080
+      EMAIL_TRACKING_BASE_URL: http://localhost:8081
       AI_STT_PROVIDER: mock
       AI_LLM_PROVIDER: mock
       AI_EMBEDDING_PROVIDER: mock
