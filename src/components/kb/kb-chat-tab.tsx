@@ -103,14 +103,14 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
   }
 
   return (
-    <div className="flex h-[600px] flex-col rounded-lg border border-neutral-200 bg-white">
+    <div className="flex h-[600px] flex-col rounded-lg border border-slate-200 bg-white">
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
-            <BookOpen className="mb-3 size-10 text-neutral-300" />
-            <p className="text-sm font-medium text-neutral-600">Ask about the project</p>
-            <p className="mt-1 max-w-sm text-xs text-neutral-400">
+            <BookOpen className="mb-3 size-10 text-slate-300" />
+            <p className="text-sm font-medium text-slate-600">Ask about the project</p>
+            <p className="mt-1 max-w-sm text-xs text-slate-400">
               Query the knowledge base to get answers from uploaded documents like brochures,
               pricing sheets, and FAQs.
             </p>
@@ -125,8 +125,8 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
                 <div
                   className={`max-w-[80%] rounded-lg px-4 py-3 ${
                     msg.role === 'user'
-                      ? 'bg-brand-red-600 text-white'
-                      : 'border border-neutral-200 bg-neutral-50 text-neutral-900'
+                      ? 'bg-rose-600 text-white'
+                      : 'border border-slate-200 bg-slate-50 text-slate-900'
                   }`}
                 >
                   {msg.role === 'user' ? (
@@ -137,22 +137,22 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
 
                   {/* Sources */}
                   {msg.sources && msg.sources.length > 0 && (
-                    <div className="mt-3 space-y-1.5 border-t border-neutral-200 pt-2">
-                      <p className="text-xs font-medium text-neutral-500">Sources:</p>
+                    <div className="mt-3 space-y-1.5 border-t border-slate-200 pt-2">
+                      <p className="text-xs font-medium text-slate-500">Sources:</p>
                       {msg.sources.map((src, idx) => (
                         <div
                           key={idx}
                           className="flex items-start gap-2 rounded bg-white p-2 text-xs"
                         >
-                          <FileText className="mt-0.5 size-3.5 shrink-0 text-neutral-400" />
+                          <FileText className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
                           <div className="min-w-0">
-                            <span className="font-medium text-neutral-700">
+                            <span className="font-medium text-slate-700">
                               {src.documentName}
                             </span>
                             {src.pageNumber && (
-                              <span className="ml-1 text-neutral-400">p.{src.pageNumber}</span>
+                              <span className="ml-1 text-slate-400">p.{src.pageNumber}</span>
                             )}
-                            <p className="mt-0.5 line-clamp-2 text-neutral-500">
+                            <p className="mt-0.5 line-clamp-2 text-slate-500">
                               {src.snippetText}
                             </p>
                           </div>
@@ -163,13 +163,13 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
 
                   {/* Feedback + response time */}
                   {msg.queryLogId && (
-                    <div className="mt-2 flex items-center gap-2 border-t border-neutral-200 pt-2">
+                    <div className="mt-2 flex items-center gap-2 border-t border-slate-200 pt-2">
                       <button
                         onClick={() => handleFeedback(msg.queryLogId!, 'helpful')}
                         className={`rounded p-1 transition-colors ${
                           msg.feedback === 'helpful'
                             ? 'bg-green-100 text-green-600'
-                            : 'text-neutral-400 hover:text-green-600'
+                            : 'text-slate-400 hover:text-green-600'
                         }`}
                         title="Helpful"
                       >
@@ -180,14 +180,14 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
                         className={`rounded p-1 transition-colors ${
                           msg.feedback === 'not_helpful'
                             ? 'bg-red-100 text-red-600'
-                            : 'text-neutral-400 hover:text-red-600'
+                            : 'text-slate-400 hover:text-red-600'
                         }`}
                         title="Not helpful"
                       >
                         <ThumbsDown className="size-3.5" />
                       </button>
                       {msg.responseTimeMs !== undefined && (
-                        <span className="ml-auto text-[10px] text-neutral-400">
+                        <span className="ml-auto text-[10px] text-slate-400">
                           {msg.responseTimeMs}ms
                         </span>
                       )}
@@ -199,9 +199,9 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
 
             {queryMutation.isPending && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3">
-                  <Loader2 className="size-4 animate-spin text-neutral-400" />
-                  <span className="text-sm text-neutral-500">Searching documents...</span>
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+                  <Loader2 className="size-4 animate-spin text-slate-400" />
+                  <span className="text-sm text-slate-500">Searching documents...</span>
                 </div>
               </div>
             )}
@@ -212,7 +212,7 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
       </div>
 
       {/* Input area */}
-      <div className="border-t border-neutral-200 p-3">
+      <div className="border-t border-slate-200 p-3">
         <div className="flex items-end gap-2">
           <textarea
             value={input}
@@ -220,7 +220,7 @@ export function KbChatTab({ projectId }: KbChatTabProps) {
             onKeyDown={handleKeyDown}
             placeholder="Ask a question about the project..."
             rows={1}
-            className="flex-1 resize-none rounded-md border border-neutral-300 px-3 py-2 text-sm placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
+            className="flex-1 resize-none rounded-md border border-slate-300 px-3 py-2 text-sm placeholder:text-slate-400 focus:border-neutral-400 focus:outline-none"
           />
           <Button
             size="sm"

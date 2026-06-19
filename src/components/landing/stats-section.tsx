@@ -22,7 +22,7 @@ export function StatsSection() {
           <h2 className="font-display text-center text-3xl font-bold tracking-tight text-white sm:text-4xl">
             A Legacy of Trust Across Telangana
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-center text-neutral-300">
+          <p className="mx-auto mt-4 max-w-xl text-center text-slate-300">
             Real numbers from 45 years of serving the common man &mdash; not
             promises, but delivered projects.
           </p>
@@ -37,7 +37,7 @@ export function StatsSection() {
                   suffix={stat.suffix}
                   className="font-display text-4xl font-bold text-white tabular-nums sm:text-5xl"
                 />
-                <p className="mt-2 text-sm text-neutral-400">{stat.label}</p>
+                <p className="mt-2 text-sm text-slate-400">{stat.label}</p>
               </div>
             </FadeInWhenVisible>
           ))}

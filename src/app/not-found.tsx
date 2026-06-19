@@ -8,17 +8,17 @@ import { cn } from '@/lib/utils';
  */
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-50 p-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6 text-center">
       <div className="bg-brand-yellow-50 mb-6 flex size-16 items-center justify-center rounded-full">
         <Compass className="text-brand-yellow-700 size-8" />
       </div>
-      <p className="text-xs font-medium tracking-widest text-neutral-500 uppercase">
+      <p className="text-xs font-medium tracking-widest text-slate-500 uppercase">
         404 · Page not found
       </p>
-      <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-neutral-900">
+      <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-slate-900">
         We can&apos;t find that page
       </h1>
-      <p className="mt-2 max-w-md text-sm text-neutral-600">
+      <p className="mt-2 max-w-md text-sm text-slate-600">
         The link might be stale, or you might not have access to that section
         with your current role.
       </p>

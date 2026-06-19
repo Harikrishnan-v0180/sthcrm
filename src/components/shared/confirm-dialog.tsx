@@ -60,7 +60,7 @@ export function ConfirmDialog({
             disabled={loading}
             className={cn(
               intent === 'destructive' &&
-                'bg-brand-red-600 text-white hover:bg-brand-red-700',
+                'bg-rose-600 text-white hover:bg-rose-700',
             )}
           >
             {loading && <Loader2 className="mr-2 size-4 animate-spin" />}

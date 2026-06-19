@@ -98,10 +98,19 @@ export default function LeadsPage() {
     return () => window.clearTimeout(t);
   }, [searchQuery]);
 
-  // Reset to page 0 when the search term changes — old page numbers are stale.
+  // Reset to page 0 whenever any filter changes — old page numbers are stale.
   useEffect(() => {
     setPage(0);
-  }, [debouncedSearch]);
+  }, [
+    debouncedSearch,
+    stageFilter,
+    sourceFilter,
+    temperatureFilter,
+    assigneeFilter,
+    projectFilter,
+    dateFrom,
+    dateTo,
+  ]);
 
   // Build search params for active leads
   const searchParams: LeadSearchParams = { page, size: PAGE_SIZE, archived: false };
@@ -129,8 +138,7 @@ export default function LeadsPage() {
   // Otherwise we burn a request loading 100 archived rows on every page mount.
   const { data: archivedPage } = useQuery({
     queryKey: ['leads-archived'],
-    queryFn: () =>
-      leadsApi.list({ archived: true, page: 0, size: 100 }).then((res) => res.data),
+    queryFn: () => leadsApi.list({ archived: true, page: 0, size: 100 }).then((res) => res.data),
     enabled: showArchived,
   });
 
@@ -232,8 +240,8 @@ export default function LeadsPage() {
       {/* Page header — stacks on mobile */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-neutral-900">Leads</h1>
-          <p className="mt-1 text-sm text-neutral-600">Manage and track your leads</p>
+          <h1 className="font-display text-2xl font-semibold text-slate-900">Leads</h1>
+          <p className="mt-1 text-sm text-slate-600">Manage and track your leads</p>
         </div>
         <Button onClick={() => setFormOpen(true)} className="w-full sm:w-auto">
           <Plus className="mr-2 size-4" />
@@ -266,7 +274,7 @@ export default function LeadsPage() {
         <TabsContent value="table">
           {/* Search input — filters the currently-loaded page */}
           <div className="relative mb-3 max-w-md">
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
             <Input
               type="search"
               placeholder="Search by name, phone, email, or lead ID"
@@ -388,7 +396,7 @@ export default function LeadsPage() {
                   setPage(0);
                 }}
               />
-              <span className="text-sm text-neutral-400">to</span>
+              <span className="text-sm text-slate-400">to</span>
               <Input
                 type="date"
                 className="h-9 w-full text-sm sm:w-36"
@@ -424,13 +432,13 @@ export default function LeadsPage() {
           {/* Table */}
           {isLoading ? (
             <div className="flex h-64 items-center justify-center">
-              <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+              <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
             </div>
           ) : leads.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center text-center">
-              <Users className="mb-3 size-12 text-neutral-400" />
-              <h3 className="text-lg font-medium text-neutral-800">No leads found</h3>
-              <p className="mt-1 max-w-xs text-sm text-neutral-600">
+              <Users className="mb-3 size-12 text-slate-400" />
+              <h3 className="text-lg font-medium text-slate-800">No leads found</h3>
+              <p className="mt-1 max-w-xs text-sm text-slate-600">
                 {hasAnyFilter
                   ? 'Try adjusting your filters to find what you are looking for.'
                   : 'Your first lead is one click away.'}
@@ -444,35 +452,35 @@ export default function LeadsPage() {
             </div>
           ) : (
             <>
-              <div className="-mx-4 overflow-x-auto rounded-lg border border-neutral-200 bg-white sm:mx-0">
+              <div className="-mx-4 overflow-x-auto rounded-lg border border-slate-200 bg-white sm:mx-0">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-neutral-50">
-                      <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                    <TableRow className="bg-slate-50">
+                      <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                         ID
                       </TableHead>
-                      <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                      <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                         Name
                       </TableHead>
-                      <TableHead className="hidden text-xs font-medium tracking-wide text-neutral-600 uppercase sm:table-cell">
+                      <TableHead className="hidden text-xs font-medium tracking-wide text-slate-600 uppercase sm:table-cell">
                         Phone
                       </TableHead>
-                      <TableHead className="hidden text-xs font-medium tracking-wide text-neutral-600 uppercase md:table-cell">
+                      <TableHead className="hidden text-xs font-medium tracking-wide text-slate-600 uppercase md:table-cell">
                         Source
                       </TableHead>
-                      <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                      <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                         Stage
                       </TableHead>
-                      <TableHead className="hidden text-xs font-medium tracking-wide text-neutral-600 uppercase md:table-cell">
+                      <TableHead className="hidden text-xs font-medium tracking-wide text-slate-600 uppercase md:table-cell">
                         Temp
                       </TableHead>
-                      <TableHead className="hidden text-xs font-medium tracking-wide text-neutral-600 uppercase lg:table-cell">
+                      <TableHead className="hidden text-xs font-medium tracking-wide text-slate-600 uppercase lg:table-cell">
                         Assigned To
                       </TableHead>
-                      <TableHead className="hidden text-xs font-medium tracking-wide text-neutral-600 uppercase lg:table-cell">
+                      <TableHead className="hidden text-xs font-medium tracking-wide text-slate-600 uppercase lg:table-cell">
                         Last Activity
                       </TableHead>
-                      <TableHead className="hidden text-xs font-medium tracking-wide text-neutral-600 uppercase lg:table-cell">
+                      <TableHead className="hidden text-xs font-medium tracking-wide text-slate-600 uppercase lg:table-cell">
                         Next Followup
                       </TableHead>
                       <TableHead className="w-12" />
@@ -487,19 +495,19 @@ export default function LeadsPage() {
                       return (
                         <TableRow
                           key={lead.id}
-                          className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
+                          className="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
                           onClick={() => router.push(`/leads/${lead.id}`)}
                         >
-                          <TableCell className="py-3 font-mono text-xs text-neutral-500">
+                          <TableCell className="py-3 font-mono text-xs text-slate-500">
                             {lead.displayId}
                           </TableCell>
-                          <TableCell className="py-3 font-medium text-neutral-900">
+                          <TableCell className="py-3 font-medium text-slate-900">
                             {lead.fullName}
                           </TableCell>
-                          <TableCell className="hidden py-3 text-neutral-700 sm:table-cell">
+                          <TableCell className="hidden py-3 text-slate-700 sm:table-cell">
                             {lead.phone}
                           </TableCell>
-                          <TableCell className="hidden py-3 text-neutral-700 md:table-cell">
+                          <TableCell className="hidden py-3 text-slate-700 md:table-cell">
                             {lead.source ?? '—'}
                           </TableCell>
                           <TableCell className="py-3">
@@ -516,27 +524,24 @@ export default function LeadsPage() {
                               '—'
                             )}
                           </TableCell>
-                          <TableCell className="hidden py-3 text-neutral-700 lg:table-cell">
+                          <TableCell className="hidden py-3 text-slate-700 lg:table-cell">
                             {getUserName(lead.assignedToUserId)}
                           </TableCell>
-                          <TableCell className="hidden py-3 text-neutral-500 lg:table-cell">
+                          <TableCell className="hidden py-3 text-slate-500 lg:table-cell">
                             {formatDateTime(lead.lastContactedAt)}
                           </TableCell>
-                          <TableCell className="hidden py-3 text-neutral-500 lg:table-cell">
+                          <TableCell className="hidden py-3 text-slate-500 lg:table-cell">
                             {formatDateTime(lead.nextFollowupAt)}
                           </TableCell>
                           <TableCell className="py-3">
                             <DropdownMenu>
                               <DropdownMenuTrigger
-                                className="flex size-8 items-center justify-center rounded-md hover:bg-neutral-100"
+                                className="flex size-8 items-center justify-center rounded-md hover:bg-slate-100"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <MoreHorizontal className="size-4 text-neutral-500" />
+                                <MoreHorizontal className="size-4 text-slate-500" />
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                onClick={(e) => e.stopPropagation()}
-                              >
+                              <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                                 <DropdownMenuItem
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -567,7 +572,7 @@ export default function LeadsPage() {
 
               {/* Pagination */}
               <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-slate-600">
                   Showing {page * PAGE_SIZE + 1}
                   {'–'}
                   {Math.min((page + 1) * PAGE_SIZE, totalElements)} of {totalElements} leads
@@ -582,7 +587,7 @@ export default function LeadsPage() {
                     <ChevronLeft className="mr-1 size-4" />
                     Previous
                   </Button>
-                  <span className="text-sm text-neutral-600">
+                  <span className="text-sm text-slate-600">
                     Page {page + 1} of {totalPages}
                   </span>
                   <Button
@@ -609,67 +614,56 @@ export default function LeadsPage() {
       {/* Archived leads — collapsible bottom section. Toggle shows always so
           the user has an obvious way to open it; the fetch only fires when
           the section is expanded (see queryFn `enabled: showArchived` above). */}
-      <div className="mt-6 border-t border-neutral-200 pt-4">
+      <div className="mt-6 border-t border-slate-200 pt-4">
         <button
           type="button"
           onClick={() => setShowArchived((v) => !v)}
-          className="flex items-center gap-2 text-sm text-neutral-600 transition-colors hover:text-neutral-900"
+          className="flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-slate-900"
         >
           <Archive className="size-4" />
-          <span>
-            Archived{archivedLeads.length > 0 && ` (${archivedLeads.length})`}
-          </span>
-          {showArchived ? (
-            <ChevronUp className="size-4" />
-          ) : (
-            <ChevronDown className="size-4" />
-          )}
+          <span>Archived{archivedLeads.length > 0 && ` (${archivedLeads.length})`}</span>
+          {showArchived ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
         </button>
-          {showArchived && (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {archivedLeads.map((lead: LeadResponse) => (
-                <div
-                  key={lead.id}
-                  className="group flex items-start justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3 opacity-80 transition-opacity hover:opacity-100"
+        {showArchived && (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {archivedLeads.map((lead: LeadResponse) => (
+              <div
+                key={lead.id}
+                className="group flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3 opacity-80 transition-opacity hover:opacity-100"
+              >
+                <button
+                  type="button"
+                  onClick={() => router.push(`/leads/${lead.id}`)}
+                  className="min-w-0 flex-1 text-left"
                 >
-                  <button
-                    type="button"
-                    onClick={() => router.push(`/leads/${lead.id}`)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <p className="truncate text-sm font-medium text-neutral-900">
-                      {lead.fullName}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-neutral-500">
-                      {lead.displayId} · {lead.phone}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      <Badge
-                        variant="outline"
-                        className={STAGE_CONFIG[lead.currentStage]?.className}
-                      >
-                        {STAGE_CONFIG[lead.currentStage]?.label ?? lead.currentStage}
+                  <p className="truncate text-sm font-medium text-slate-900">{lead.fullName}</p>
+                  <p className="mt-0.5 truncate text-xs text-slate-500">
+                    {lead.displayId} · {lead.phone}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <Badge variant="outline" className={STAGE_CONFIG[lead.currentStage]?.className}>
+                      {STAGE_CONFIG[lead.currentStage]?.label ?? lead.currentStage}
+                    </Badge>
+                    {lead.source && (
+                      <Badge variant="outline" className="bg-slate-50 text-xs text-slate-600">
+                        {lead.source}
                       </Badge>
-                      {lead.source && (
-                        <Badge variant="outline" className="bg-neutral-50 text-xs text-neutral-600">
-                          {lead.source}
-                        </Badge>
-                      )}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => archiveMutation.mutate(lead)}
-                    className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
-                    title="Restore lead"
-                    aria-label="Restore lead"
-                  >
-                    <ArchiveRestore className="size-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+                    )}
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => archiveMutation.mutate(lead)}
+                  className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                  title="Restore lead"
+                  aria-label="Restore lead"
+                >
+                  <ArchiveRestore className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Create lead drawer */}

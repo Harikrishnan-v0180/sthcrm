@@ -102,8 +102,8 @@ export default function TeamsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Teams</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Teams</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             Organize executives into teams for assignment, reporting, and territory ownership.
           </p>
         </div>
@@ -115,13 +115,13 @@ export default function TeamsPage() {
 
       {isLoading ? (
         <div className="flex h-48 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : teams.length === 0 ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-white text-center">
-          <UsersIcon className="mb-3 size-10 text-neutral-300" />
-          <h3 className="text-base font-medium text-neutral-800">No teams yet</h3>
-          <p className="mt-1 max-w-xs text-sm text-neutral-500">
+        <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white text-center">
+          <UsersIcon className="mb-3 size-10 text-slate-300" />
+          <h3 className="text-base font-medium text-slate-800">No teams yet</h3>
+          <p className="mt-1 max-w-xs text-sm text-slate-500">
             Create your first team to start grouping sales executives.
           </p>
           <Button className="mt-4" onClick={() => setFormOpen(true)}>
@@ -130,17 +130,17 @@ export default function TeamsPage() {
           </Button>
         </div>
       ) : (
-        <div className="rounded-lg border border-neutral-200 bg-white">
+        <div className="rounded-lg border border-slate-200 bg-white">
           <Table>
             <TableHeader>
-              <TableRow className="bg-neutral-50">
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableRow className="bg-slate-50">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Name
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Manager
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Members
                 </TableHead>
                 <TableHead className="w-12" />
@@ -151,16 +151,16 @@ export default function TeamsPage() {
                 const manager = team.managerUserId ? usersById.get(team.managerUserId) : null;
                 const memberCount = users.filter((u) => u.teamId === team.id).length;
                 return (
-                  <TableRow key={team.id} className="border-b border-neutral-100">
-                    <TableCell className="py-3 font-medium text-neutral-900">{team.name}</TableCell>
-                    <TableCell className="py-3 text-neutral-700">
-                      {manager?.fullName ?? <span className="text-neutral-400">Unassigned</span>}
+                  <TableRow key={team.id} className="border-b border-slate-100">
+                    <TableCell className="py-3 font-medium text-slate-900">{team.name}</TableCell>
+                    <TableCell className="py-3 text-slate-700">
+                      {manager?.fullName ?? <span className="text-slate-400">Unassigned</span>}
                     </TableCell>
-                    <TableCell className="py-3 text-neutral-700 tabular-nums">{memberCount}</TableCell>
+                    <TableCell className="py-3 text-slate-700 tabular-nums">{memberCount}</TableCell>
                     <TableCell className="py-3">
                       <DropdownMenu>
-                        <DropdownMenuTrigger className="flex size-8 items-center justify-center rounded-md hover:bg-neutral-100">
-                          <MoreHorizontal className="size-4 text-neutral-500" />
+                        <DropdownMenuTrigger className="flex size-8 items-center justify-center rounded-md hover:bg-slate-100">
+                          <MoreHorizontal className="size-4 text-slate-500" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => setEditing(team)}>

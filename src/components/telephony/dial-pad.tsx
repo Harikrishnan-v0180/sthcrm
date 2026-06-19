@@ -127,7 +127,7 @@ export function DialPad({ contacts, onCallPlaced }: DialPadProps) {
   return (
     <Card className="flex h-full flex-col p-4">
       <div className="mb-3 flex items-center gap-2">
-        <Phone className="text-brand-red-600 size-4" />
+        <Phone className="text-rose-600 size-4" />
         <h3 className="text-sm font-semibold">Dial Pad</h3>
       </div>
 
@@ -147,7 +147,7 @@ export function DialPad({ contacts, onCallPlaced }: DialPadProps) {
           <button
             type="button"
             onClick={backspace}
-            className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100"
+            className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
             aria-label="Backspace"
           >
             <Delete className="size-4" />
@@ -157,7 +157,7 @@ export function DialPad({ contacts, onCallPlaced }: DialPadProps) {
 
       {/* Suggestions */}
       {suggestions.length > 0 && (
-        <ul className="mt-2 max-h-32 overflow-y-auto rounded-md border border-neutral-200 bg-neutral-50 text-xs">
+        <ul className="mt-2 max-h-32 overflow-y-auto rounded-md border border-slate-200 bg-slate-50 text-xs">
           {suggestions.map((s) => (
             <li key={s.id}>
               <button
@@ -169,10 +169,10 @@ export function DialPad({ contacts, onCallPlaced }: DialPadProps) {
                 }}
                 className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-white"
               >
-                <span className="min-w-0 truncate font-medium text-neutral-900">
+                <span className="min-w-0 truncate font-medium text-slate-900">
                   {s.name}
                 </span>
-                <span className="shrink-0 text-neutral-500">
+                <span className="shrink-0 text-slate-500">
                   {formatDisplay(s.phone)}
                 </span>
               </button>
@@ -188,13 +188,13 @@ export function DialPad({ contacts, onCallPlaced }: DialPadProps) {
             key={k.digit}
             type="button"
             onClick={() => appendDigit(k.digit)}
-            className="hover:border-brand-red-300 hover:bg-brand-red-50/40 active:bg-brand-red-100 flex h-12 flex-col items-center justify-center rounded-lg border border-neutral-200 bg-white transition-colors"
+            className="hover:border-rose-300 hover:bg-rose-50/40 active:bg-rose-100 flex h-12 flex-col items-center justify-center rounded-lg border border-slate-200 bg-white transition-colors"
           >
-            <span className="font-display text-base font-semibold text-neutral-900">
+            <span className="font-display text-base font-semibold text-slate-900">
               {k.digit}
             </span>
             {k.subtext && (
-              <span className="text-[9px] tracking-wider text-neutral-400 uppercase">
+              <span className="text-[9px] tracking-wider text-slate-400 uppercase">
                 {k.subtext}
               </span>
             )}

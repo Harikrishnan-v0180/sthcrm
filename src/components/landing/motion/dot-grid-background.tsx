@@ -11,7 +11,7 @@ export function DotGridBackground({ className }: { className?: string }) {
             <circle cx="1.5" cy="1.5" r="1" fill="currentColor" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#dot-grid)" className="text-neutral-200" />
+        <rect width="100%" height="100%" fill="url(#dot-grid)" className="text-slate-200" />
       </svg>
     </div>
   );

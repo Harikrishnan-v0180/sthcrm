@@ -62,10 +62,10 @@ export function FeatureBentoGrid() {
             <Badge variant="secondary" className="text-sm">
               Current Projects
             </Badge>
-            <h2 className="font-display mt-4 text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+            <h2 className="font-display mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               Plots Ready for Possession Across Telangana
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-neutral-600">
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
               Three premier developments on prime highway corridors &mdash; all
               fully approved, all on 0% interest EMI.
             </p>
@@ -75,7 +75,7 @@ export function FeatureBentoGrid() {
         <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {features.map((feature, i) => {
             const palettes = [
-              { bg: 'bg-brand-red-50', text: 'text-brand-red-600', glow: 'rgba(220, 38, 38, 0.16)' },
+              { bg: 'bg-rose-50', text: 'text-rose-600', glow: 'rgba(220, 38, 38, 0.16)' },
               { bg: 'bg-brand-navy-50', text: 'text-brand-navy-600', glow: 'rgba(30, 64, 175, 0.16)' },
               { bg: 'bg-brand-yellow-50', text: 'text-brand-yellow-700', glow: 'rgba(245, 158, 11, 0.18)' },
             ];
@@ -94,10 +94,10 @@ export function FeatureBentoGrid() {
                     <div className={cn('flex size-12 items-center justify-center rounded-xl', p.bg)}>
                       <feature.icon className={cn('size-6', p.text)} />
                     </div>
-                    <h3 className="font-display mt-4 text-xl font-semibold text-neutral-900">
+                    <h3 className="font-display mt-4 text-xl font-semibold text-slate-900">
                       {feature.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       {feature.description}
                     </p>
                   </div>

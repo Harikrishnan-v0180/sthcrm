@@ -69,8 +69,8 @@ const ROLE_LABELS: Record<UserRole, string> = {
 
 const STATUS_CONFIG: Record<UserStatus, { label: string; className: string }> = {
   active: { label: 'Active', className: 'bg-success-50 text-success-700' },
-  inactive: { label: 'Inactive', className: 'bg-neutral-100 text-neutral-500' },
-  suspended: { label: 'Suspended', className: 'bg-brand-red-100 text-brand-red-700' },
+  inactive: { label: 'Inactive', className: 'bg-slate-100 text-slate-500' },
+  suspended: { label: 'Suspended', className: 'bg-rose-100 text-rose-700' },
 };
 
 function formatDateTime(dateStr: string | null): string {
@@ -228,8 +228,8 @@ export default function UsersPage() {
       {/* Page header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Users</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Users</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             Manage user accounts, roles, and permissions
           </p>
         </div>
@@ -242,7 +242,7 @@ export default function UsersPage() {
       {/* Filters bar */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
           <Input
             type="search"
             placeholder="Search by name, phone, or email..."
@@ -335,13 +335,13 @@ export default function UsersPage() {
       {/* Users table */}
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : users.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center text-center">
-          <Users className="mb-3 size-12 text-neutral-400" />
-          <h3 className="text-lg font-medium text-neutral-800">No users found</h3>
-          <p className="mt-1 max-w-xs text-sm text-neutral-600">
+          <Users className="mb-3 size-12 text-slate-400" />
+          <h3 className="text-lg font-medium text-slate-800">No users found</h3>
+          <p className="mt-1 max-w-xs text-sm text-slate-600">
             {searchQuery || roleFilter || statusFilter || teamFilter
               ? 'Try adjusting your filters to find what you are looking for.'
               : 'Get started by adding your first user.'}
@@ -355,29 +355,29 @@ export default function UsersPage() {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border border-neutral-200 bg-white">
+          <div className="rounded-lg border border-slate-200 bg-white">
             <Table>
               <TableHeader>
-                <TableRow className="bg-neutral-50">
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableRow className="bg-slate-50">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Name
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Email
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Phone
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Role
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Team
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Status
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Last Login
                   </TableHead>
                   <TableHead className="w-12" />
@@ -389,20 +389,20 @@ export default function UsersPage() {
                   return (
                     <TableRow
                       key={user.id}
-                      className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
+                      className="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
                       onClick={() => handleEditUser(user)}
                     >
-                      <TableCell className="py-3 font-medium text-neutral-900">
+                      <TableCell className="py-3 font-medium text-slate-900">
                         {user.fullName}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">{user.email}</TableCell>
-                      <TableCell className="py-3 text-neutral-700">{user.phone ?? '—'}</TableCell>
+                      <TableCell className="py-3 text-slate-700">{user.email}</TableCell>
+                      <TableCell className="py-3 text-slate-700">{user.phone ?? '—'}</TableCell>
                       <TableCell className="py-3">
-                        <span className="text-sm text-neutral-700">
+                        <span className="text-sm text-slate-700">
                           {ROLE_LABELS[user.role] ?? user.role}
                         </span>
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">
+                      <TableCell className="py-3 text-slate-700">
                         {getTeamName(user.teamId)}
                       </TableCell>
                       <TableCell className="py-3">
@@ -410,16 +410,16 @@ export default function UsersPage() {
                           {statusCfg.label}
                         </Badge>
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDateTime(user.lastLoginAt)}
                       </TableCell>
                       <TableCell className="py-3">
                         <DropdownMenu>
                           <DropdownMenuTrigger
-                            className="flex size-8 items-center justify-center rounded-md hover:bg-neutral-100"
+                            className="flex size-8 items-center justify-center rounded-md hover:bg-slate-100"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <MoreHorizontal className="size-4 text-neutral-500" />
+                            <MoreHorizontal className="size-4 text-slate-500" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
@@ -455,7 +455,7 @@ export default function UsersPage() {
 
           {/* Pagination */}
           <div className="flex items-center justify-between">
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-slate-600">
               Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalElements)} of{' '}
               {totalElements} users
             </p>
@@ -469,7 +469,7 @@ export default function UsersPage() {
                 <ChevronLeft className="mr-1 size-4" />
                 Previous
               </Button>
-              <span className="text-sm text-neutral-600">
+              <span className="text-sm text-slate-600">
                 Page {page + 1} of {totalPages}
               </span>
               <Button

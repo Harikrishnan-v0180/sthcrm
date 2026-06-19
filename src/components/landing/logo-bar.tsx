@@ -19,15 +19,15 @@ const badges: { icon: typeof Building2; label: string; sub: string }[] = [
 function Pill({ b }: { b: (typeof badges)[number] }) {
   const Icon = b.icon;
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-5 py-3 shadow-sm">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
       <div className="bg-brand-navy-50 text-brand-navy-700 flex size-9 items-center justify-center rounded-xl">
         <Icon className="size-5" />
       </div>
       <div>
-        <p className="text-[13px] font-semibold whitespace-nowrap text-neutral-900">
+        <p className="text-[13px] font-semibold whitespace-nowrap text-slate-900">
           {b.label}
         </p>
-        <p className="text-[11px] whitespace-nowrap text-neutral-500">
+        <p className="text-[11px] whitespace-nowrap text-slate-500">
           {b.sub}
         </p>
       </div>
@@ -37,9 +37,9 @@ function Pill({ b }: { b: (typeof badges)[number] }) {
 
 export function LogoBar() {
   return (
-    <section className="border-y border-neutral-100 bg-neutral-50 py-12">
+    <section className="border-y border-slate-100 bg-slate-50 py-12">
       <div className="mx-auto max-w-7xl px-6">
-        <p className="text-center text-sm font-medium tracking-wide text-neutral-500 uppercase">
+        <p className="text-center text-sm font-medium tracking-wide text-slate-500 uppercase">
           Built on trust · Approved by every authority that matters
         </p>
       </div>
@@ -53,23 +53,6 @@ export function LogoBar() {
         ))}
       </Marquee>
 
-      {/* Reflection — same marquee in reverse, scaled-Y -1, and faded with
-          a top→transparent mask so it reads as a glossy floor under the
-          actual badges. */}
-      <div
-        className="relative -mt-1 h-12 overflow-hidden opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-        aria-hidden="true"
-      >
-        <div className="-scale-y-100">
-          <Marquee speed={28} reverse pauseOnHover={false}>
-            {badges.map((b) => (
-              <div key={`r-${b.label}`} className="px-3">
-                <Pill b={b} />
-              </div>
-            ))}
-          </Marquee>
-        </div>
-      </div>
     </section>
   );
 }

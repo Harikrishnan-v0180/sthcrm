@@ -29,13 +29,13 @@ const PAGE_SIZE = 50;
 
 const SOURCE_TYPE_CONFIG: Record<SourceType, { label: string; className: string }> = {
   portal: { label: 'Portal', className: 'bg-info-50 text-info-600' },
-  social_media: { label: 'Social Media', className: 'bg-brand-red-100 text-brand-red-700' },
+  social_media: { label: 'Social Media', className: 'bg-rose-100 text-rose-700' },
   paid_ads: { label: 'Paid Ads', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   organic: { label: 'Organic', className: 'bg-success-50 text-success-700' },
-  offline: { label: 'Offline', className: 'bg-neutral-100 text-neutral-600' },
+  offline: { label: 'Offline', className: 'bg-slate-100 text-slate-600' },
   referral: { label: 'Referral', className: 'bg-success-50 text-success-700' },
   channel_partner: { label: 'Channel Partner', className: 'bg-info-50 text-info-600' },
-  other: { label: 'Other', className: 'bg-neutral-100 text-neutral-600' },
+  other: { label: 'Other', className: 'bg-slate-100 text-slate-600' },
 };
 
 function formatDate(dateStr: string | null): string {
@@ -94,8 +94,8 @@ export default function SourcesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Lead Sources</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Lead Sources</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             Manage lead sources and webhook integrations
           </p>
         </div>
@@ -107,13 +107,13 @@ export default function SourcesPage() {
 
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : sources.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center text-center">
-          <Radio className="mb-3 size-12 text-neutral-400" />
-          <h3 className="text-lg font-medium text-neutral-800">No sources found</h3>
-          <p className="mt-1 max-w-xs text-sm text-neutral-600">
+          <Radio className="mb-3 size-12 text-slate-400" />
+          <h3 className="text-lg font-medium text-slate-800">No sources found</h3>
+          <p className="mt-1 max-w-xs text-sm text-slate-600">
             Get started by adding your first lead source.
           </p>
           <Button className="mt-4" onClick={() => setFormOpen(true)}>
@@ -123,23 +123,23 @@ export default function SourcesPage() {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border border-neutral-200 bg-white">
+          <div className="rounded-lg border border-slate-200 bg-white">
             <Table>
               <TableHeader>
-                <TableRow className="bg-neutral-50">
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableRow className="bg-slate-50">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Name
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Type
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Active
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Webhook URL
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Created
                   </TableHead>
                 </TableRow>
@@ -150,10 +150,10 @@ export default function SourcesPage() {
                   return (
                     <TableRow
                       key={source.id}
-                      className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
+                      className="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
                       onClick={() => router.push(`/admin/sources/${source.id}`)}
                     >
-                      <TableCell className="py-3 font-medium text-neutral-900">
+                      <TableCell className="py-3 font-medium text-slate-900">
                         {source.name}
                       </TableCell>
                       <TableCell className="py-3">
@@ -167,7 +167,7 @@ export default function SourcesPage() {
                           className={
                             source.isActive
                               ? 'bg-success-50 text-success-700'
-                              : 'bg-neutral-100 text-neutral-500'
+                              : 'bg-slate-100 text-slate-500'
                           }
                         >
                           {source.isActive ? 'Active' : 'Inactive'}
@@ -175,18 +175,18 @@ export default function SourcesPage() {
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="flex items-center gap-1.5">
-                          <span className="max-w-[200px] truncate font-mono text-xs text-neutral-500">
+                          <span className="max-w-[200px] truncate font-mono text-xs text-slate-500">
                             {source.webhookUrl}
                           </span>
                           <button
                             onClick={(e) => copyWebhookUrl(source.webhookUrl, e)}
-                            className="rounded p-0.5 text-neutral-400 hover:text-neutral-700"
+                            className="rounded p-0.5 text-slate-400 hover:text-slate-700"
                           >
                             <Copy className="size-3.5" />
                           </button>
                         </div>
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDate(source.createdAt)}
                       </TableCell>
                     </TableRow>
@@ -198,7 +198,7 @@ export default function SourcesPage() {
 
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-slate-600">
                 Showing {page * PAGE_SIZE + 1}
                 {'\u2013'}
                 {Math.min((page + 1) * PAGE_SIZE, totalElements)} of {totalElements} sources
@@ -213,7 +213,7 @@ export default function SourcesPage() {
                   <ChevronLeft className="mr-1 size-4" />
                   Previous
                 </Button>
-                <span className="text-sm text-neutral-600">
+                <span className="text-sm text-slate-600">
                   Page {page + 1} of {totalPages}
                 </span>
                 <Button

@@ -90,15 +90,15 @@ export function KanbanLeadCardComponent({ lead }: { lead: KanbanLeadCardType }) 
           router.push(`/leads/${lead.id}`);
         }
       }}
-      className="group relative cursor-pointer rounded-lg border border-neutral-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-brand-red-500"
+      className="group relative cursor-pointer rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing focus:outline-none focus:ring-2 focus:ring-indigo-500"
     >
       {/* Drag-handle layer covers the card body; quick-action buttons sit above with stopPropagation. */}
       <div {...listeners} {...attributes} className="absolute inset-0" aria-hidden="true" />
 
       <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-neutral-900">{lead.fullName}</p>
-          <p className="mt-0.5 truncate text-xs text-neutral-500">{lead.phone}</p>
+          <p className="truncate text-sm font-medium text-slate-900">{lead.fullName}</p>
+          <p className="mt-0.5 truncate text-xs text-slate-500">{lead.phone}</p>
         </div>
         <button
           type="button"
@@ -107,7 +107,7 @@ export function KanbanLeadCardComponent({ lead }: { lead: KanbanLeadCardType }) 
             e.stopPropagation();
             archive.mutate();
           }}
-          className="z-10 hidden rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 group-hover:flex"
+          className="z-10 hidden rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 group-hover:flex"
           title="Archive lead"
           aria-label="Archive lead"
         >
@@ -126,11 +126,11 @@ export function KanbanLeadCardComponent({ lead }: { lead: KanbanLeadCardType }) 
             {TEMPERATURE_CONFIG[lead.temperature]?.label}
           </Badge>
         )}
-        <span className="text-xs text-neutral-400">{lead.daysInStage}d</span>
+        <span className="text-xs text-slate-400">{lead.daysInStage}d</span>
       </div>
 
       {lead.nextFollowupAt && (
-        <p className="relative mt-1.5 text-xs text-neutral-400">
+        <p className="relative mt-1.5 text-xs text-slate-400">
           Follow-up: {formatFollowup(lead.nextFollowupAt)}
         </p>
       )}

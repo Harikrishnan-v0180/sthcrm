@@ -35,6 +35,8 @@ interface MentorChatProps {
   initialMessages?: DisplayMessage[];
   /** Called after the first user message goes out when sessionId was missing — caller can auto-create. */
   onFirstSend?: () => void;
+  /** Hidden scenario primer — prepended to every history payload so the LLM maintains role context. Never displayed in the UI. */
+  scenarioPrimer?: string;
 }
 
 export function MentorChat({
@@ -42,6 +44,7 @@ export function MentorChat({
   sessionId,
   initialMessages,
   onFirstSend,
+  scenarioPrimer,
 }: MentorChatProps) {
   const [messages, setMessages] = useState<DisplayMessage[]>(initialMessages ?? []);
   const [input, setInput] = useState('');
@@ -60,7 +63,9 @@ export function MentorChat({
   const typeBufferRef = useRef<string>('');
   const typeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const streamingMsgIdRef = useRef<string | null>(null);
-  const doneSignalRef = useRef<{ payload: { trace: MentorToolCall[]; model: string; turns: number } } | null>(null);
+  const doneSignalRef = useRef<{
+    payload: { trace: MentorToolCall[]; model: string; turns: number };
+  } | null>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -74,7 +79,7 @@ export function MentorChat({
       abortRef.current?.();
       if (typeTimerRef.current) clearInterval(typeTimerRef.current);
     },
-    []
+    [],
   );
 
   function startTypewriter(msgId: string) {
@@ -97,14 +102,14 @@ export function MentorChat({
       const chunk = buf.slice(0, burst);
       typeBufferRef.current = buf.slice(burst);
       setMessages((prev) =>
-        prev.map((m) => (m.id === msgId ? { ...m, content: m.content + chunk } : m))
+        prev.map((m) => (m.id === msgId ? { ...m, content: m.content + chunk } : m)),
       );
     }, 20);
   }
 
   function finalizeStream(
     msgId: string,
-    payload: { trace: MentorToolCall[]; model: string; turns: number }
+    payload: { trace: MentorToolCall[]; model: string; turns: number },
   ) {
     if (typeTimerRef.current) {
       clearInterval(typeTimerRef.current);
@@ -122,8 +127,8 @@ export function MentorChat({
               activeTool: undefined,
               toolCalls: payload.trace,
             }
-          : m
-      )
+          : m,
+      ),
     );
     setIsStreaming(false);
     abortRef.current = null;
@@ -133,10 +138,14 @@ export function MentorChat({
     const trimmed = text.trim();
     if (!trimmed || isStreaming) return;
 
-    const history: MentorMessage[] = messages.map((m) => ({
+    const baseHistory: MentorMessage[] = messages.map((m) => ({
       role: m.role,
       content: m.content,
     }));
+    // Prepend hidden scenario primer so the LLM always has role context without showing it in the UI
+    const history: MentorMessage[] = scenarioPrimer
+      ? [{ role: 'user', content: scenarioPrimer }, ...baseHistory]
+      : baseHistory;
 
     const userMsg: DisplayMessage = { id: genId(), role: 'user', content: trimmed };
     const assistantId = genId();
@@ -155,9 +164,7 @@ export function MentorChat({
     streamingMsgIdRef.current = assistantId;
 
     const updateAssistant = (patch: (m: DisplayMessage) => Partial<DisplayMessage>) =>
-      setMessages((prev) =>
-        prev.map((m) => (m.id === assistantId ? { ...m, ...patch(m) } : m))
-      );
+      setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, ...patch(m) } : m)));
 
     if (onFirstSend && messages.length === 0) onFirstSend();
 
@@ -185,8 +192,13 @@ export function MentorChat({
           typeBufferRef.current = '';
           doneSignalRef.current = null;
           streamingMsgIdRef.current = null;
+          const raw = err.message ?? '';
           const message =
-            err.message || 'Mentor is unavailable. Check the ANTHROPIC_API_KEY on the backend.';
+            raw.includes('500') || raw.includes('503') || raw === ''
+              ? 'Mentor is offline — ask your admin to set ANTHROPIC_API_KEY on the backend.'
+              : raw.includes('401') || raw.includes('403')
+                ? 'Session expired. Please refresh the page and try again.'
+                : raw || 'Mentor is unavailable. Please try again.';
           toast.error(message);
           updateAssistant((m) => ({
             streaming: false,
@@ -196,7 +208,7 @@ export function MentorChat({
           setIsStreaming(false);
           abortRef.current = null;
         },
-      }
+      },
     );
   }
 
@@ -218,8 +230,8 @@ export function MentorChat({
             <div className="bg-brand-yellow-100 text-brand-yellow-700 mb-4 flex size-12 items-center justify-center rounded-full">
               <Sparkles className="size-6" />
             </div>
-            <h3 className="text-lg font-semibold text-neutral-900">Ask STH Mentor</h3>
-            <p className="mt-1 max-w-xs text-sm text-neutral-600">
+            <h3 className="text-lg font-semibold text-slate-900">Ask P2 Mentor</h3>
+            <p className="mt-1 max-w-xs text-sm text-slate-600">
               I can answer questions across leads, pipeline, tasks, visits, channel partners and
               team performance — and create tasks or archive leads for you.
             </p>
@@ -229,7 +241,7 @@ export function MentorChat({
                   key={p}
                   type="button"
                   onClick={() => send(p)}
-                  className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
                   {p}
                 </button>
@@ -246,7 +258,7 @@ export function MentorChat({
       </div>
 
       {/* Input */}
-      <div className="border-t border-neutral-200 bg-white p-3 sm:p-4">
+      <div className="border-t border-slate-200 bg-white p-3 sm:p-4">
         <div className="mx-auto flex max-w-3xl items-end gap-2">
           <VoiceRecorder
             disabled={isStreaming}
@@ -273,8 +285,9 @@ export function MentorChat({
             )}
           </Button>
         </div>
-        <p className="mx-auto mt-1.5 max-w-3xl text-[11px] text-neutral-400">
-          The mentor uses live CRM data. Press Enter to send · Shift+Enter for newline · Tap the mic to dictate.
+        <p className="mx-auto mt-1.5 max-w-3xl text-[11px] text-slate-400">
+          The mentor uses live CRM data. Press Enter to send · Shift+Enter for newline · Tap the mic
+          to dictate.
         </p>
       </div>
     </div>
@@ -289,15 +302,13 @@ function MessageBubble({ message }: { message: DisplayMessage }) {
       <div
         className={cn(
           'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed sm:max-w-[75%]',
-          isUser
-            ? 'bg-neutral-900 text-white'
-            : 'bg-neutral-100 text-neutral-900',
+          isUser ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-900',
         )}
       >
         {isUser ? (
-          <div className="whitespace-pre-wrap break-words">{message.content}</div>
+          <div className="break-words whitespace-pre-wrap">{message.content}</div>
         ) : isEmptyStreaming ? (
-          <div className="flex items-center gap-2 text-neutral-500">
+          <div className="flex items-center gap-2 text-slate-500">
             <TypingDots />
             <span className="text-xs">
               {message.activeTool ? `Calling ${message.activeTool}…` : 'Thinking…'}
@@ -308,7 +319,7 @@ function MessageBubble({ message }: { message: DisplayMessage }) {
             <MarkdownText>{message.content}</MarkdownText>
             {message.streaming && (
               <span
-                className="ml-0.5 inline-block h-4 w-[2px] translate-y-[2px] bg-neutral-500"
+                className="ml-0.5 inline-block h-4 w-[2px] translate-y-[2px] bg-slate-500"
                 style={{ animation: 'mentor-caret 1s steps(2, end) infinite' }}
               />
             )}
@@ -319,7 +330,7 @@ function MessageBubble({ message }: { message: DisplayMessage }) {
             {message.toolCalls.map((t, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-neutral-600 ring-1 ring-neutral-200"
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 ring-1 ring-slate-200"
                 title={JSON.stringify(t.input)}
               >
                 <Wrench className="size-2.5" />
@@ -337,15 +348,15 @@ function TypingDots() {
   return (
     <span className="inline-flex items-center gap-1" aria-label="Mentor is typing">
       <span
-        className="size-1.5 rounded-full bg-neutral-500"
+        className="size-1.5 rounded-full bg-slate-500"
         style={{ animation: 'mentor-bounce 1.2s ease-in-out infinite', animationDelay: '0ms' }}
       />
       <span
-        className="size-1.5 rounded-full bg-neutral-500"
+        className="size-1.5 rounded-full bg-slate-500"
         style={{ animation: 'mentor-bounce 1.2s ease-in-out infinite', animationDelay: '180ms' }}
       />
       <span
-        className="size-1.5 rounded-full bg-neutral-500"
+        className="size-1.5 rounded-full bg-slate-500"
         style={{ animation: 'mentor-bounce 1.2s ease-in-out infinite', animationDelay: '360ms' }}
       />
     </span>

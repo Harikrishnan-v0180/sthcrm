@@ -3,22 +3,22 @@ import { AxiosError } from 'axios';
 
 export const STAGE_CONFIG: Record<LeadStage, { label: string; className: string }> = {
   fresh: { label: 'Fresh', className: 'bg-info-50 text-info-600' },
-  contacted: { label: 'Contacted', className: 'bg-neutral-100 text-neutral-700' },
+  contacted: { label: 'Contacted', className: 'bg-slate-100 text-slate-700' },
   qualified: { label: 'Qualified', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   site_visit_scheduled: {
     label: 'Site Visit Scheduled',
     className: 'bg-brand-yellow-100 text-brand-yellow-700',
   },
   site_visited: { label: 'Site Visited', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
-  negotiation: { label: 'Negotiation', className: 'bg-brand-red-100 text-brand-red-700' },
-  booking: { label: 'Booking', className: 'bg-brand-red-100 text-brand-red-700' },
+  negotiation: { label: 'Negotiation', className: 'bg-rose-100 text-rose-700' },
+  booking: { label: 'Booking', className: 'bg-rose-100 text-rose-700' },
   booked: { label: 'Booked', className: 'bg-success-50 text-success-700' },
-  lost: { label: 'Lost', className: 'bg-neutral-100 text-neutral-500 line-through' },
-  junk: { label: 'Junk', className: 'bg-neutral-100 text-neutral-500' },
+  lost: { label: 'Lost', className: 'bg-slate-100 text-slate-500 line-through' },
+  junk: { label: 'Junk', className: 'bg-slate-100 text-slate-500' },
 };
 
 export const TEMPERATURE_CONFIG: Record<LeadTemperature, { label: string; className: string }> = {
-  hot: { label: 'Hot', className: 'bg-brand-red-100 text-brand-red-700' },
+  hot: { label: 'Hot', className: 'bg-rose-100 text-rose-700' },
   warm: { label: 'Warm', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   cold: { label: 'Cold', className: 'bg-info-50 text-info-600' },
 };

@@ -47,10 +47,10 @@ export default function PipelinePage() {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">
             Pipeline
           </h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             Drag and drop leads between stages to update their progress
           </p>
         </div>

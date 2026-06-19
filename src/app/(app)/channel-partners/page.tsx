@@ -85,8 +85,8 @@ export default function ChannelPartnersPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-900">Channel Partners</h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <h1 className="text-2xl font-semibold text-slate-900">Channel Partners</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Manage channel partners and commission structures.
           </p>
         </div>
@@ -99,7 +99,7 @@ export default function ChannelPartnersPage() {
       {/* Filters */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <div className="relative w-full sm:max-w-sm sm:flex-1">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
           <Input
             placeholder="Search by name, company, phone..."
             className="pl-9"
@@ -146,13 +146,13 @@ export default function ChannelPartnersPage() {
       {/* List */}
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : partners.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 py-16">
-          <Building2 className="size-10 text-neutral-300" />
-          <p className="mt-3 text-sm font-medium text-neutral-600">No channel partners found</p>
-          <p className="mt-1 text-xs text-neutral-400">
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 py-16">
+          <Building2 className="size-10 text-slate-300" />
+          <p className="mt-3 text-sm font-medium text-slate-600">No channel partners found</p>
+          <p className="mt-1 text-xs text-slate-400">
             {search || status ? 'Try adjusting your filters.' : 'Add your first channel partner.'}
           </p>
         </div>
@@ -171,7 +171,7 @@ export default function ChannelPartnersPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-slate-500">
             Page {page + 1} of {totalPages} ({data?.totalElements ?? 0} total)
           </p>
           <div className="flex items-center gap-2">
@@ -202,11 +202,11 @@ export default function ChannelPartnersPage() {
         items={archivedPartners}
         renderItem={(cp) => (
           <>
-            <p className="truncate text-sm font-medium text-neutral-900">{cp.name}</p>
+            <p className="truncate text-sm font-medium text-slate-900">{cp.name}</p>
             {cp.companyName && (
-              <p className="mt-0.5 truncate text-xs text-neutral-500">{cp.companyName}</p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">{cp.companyName}</p>
             )}
-            <p className="mt-1 text-xs text-neutral-400">{cp.phone}</p>
+            <p className="mt-1 text-xs text-slate-400">{cp.phone}</p>
           </>
         )}
         onItemClick={(cp) => router.push(`/channel-partners/${cp.id}`)}

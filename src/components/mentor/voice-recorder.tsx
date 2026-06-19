@@ -137,7 +137,7 @@ export function VoiceRecorder({ onTranscription, disabled }: VoiceRecorderProps)
         type="button"
         disabled
         title="Voice requires HTTPS + a microphone"
-        className="flex size-9 items-center justify-center rounded-md text-neutral-300"
+        className="flex size-9 items-center justify-center rounded-md text-slate-300"
       >
         <MicOff className="size-4" />
       </button>
@@ -154,8 +154,8 @@ export function VoiceRecorder({ onTranscription, disabled }: VoiceRecorderProps)
       className={cn(
         'flex size-9 items-center justify-center rounded-md transition-colors',
         isRecording
-          ? 'bg-brand-red-600 text-white hover:bg-brand-red-700'
-          : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900',
+          ? 'bg-rose-600 text-white hover:bg-rose-700'
+          : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900',
         (disabled || isProcessing) && 'cursor-not-allowed opacity-50'
       )}
     >

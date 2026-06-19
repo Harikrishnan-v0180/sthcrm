@@ -35,8 +35,8 @@ export default function KnowledgeBasePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-neutral-900">Knowledge Base</h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <h1 className="font-display text-2xl font-semibold text-slate-900">Knowledge Base</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Upload project documents and ask questions to get instant answers.
           </p>
         </div>
@@ -44,7 +44,7 @@ export default function KnowledgeBasePage() {
 
       {/* Project selector */}
       <div className="max-w-xs">
-        <label className="mb-1.5 block text-sm font-medium text-neutral-700">Project</label>
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">Project</label>
         <Select value={selectedProjectId} onValueChange={(val) => { if (val) setSelectedProjectId(val); }}>
           <SelectTrigger>
             <SelectValue placeholder="Select a project" />
@@ -60,9 +60,9 @@ export default function KnowledgeBasePage() {
       </div>
 
       {!selectedProjectId ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <BookOpen className="mb-3 size-10 text-neutral-300" />
-          <p className="text-sm text-neutral-600">Select a project to get started.</p>
+        <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <BookOpen className="mb-3 size-10 text-slate-300" />
+          <p className="text-sm text-slate-600">Select a project to get started.</p>
         </div>
       ) : (
         <Tabs defaultValue="documents">

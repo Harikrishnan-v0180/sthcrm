@@ -272,6 +272,16 @@ public interface LeadRepository extends TenantAwareRepository<Lead> {
   List<Object[]> countLeadsByStageForTenant(UUID tenantId);
 
   @Query(
+      "SELECT l.currentStage, COUNT(l) FROM Lead l"
+          + " WHERE l.tenantId = :tenantId AND l.deletedAt IS NULL"
+          + " AND l.currentStage NOT IN"
+          + " (in.thebotcompany.sthcrm.leads.entity.LeadStage.lost,"
+          + " in.thebotcompany.sthcrm.leads.entity.LeadStage.junk)"
+          + " AND l.createdAt >= :from AND l.createdAt <= :to"
+          + " GROUP BY l.currentStage")
+  List<Object[]> countLeadsByStageCreatedInRange(UUID tenantId, Instant from, Instant to);
+
+  @Query(
       "SELECT l.source, COUNT(l) FROM Lead l"
           + " WHERE l.tenantId = :tenantId AND l.deletedAt IS NULL"
           + " AND l.createdAt >= :from AND l.createdAt <= :to"
@@ -298,6 +308,19 @@ public interface LeadRepository extends TenantAwareRepository<Lead> {
           + " WHERE l.tenantId = :tenantId AND l.deletedAt IS NULL"
           + " AND l.createdAt >= :from")
   long countCreatedSince(UUID tenantId, Instant from);
+
+  @Query(
+      "SELECT COUNT(l) FROM Lead l"
+          + " WHERE l.tenantId = :tenantId AND l.deletedAt IS NULL"
+          + " AND l.createdAt >= :from AND l.createdAt < :to")
+  long countCreatedInRange(UUID tenantId, Instant from, Instant to);
+
+  @Query(
+      "SELECT COUNT(l) FROM Lead l"
+          + " WHERE l.tenantId = :tenantId AND l.deletedAt IS NULL"
+          + " AND l.assignedToUserId = :userId"
+          + " AND l.createdAt >= :from")
+  long countCreatedByUserSince(UUID tenantId, UUID userId, Instant from);
 
   @Query(
       value =

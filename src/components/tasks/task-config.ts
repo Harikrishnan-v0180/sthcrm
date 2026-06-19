@@ -5,14 +5,14 @@ export const TASK_TYPE_CONFIG: Record<TaskType, { label: string; className: stri
   followup_whatsapp: { label: 'WhatsApp', className: 'bg-success-50 text-success-700' },
   followup_meeting: { label: 'Meeting', className: 'bg-purple-50 text-purple-600' },
   site_visit: { label: 'Site Visit', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
-  custom: { label: 'Task', className: 'bg-neutral-100 text-neutral-600' },
+  custom: { label: 'Task', className: 'bg-slate-100 text-slate-600' },
 };
 
 export const TASK_STATUS_CONFIG: Record<TaskStatus, { label: string; className: string }> = {
   pending: { label: 'Pending', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   done: { label: 'Done', className: 'bg-success-50 text-success-700' },
-  skipped: { label: 'Skipped', className: 'bg-neutral-100 text-neutral-500' },
-  overdue: { label: 'Overdue', className: 'bg-brand-red-100 text-brand-red-700' },
+  skipped: { label: 'Skipped', className: 'bg-slate-100 text-slate-500' },
+  overdue: { label: 'Overdue', className: 'bg-rose-100 text-rose-700' },
 };
 
 export function formatTaskTime(dateStr: string | null): string {

@@ -76,10 +76,10 @@ export default function ResetPasswordPage({
         <div className="bg-success-50 mb-6 flex size-12 items-center justify-center rounded-full">
           <CheckCircle className="text-success-600 size-6" />
         </div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           Password reset
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           Your password has been successfully reset. You can now sign in with your new password.
         </p>
         <Link href="/login" className="text-primary mt-6 inline-block text-sm font-medium">
@@ -92,10 +92,10 @@ export default function ResetPasswordPage({
   if (!token) {
     return (
       <>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           Invalid link
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           This password reset link is invalid or has expired.
         </p>
         <Link
@@ -113,22 +113,22 @@ export default function ResetPasswordPage({
       <div className="mb-8">
         <Link
           href="/login"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900"
+          className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="size-4" />
           Back to login
         </Link>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           Set new password
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           Your new password must meet the requirements below
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="newPassword" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="newPassword" className="text-[13px] font-medium text-slate-700">
             New password
           </Label>
           <div className="relative">
@@ -143,7 +143,7 @@ export default function ResetPasswordPage({
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               tabIndex={-1}
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -155,7 +155,7 @@ export default function ResetPasswordPage({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-slate-700">
             Confirm password
           </Label>
           <Input

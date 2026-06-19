@@ -153,20 +153,20 @@ export function UploadRecordingDialog({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-neutral-300 p-8 text-neutral-500 transition-colors hover:border-neutral-400 hover:bg-neutral-50"
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 p-8 text-slate-500 transition-colors hover:border-neutral-400 hover:bg-slate-50"
             >
               <Upload className="size-8" />
               <span className="text-sm font-medium">Click to select an audio file</span>
-              <span className="text-xs text-neutral-400">
+              <span className="text-xs text-slate-400">
                 MP3, M4A, WAV, OGG, WebM, or AAC (max {MAX_SIZE_MB} MB)
               </span>
             </button>
           ) : (
-            <div className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-              <FileAudio className="size-8 shrink-0 text-neutral-500" />
+            <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <FileAudio className="size-8 shrink-0 text-slate-500" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-neutral-900">{selectedFile.name}</p>
-                <p className="text-xs text-neutral-500">{formatFileSize(selectedFile.size)}</p>
+                <p className="truncate text-sm font-medium text-slate-900">{selectedFile.name}</p>
+                <p className="text-xs text-slate-500">{formatFileSize(selectedFile.size)}</p>
               </div>
               <Button
                 variant="ghost"
@@ -207,7 +207,7 @@ export function UploadRecordingDialog({
                 onChange={(e) => setDurationMin(e.target.value)}
                 className="w-24"
               />
-              <span className="text-sm text-neutral-500">min</span>
+              <span className="text-sm text-slate-500">min</span>
               <Input
                 type="number"
                 min={0}
@@ -217,7 +217,7 @@ export function UploadRecordingDialog({
                 onChange={(e) => setDurationSec(e.target.value)}
                 className="w-24"
               />
-              <span className="text-sm text-neutral-500">sec</span>
+              <span className="text-sm text-slate-500">sec</span>
             </div>
           </div>
 

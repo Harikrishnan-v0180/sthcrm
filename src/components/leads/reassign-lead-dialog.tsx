@@ -107,7 +107,7 @@ export function ReassignLeadDialog({
               onChange={(e) => setReason(e.target.value)}
               rows={2}
               placeholder="Why is this lead changing hands?"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
             />
           </div>
         </div>

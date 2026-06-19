@@ -696,6 +696,33 @@ public class LeadService {
     }
   }
 
+  /**
+   * Right to erasure (DPDPA 2023 §17). Irreversibly zeroes all PII on the
+   * lead. The row is retained for pipeline history and analytics. Only
+   * SUPER_ADMIN and SALES_HEAD can erase.
+   */
+  @Transactional
+  public void eraseLead(UUID leadId, UUID currentUserId) {
+    UUID tenantId = TenantContextHolder.getTenantId();
+    Lead lead =
+        leadRepository
+            .findByIdAndTenantId(leadId, tenantId)
+            .orElseThrow(() -> new LeadException("Lead not found", HttpStatus.NOT_FOUND));
+
+    if (lead.getErasedAt() != null) {
+      throw new LeadException("Lead has already been erased", HttpStatus.CONFLICT);
+    }
+
+    lead.setFullName("ERASED");
+    lead.setPhone("0000000000");
+    lead.setPhoneHash("ERASED");
+    lead.setEmail(null);
+    lead.setAltPhone(null);
+    lead.setErasedAt(Instant.now());
+    lead.setErasedByUserId(currentUserId);
+    leadRepository.save(lead);
+  }
+
   @SuppressWarnings("unchecked")
   private Map<String, Object> parseAuditDetails(AuditLog auditLog) {
     Map<String, Object> details = new HashMap<>();

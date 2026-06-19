@@ -273,8 +273,7 @@ export const usersApi = {
 
   listTeams: () => api.get<TeamResponse[]>('/users/teams'),
 
-  createTeam: (data: CreateTeamRequest) =>
-    api.post<TeamResponse>('/users/teams', data),
+  createTeam: (data: CreateTeamRequest) => api.post<TeamResponse>('/users/teams', data),
 
   updateTeam: (id: string, data: UpdateTeamRequest) =>
     api.patch<TeamResponse>(`/users/teams/${id}`, data),
@@ -408,8 +407,7 @@ export const leadsApi = {
   moveStage: (id: string, data: StageMoveRequest) =>
     api.post<StageMoveResponse>(`/leads/${id}/stage`, data),
 
-  scoreHistory: (id: string) =>
-    api.get<LeadScoreResponse[]>(`/leads/${id}/score-history`),
+  scoreHistory: (id: string) => api.get<LeadScoreResponse[]>(`/leads/${id}/score-history`),
 };
 
 // Lead source management API methods
@@ -602,8 +600,7 @@ export const channelPartnersApi = {
 
   archive: (id: string) => api.post<ChannelPartnerResponse>(`/channel-partners/${id}/archive`),
 
-  unarchive: (id: string) =>
-    api.post<ChannelPartnerResponse>(`/channel-partners/${id}/unarchive`),
+  unarchive: (id: string) => api.post<ChannelPartnerResponse>(`/channel-partners/${id}/unarchive`),
 
   delete: (id: string) => api.delete(`/channel-partners/${id}`),
 
@@ -643,11 +640,24 @@ export const channelPartnersApi = {
 // ── Dashboard ──────────────────────────────────────────────────────────
 export const dashboardApi = {
   executive: () => api.get<ExecutiveDashboardResponse>('/dashboard/executive'),
-  manager: () => api.get<ManagerDashboardResponse>('/dashboard/manager'),
+  manager: (from?: string, to?: string) => {
+    const sp = new URLSearchParams();
+    if (from) sp.set('from', from);
+    if (to) sp.set('to', to);
+    const qs = sp.toString();
+    return api.get<ManagerDashboardResponse>(`/dashboard/manager${qs ? `?${qs}` : ''}`);
+  },
   morningBrief: () => api.get<MorningBriefResponse>('/dashboard/morning-brief'),
   warRoom: () => api.get<WarRoomResponse>('/dashboard/war-room'),
-  pipelineVelocity: () =>
-    api.get<import('./types').PipelineVelocityResponse>('/dashboard/pipeline-velocity'),
+  pipelineVelocity: (from?: string, to?: string) => {
+    const sp = new URLSearchParams();
+    if (from) sp.set('from', from);
+    if (to) sp.set('to', to);
+    const qs = sp.toString();
+    return api.get<import('./types').PipelineVelocityResponse>(
+      `/dashboard/pipeline-velocity${qs ? `?${qs}` : ''}`,
+    );
+  },
 };
 
 // ── Reports (CSV downloads) ────────────────────────────────────────────
@@ -744,8 +754,7 @@ export const telephonyApi = {
   setDisposition: (id: string, data: CallDispositionRequest) =>
     api.post<CallLogResponse>(`/calls/${id}/disposition`, data),
 
-  getRecordingUrl: (id: string) =>
-    api.get<{ recordingUrl: string }>(`/calls/${id}/recording`),
+  getRecordingUrl: (id: string) => api.get<{ recordingUrl: string }>(`/calls/${id}/recording`),
 
   uploadRecording: (data: {
     file: File;
@@ -815,8 +824,7 @@ export const whatsappApi = {
   broadcast: (data: import('./types').BroadcastRequest) =>
     api.post<import('./types').BroadcastResponse>('/whatsapp/broadcasts', data),
 
-  listBroadcasts: () =>
-    api.get<import('./types').BroadcastResponse[]>('/whatsapp/broadcasts'),
+  listBroadcasts: () => api.get<import('./types').BroadcastResponse[]>('/whatsapp/broadcasts'),
 
   cancelBroadcast: (id: string) =>
     api.post<import('./types').BroadcastResponse>(`/whatsapp/broadcasts/${id}/cancel`),
@@ -824,11 +832,9 @@ export const whatsappApi = {
 
 // ── Call AI ────────────────────────────────────────────────────────────
 export const callAiApi = {
-  getTranscript: (callId: string) =>
-    api.get<CallTranscriptResponse>(`/calls/${callId}/transcript`),
+  getTranscript: (callId: string) => api.get<CallTranscriptResponse>(`/calls/${callId}/transcript`),
 
-  getAnalysis: (callId: string) =>
-    api.get<CallAiAnalysisResponse>(`/calls/${callId}/analysis`),
+  getAnalysis: (callId: string) => api.get<CallAiAnalysisResponse>(`/calls/${callId}/analysis`),
 
   updateAnalysis: (callId: string, data: UpdateAnalysisRequest) =>
     api.put<CallAiAnalysisResponse>(`/calls/${callId}/analysis`, data),
@@ -836,8 +842,7 @@ export const callAiApi = {
 
 // ── Email ─────────────────────────────────────────────────────────────
 export const emailApi = {
-  send: (data: SendEmailRequest) =>
-    api.post<EmailResponse>('/emails', data),
+  send: (data: SendEmailRequest) => api.post<EmailResponse>('/emails', data),
 
   list: (params: EmailSearchParams) => {
     const sp = new URLSearchParams();
@@ -850,8 +855,7 @@ export const emailApi = {
     return api.get<PageResponse<EmailResponse>>(`/emails?${sp.toString()}`);
   },
 
-  getByLead: (leadId: string) =>
-    api.get<EmailResponse[]>(`/emails/lead/${leadId}`),
+  getByLead: (leadId: string) => api.get<EmailResponse[]>(`/emails/lead/${leadId}`),
 
   createTemplate: (data: CreateEmailTemplateRequest) =>
     api.post<EmailTemplateResponse>('/emails/templates', data),
@@ -859,11 +863,9 @@ export const emailApi = {
   updateTemplate: (id: string, data: UpdateEmailTemplateRequest) =>
     api.put<EmailTemplateResponse>(`/emails/templates/${id}`, data),
 
-  listTemplates: () =>
-    api.get<EmailTemplateResponse[]>('/emails/templates'),
+  listTemplates: () => api.get<EmailTemplateResponse[]>('/emails/templates'),
 
-  getTemplate: (id: string) =>
-    api.get<EmailTemplateResponse>(`/emails/templates/${id}`),
+  getTemplate: (id: string) => api.get<EmailTemplateResponse>(`/emails/templates/${id}`),
 };
 
 // ── Knowledge Base ────────────────────────────────────────────────────
@@ -903,8 +905,7 @@ export const gamificationApi = {
   achievements: () =>
     api.get<import('./types').MyAchievementsResponse>('/gamification/achievements'),
 
-  streaks: () =>
-    api.get<import('./types').StreakResponse[]>('/gamification/streaks'),
+  streaks: () => api.get<import('./types').StreakResponse[]>('/gamification/streaks'),
 
   recognition: (page = 0, size = 20) =>
     api.get<import('./types').PageResponse<import('./types').RecognitionPostResponse>>(
@@ -919,7 +920,11 @@ export interface MentorStreamCallbacks {
   onToken?: (text: string) => void;
   onToolStart?: (name: string) => void;
   onToolDone?: (name: string, summary?: string) => void;
-  onDone?: (payload: { trace: import('./types').MentorToolCall[]; model: string; turns: number }) => void;
+  onDone?: (payload: {
+    trace: import('./types').MentorToolCall[];
+    model: string;
+    turns: number;
+  }) => void;
   onError?: (err: Error) => void;
 }
 
@@ -928,12 +933,11 @@ export const mentorApi = {
     api.post<import('./types').MentorChatResponse>('/ai/mentor/chat', data),
 
   // ── Sessions ─────────────────────────────────────────────────────────
-  listSessions: () =>
-    api.get<import('./types').MentorSessionResponse[]>('/ai/mentor/sessions'),
+  listSessions: () => api.get<import('./types').MentorSessionResponse[]>('/ai/mentor/sessions'),
   createSession: (title?: string) =>
     api.post<import('./types').MentorSessionResponse>(
       '/ai/mentor/sessions',
-      title ? { title } : {}
+      title ? { title } : {},
     ),
   renameSession: (id: string, title: string) =>
     api.put<import('./types').MentorSessionResponse>(`/ai/mentor/sessions/${id}`, {
@@ -941,9 +945,7 @@ export const mentorApi = {
     }),
   deleteSession: (id: string) => api.delete<void>(`/ai/mentor/sessions/${id}`),
   getSessionMessages: (id: string) =>
-    api.get<import('./types').MentorPersistedMessage[]>(
-      `/ai/mentor/sessions/${id}/messages`
-    ),
+    api.get<import('./types').MentorPersistedMessage[]>(`/ai/mentor/sessions/${id}/messages`),
 
   // ── Voice (Whisper) ──────────────────────────────────────────────────
   transcribe: (audio: Blob, filename = 'recording.webm') => {
@@ -960,11 +962,10 @@ export const mentorApi = {
    */
   chatStream: (
     data: import('./types').MentorChatRequest,
-    callbacks: MentorStreamCallbacks
+    callbacks: MentorStreamCallbacks,
   ): (() => void) => {
     const controller = new AbortController();
-    const token =
-      typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
 
     (async () => {
       try {
@@ -981,9 +982,7 @@ export const mentorApi = {
 
         if (!resp.ok || !resp.body) {
           const text = await resp.text().catch(() => '');
-          throw new Error(
-            text || `Mentor stream failed: ${resp.status} ${resp.statusText}`
-          );
+          throw new Error(text || `Mentor stream failed: ${resp.status} ${resp.statusText}`);
         }
 
         const reader = resp.body.getReader();
@@ -1061,8 +1060,7 @@ export const workflowApi = {
 
   remove: (id: string) => api.delete<void>(`/workflow/rules/${id}`),
 
-  triggers: () =>
-    api.get<{ supported: string[] }>('/workflow/rules/triggers'),
+  triggers: () => api.get<{ supported: string[] }>('/workflow/rules/triggers'),
 };
 
 export function downloadCsv(blob: Blob, filename: string) {

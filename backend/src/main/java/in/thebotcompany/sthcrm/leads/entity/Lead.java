@@ -119,6 +119,18 @@ public class Lead extends TenantAwareEntity {
   @Column(name = "opted_out_at")
   private Instant optedOutAt;
 
+  @Column(name = "consent_given", nullable = false)
+  private boolean consentGiven = false;
+
+  @Column(name = "consent_given_at")
+  private Instant consentGivenAt;
+
+  @Column(name = "erased_at")
+  private Instant erasedAt;
+
+  @Column(name = "erased_by_user_id")
+  private UUID erasedByUserId;
+
   @ElementCollection(fetch = jakarta.persistence.FetchType.EAGER)
   @CollectionTable(name = "lead_tags", joinColumns = @JoinColumn(name = "lead_id"))
   @Column(name = "tag")

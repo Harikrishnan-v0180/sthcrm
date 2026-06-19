@@ -22,7 +22,7 @@ export function CtaSection() {
         aria-hidden="true"
       />
       <div
-        className="bg-brand-red-600 absolute -right-24 -bottom-24 h-72 w-72 rotate-45 opacity-30"
+        className="bg-rose-600 absolute -right-24 -bottom-24 h-72 w-72 rotate-45 opacity-30"
         aria-hidden="true"
       />
 

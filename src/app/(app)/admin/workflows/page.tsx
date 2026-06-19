@@ -66,8 +66,7 @@ function actionSummary(actionsJson: string): string {
       JSON.parse(actionsJson);
     return actions
       .map((a) => {
-        if (a.type === 'send_whatsapp_template')
-          return `Send WA: ${a.templateName ?? '?'}`;
+        if (a.type === 'send_whatsapp_template') return `Send WA: ${a.templateName ?? '?'}`;
         if (a.type === 'create_task') return `Create task: ${a.title ?? 'Follow up'}`;
         if (a.type === 'notify_user') return `Notify: ${a.title ?? '—'}`;
         if (a.type === 'assign_lead') return 'Assign lead';
@@ -125,12 +124,12 @@ export default function WorkflowsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-xl font-semibold sm:text-2xl">
-            <Zap className="size-5 text-brand-yellow-500 sm:size-6" />
+            <Zap className="text-brand-yellow-500 size-5 sm:size-6" />
             Workflow Automation
           </h1>
-          <p className="hidden text-sm text-neutral-500 sm:block">
-            Rules that fire on lead, visit, call, or WhatsApp events — no manual
-            work, no missed follow-ups.
+          <p className="hidden text-sm text-slate-500 sm:block">
+            Rules that fire on lead, visit, call, or WhatsApp events — no manual work, no missed
+            follow-ups.
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)} className="self-start sm:self-auto">
@@ -139,14 +138,14 @@ export default function WorkflowsPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-neutral-500">Loading rules…</p>
+        <p className="text-sm text-slate-500">Loading rules…</p>
       ) : rules.length === 0 ? (
         <Card className="p-10 text-center">
-          <Sparkles className="mx-auto size-10 text-neutral-300" />
+          <Sparkles className="mx-auto size-10 text-slate-300" />
           <p className="mt-3 text-base font-medium">No automation rules yet</p>
-          <p className="mt-1 text-sm text-neutral-500">
-            Create your first rule to auto-send welcome templates, assign leads,
-            or schedule follow-up tasks the moment something happens.
+          <p className="mt-1 text-sm text-slate-500">
+            Create your first rule to auto-send welcome templates, assign leads, or schedule
+            follow-up tasks the moment something happens.
           </p>
           <Button className="mt-4" onClick={() => setCreateOpen(true)}>
             <Plus className="mr-2 size-4" /> Create rule
@@ -165,15 +164,13 @@ export default function WorkflowsPage() {
                         Active
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-neutral-500">
+                      <Badge variant="outline" className="text-slate-500">
                         Paused
                       </Badge>
                     )}
                   </div>
                   {rule.description && (
-                    <p className="mt-0.5 text-xs text-neutral-500 line-clamp-2">
-                      {rule.description}
-                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{rule.description}</p>
                   )}
                 </div>
                 <div className="flex shrink-0 gap-1">
@@ -195,26 +192,24 @@ export default function WorkflowsPage() {
                     }}
                     disabled={deleteMutation.isPending}
                   >
-                    <Trash2 className="size-4 text-brand-red" />
+                    <Trash2 className="size-4 text-rose-600" />
                   </Button>
                 </div>
               </div>
 
               <div className="mt-3 space-y-1.5 text-xs">
                 <div className="flex gap-2">
-                  <span className="font-medium text-neutral-500">When:</span>
-                  <span className="text-neutral-800">
-                    {TRIGGER_OPTIONS.find((t) => t.value === rule.triggerEvent)
-                      ?.label ?? rule.triggerEvent}
+                  <span className="font-medium text-slate-500">When:</span>
+                  <span className="text-slate-800">
+                    {TRIGGER_OPTIONS.find((t) => t.value === rule.triggerEvent)?.label ??
+                      rule.triggerEvent}
                   </span>
                 </div>
                 <div className="flex gap-2">
-                  <span className="font-medium text-neutral-500">Then:</span>
-                  <span className="text-neutral-800">
-                    {actionSummary(rule.actionsJson)}
-                  </span>
+                  <span className="font-medium text-slate-500">Then:</span>
+                  <span className="text-slate-800">{actionSummary(rule.actionsJson)}</span>
                 </div>
-                <div className="flex gap-4 pt-1 text-[11px] text-neutral-500">
+                <div className="flex gap-4 pt-1 text-[11px] text-slate-500">
                   <span>
                     Fired <b>{rule.fireCount}</b>×
                   </span>
@@ -318,9 +313,7 @@ function CreateRuleDialog({
           <DialogTitle>New automation rule</DialogTitle>
           <DialogDescription>
             Pick a trigger and an action. Lead variables like{' '}
-            <code className="rounded bg-neutral-100 px-1 text-[11px]">
-              {'{{lead.firstName}}'}
-            </code>{' '}
+            <code className="rounded bg-slate-100 px-1 text-[11px]">{'{{lead.firstName}}'}</code>{' '}
             are filled in at send time.
           </DialogDescription>
         </DialogHeader>
@@ -350,10 +343,7 @@ function CreateRuleDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>When (trigger)</Label>
-              <Select
-                value={triggerEvent}
-                onValueChange={(v) => v && setTriggerEvent(v)}
-              >
+              <Select value={triggerEvent} onValueChange={(v) => v && setTriggerEvent(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -369,10 +359,7 @@ function CreateRuleDialog({
 
             <div className="space-y-1.5">
               <Label>Then (action)</Label>
-              <Select
-                value={actionType}
-                onValueChange={(v) => v && setActionType(v)}
-              >
+              <Select value={actionType} onValueChange={(v) => v && setActionType(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -388,13 +375,10 @@ function CreateRuleDialog({
           </div>
 
           {actionType === 'send_whatsapp_template' && (
-            <div className="space-y-3 rounded-md border border-neutral-200 bg-neutral-50 p-3">
+            <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3">
               <div className="space-y-1.5">
                 <Label>WhatsApp template</Label>
-                <Select
-                  value={templateName}
-                  onValueChange={(v) => v && setTemplateName(v)}
-                >
+                <Select value={templateName} onValueChange={(v) => v && setTemplateName(v)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Pick an AiSensy template" />
                   </SelectTrigger>
@@ -426,11 +410,9 @@ function CreateRuleDialog({
                   value={variables}
                   onChange={(e) => setVariables(e.target.value)}
                 />
-                <p className="text-[11px] text-neutral-500">
-                  Available: <code>{'{{lead.name}}'}</code>,{' '}
-                  <code>{'{{lead.firstName}}'}</code>,{' '}
-                  <code>{'{{lead.phone}}'}</code>,{' '}
-                  <code>{'{{lead.email}}'}</code>,{' '}
+                <p className="text-[11px] text-slate-500">
+                  Available: <code>{'{{lead.name}}'}</code>, <code>{'{{lead.firstName}}'}</code>,{' '}
+                  <code>{'{{lead.phone}}'}</code>, <code>{'{{lead.email}}'}</code>,{' '}
                   <code>{'{{lead.displayId}}'}</code>
                 </p>
               </div>
@@ -438,13 +420,10 @@ function CreateRuleDialog({
           )}
 
           {actionType === 'create_task' && (
-            <div className="space-y-3 rounded-md border border-neutral-200 bg-neutral-50 p-3">
+            <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3">
               <div className="space-y-1.5">
                 <Label>Task title</Label>
-                <Input
-                  value={taskTitle}
-                  onChange={(e) => setTaskTitle(e.target.value)}
-                />
+                <Input value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label>Due in (minutes)</Label>

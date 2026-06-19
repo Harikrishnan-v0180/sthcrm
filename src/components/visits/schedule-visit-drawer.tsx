@@ -290,7 +290,7 @@ export function ScheduleVisitDrawer({
               type="checkbox"
               id="transportRequired"
               {...form.register('transportRequired')}
-              className="accent-brand-red-600"
+              className="accent-indigo-600"
             />
             <Label htmlFor="transportRequired" className="text-sm font-normal">
               Transport required
@@ -322,7 +322,7 @@ export function ScheduleVisitDrawer({
             <Label htmlFor="internalNotes">Internal Notes</Label>
             <textarea
               id="internalNotes"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
               rows={2}
               placeholder="Any notes for the executive..."
               {...form.register('internalNotes')}

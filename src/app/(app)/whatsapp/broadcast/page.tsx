@@ -74,7 +74,7 @@ const STATUS_STYLES: Record<BroadcastStatus, string> = {
   running: 'bg-blue-100 text-blue-800',
   completed: 'bg-green-100 text-green-800',
   failed: 'bg-red-100 text-red-800',
-  cancelled: 'bg-neutral-200 text-neutral-700',
+  cancelled: 'bg-slate-200 text-slate-700',
 };
 
 export default function BroadcastPage() {
@@ -95,7 +95,7 @@ export default function BroadcastPage() {
           <MessageSquare className="size-5 text-green-600 sm:size-6" />
           WhatsApp Broadcast
         </h1>
-        <p className="hidden text-sm text-neutral-500 sm:block">
+        <p className="hidden text-sm text-slate-500 sm:block">
           Send an approved template to many leads at once. Variables fill in per
           recipient. Opted-out leads skip automatically.
         </p>
@@ -338,7 +338,7 @@ function Composer() {
             <div className="space-y-1">
               <Label className="text-xs">Search</Label>
               <div className="relative">
-                <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400" />
+                <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
                 <Input
                   className="pl-7"
                   placeholder="Name, phone, ID"
@@ -349,11 +349,11 @@ function Composer() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-neutral-200 pt-3">
+          <div className="flex items-center justify-between border-t border-slate-200 pt-3">
             <div className="flex items-center gap-2 text-sm">
-              <Users className="size-4 text-neutral-500" />
+              <Users className="size-4 text-slate-500" />
               <span className="font-medium">{selectedIds.size}</span>
-              <span className="text-neutral-500">
+              <span className="text-slate-500">
                 selected · {filteredLeads.length} on page
               </span>
             </div>
@@ -365,10 +365,10 @@ function Composer() {
           <div className="max-h-[560px] overflow-y-auto">
             {leadsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="size-5 animate-spin text-neutral-400" />
+                <Loader2 className="size-5 animate-spin text-slate-400" />
               </div>
             ) : filteredLeads.length === 0 ? (
-              <p className="py-12 text-center text-sm text-neutral-500">
+              <p className="py-12 text-center text-sm text-slate-500">
                 No leads match the filters
               </p>
             ) : (
@@ -386,7 +386,7 @@ function Composer() {
           </div>
 
           {leadsPage && leadsPage.totalElements > PAGE_SIZE && (
-            <p className="text-center text-xs text-neutral-500">
+            <p className="text-center text-xs text-slate-500">
               Showing first {PAGE_SIZE} of {leadsPage.totalElements} — narrow the
               filters to reach the rest.
             </p>
@@ -407,7 +407,7 @@ function Composer() {
               value={campaignName}
               onChange={(e) => setCampaignName(e.target.value)}
             />
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-slate-500">
               Internal label — shown only in your history.
             </p>
           </div>
@@ -472,7 +472,7 @@ function Composer() {
               value={variables}
               onChange={(e) => setVariables(e.target.value)}
             />
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-slate-500">
               Each value fills the next <code>{'{{n}}'}</code> in your template.
               Use <code>{'{{lead.firstName}}'}</code>, <code>{'{{lead.displayId}}'}</code>,
               <code>{'{{lead.phone}}'}</code>, etc.
@@ -515,9 +515,9 @@ function Composer() {
               )
             )}
             {selectedTemplate?.bodyText && !templateBodyIsStub && (
-              <div className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-[11px]">
-                <span className="text-neutral-500">Template body:</span>{' '}
-                <span className="font-mono text-neutral-700">{selectedTemplate.bodyText}</span>
+              <div className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px]">
+                <span className="text-slate-500">Template body:</span>{' '}
+                <span className="font-mono text-slate-700">{selectedTemplate.bodyText}</span>
               </div>
             )}
           </div>
@@ -529,7 +529,7 @@ function Composer() {
               value={mediaUrl}
               onChange={(e) => setMediaUrl(e.target.value)}
             />
-            <p className="text-[11px] text-neutral-500">
+            <p className="text-[11px] text-slate-500">
               Leave empty for text-only templates. AiSensy rejects the send with
               "Media URL Missing" if the template was approved with a media header
               and this is blank.
@@ -537,8 +537,8 @@ function Composer() {
           </div>
 
           {firstSelected && variables && (
-            <div className="rounded-md border border-neutral-200 bg-neutral-50 p-2.5">
-              <div className="text-[11px] font-medium text-neutral-500">
+            <div className="rounded-md border border-slate-200 bg-slate-50 p-2.5">
+              <div className="text-[11px] font-medium text-slate-500">
                 Preview for {firstSelected.fullName} ({firstSelected.displayId})
               </div>
               <ul className="mt-1 space-y-0.5 text-xs">
@@ -547,7 +547,7 @@ function Composer() {
                   .map((v) => v.trim())
                   .filter(Boolean)
                   .map((v, i) => (
-                    <li key={i} className="text-neutral-700">
+                    <li key={i} className="text-slate-700">
                       {`{{${i + 1}}}`} →{' '}
                       <span className="font-medium">{interpolate(v, firstSelected)}</span>
                     </li>
@@ -563,8 +563,8 @@ function Composer() {
               <label
                 className={`flex-1 cursor-pointer rounded-md border p-2 text-center text-xs transition ${
                   sendMode === 'now'
-                    ? 'border-brand-red-500 bg-brand-red-50 text-brand-red-700'
-                    : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                    ? 'border-rose-500 bg-rose-50 text-rose-700'
+                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
                 }`}
               >
                 <input
@@ -579,8 +579,8 @@ function Composer() {
               <label
                 className={`flex-1 cursor-pointer rounded-md border p-2 text-center text-xs transition ${
                   sendMode === 'schedule'
-                    ? 'border-brand-red-500 bg-brand-red-50 text-brand-red-700'
-                    : 'border-neutral-200 text-neutral-600 hover:border-neutral-300'
+                    ? 'border-rose-500 bg-rose-50 text-rose-700'
+                    : 'border-slate-200 text-slate-600 hover:border-slate-300'
                 }`}
               >
                 <input
@@ -714,7 +714,7 @@ function HistoryList() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-5 animate-spin text-neutral-400" />
+        <Loader2 className="size-5 animate-spin text-slate-400" />
       </div>
     );
   }
@@ -722,9 +722,9 @@ function HistoryList() {
   if (broadcasts.length === 0) {
     return (
       <Card className="p-10 text-center">
-        <History className="mx-auto size-10 text-neutral-300" />
+        <History className="mx-auto size-10 text-slate-300" />
         <p className="mt-3 text-sm font-medium">No broadcasts yet</p>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-slate-500">
           Send your first broadcast from the Compose tab.
         </p>
       </Card>
@@ -743,7 +743,7 @@ function HistoryList() {
                   {b.status}
                 </Badge>
               </div>
-              <p className="mt-0.5 text-xs text-neutral-500">
+              <p className="mt-0.5 text-xs text-slate-500">
                 Template: <code>{b.templateName}</code>
               </p>
             </div>
@@ -751,7 +751,7 @@ function HistoryList() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-brand-red-600 hover:bg-brand-red-50 hover:text-brand-red-700 shrink-0"
+                className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 shrink-0"
                 onClick={() => {
                   if (confirm(`Cancel "${b.name}"? This stops the scheduled send.`)) {
                     cancelMutation.mutate(b.id);
@@ -771,7 +771,7 @@ function HistoryList() {
               </div>
             )}
             {b.completedAt && (
-              <div className="text-neutral-500">
+              <div className="text-slate-500">
                 Sent <b className="text-green-700">{b.sentCount}</b> · Skipped{' '}
                 <b>{b.skippedCount}</b> · Failed{' '}
                 <b className={b.failedCount > 0 ? 'text-red-700' : ''}>
@@ -780,7 +780,7 @@ function HistoryList() {
                 of {b.totalCount}
               </div>
             )}
-            <div className="text-[11px] text-neutral-400">
+            <div className="text-[11px] text-slate-400">
               Created {new Date(b.createdAt).toLocaleString('en-IN')}
             </div>
           </div>
@@ -801,22 +801,22 @@ function LeadRow({
 }) {
   return (
     <li
-      className="flex cursor-pointer items-center gap-3 py-2.5 hover:bg-neutral-50"
+      className="flex cursor-pointer items-center gap-3 py-2.5 hover:bg-slate-50"
       onClick={onToggle}
     >
       <input
         type="checkbox"
         checked={checked}
         onChange={onToggle}
-        className="size-4 cursor-pointer rounded border-neutral-300 text-brand-red-600 focus:ring-brand-red-500"
+        className="size-4 cursor-pointer rounded border-slate-300 text-rose-600 focus:ring-indigo-500"
         onClick={(e) => e.stopPropagation()}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate font-medium">{lead.fullName}</span>
-          <span className="text-xs text-neutral-500">{lead.displayId}</span>
+          <span className="text-xs text-slate-500">{lead.displayId}</span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-neutral-500">
+        <div className="flex items-center gap-2 text-xs text-slate-500">
           <span>{lead.phone}</span>
           <Badge variant="outline" className="text-[10px]">
             {lead.currentStage}

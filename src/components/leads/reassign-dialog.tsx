@@ -73,7 +73,7 @@ export function ReassignDialog({
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-neutral-700">Assign to</label>
+            <label className="text-sm font-medium text-slate-700">Assign to</label>
             <Select
               value={selectedUserId}
               onValueChange={(val) => {
@@ -93,11 +93,11 @@ export function ReassignDialog({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-neutral-700">
-              Reason <span className="text-neutral-400">(optional)</span>
+            <label className="text-sm font-medium text-slate-700">
+              Reason <span className="text-slate-400">(optional)</span>
             </label>
             <textarea
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 min-h-[80px] w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 min-h-[80px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
               placeholder="Why are you reassigning this lead?"
               value={reason}
               onChange={(e) => setReason(e.target.value)}

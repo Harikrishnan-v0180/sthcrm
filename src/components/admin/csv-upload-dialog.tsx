@@ -94,17 +94,17 @@ export function CsvUploadDialog({ open, onOpenChange, projectId }: CsvUploadDial
           <div className="space-y-4">
             {/* Drop zone */}
             <div
-              className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-300 p-8 transition-colors hover:border-neutral-400"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 p-8 transition-colors hover:border-neutral-400"
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDrop}
             >
-              <Upload className="mb-2 size-8 text-neutral-400" />
-              <p className="text-sm font-medium text-neutral-700">
+              <Upload className="mb-2 size-8 text-slate-400" />
+              <p className="text-sm font-medium text-slate-700">
                 {selectedFile ? selectedFile.name : 'Click or drag CSV file here'}
               </p>
               {selectedFile && (
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {(selectedFile.size / 1024).toFixed(1)} KB
                 </p>
               )}
@@ -140,27 +140,27 @@ export function CsvUploadDialog({ open, onOpenChange, projectId }: CsvUploadDial
               <ResultCard
                 label="Failed"
                 value={result.failedCount}
-                icon={<AlertCircle className="text-brand-red-600 size-4" />}
+                icon={<AlertCircle className="text-rose-600 size-4" />}
               />
             </div>
 
             {/* Error list */}
             {result.errors.length > 0 && (
-              <div className="max-h-48 overflow-y-auto rounded-lg border border-neutral-200">
+              <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200">
                 <table className="w-full text-xs">
-                  <thead className="bg-neutral-50">
+                  <thead className="bg-slate-50">
                     <tr>
-                      <th className="px-3 py-1.5 text-left font-medium text-neutral-600">Row</th>
-                      <th className="px-3 py-1.5 text-left font-medium text-neutral-600">Field</th>
-                      <th className="px-3 py-1.5 text-left font-medium text-neutral-600">Error</th>
+                      <th className="px-3 py-1.5 text-left font-medium text-slate-600">Row</th>
+                      <th className="px-3 py-1.5 text-left font-medium text-slate-600">Field</th>
+                      <th className="px-3 py-1.5 text-left font-medium text-slate-600">Error</th>
                     </tr>
                   </thead>
                   <tbody>
                     {result.errors.map((err, i) => (
-                      <tr key={i} className="border-t border-neutral-100">
-                        <td className="px-3 py-1.5 text-neutral-700">{err.row}</td>
-                        <td className="px-3 py-1.5 text-neutral-700">{err.field}</td>
-                        <td className="px-3 py-1.5 text-neutral-700">{err.message}</td>
+                      <tr key={i} className="border-t border-slate-100">
+                        <td className="px-3 py-1.5 text-slate-700">{err.row}</td>
+                        <td className="px-3 py-1.5 text-slate-700">{err.field}</td>
+                        <td className="px-3 py-1.5 text-slate-700">{err.message}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -188,12 +188,12 @@ function ResultCard({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-center">
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
       <div className="flex items-center justify-center gap-1">
         {icon}
-        <span className="text-lg font-semibold text-neutral-900">{value}</span>
+        <span className="text-lg font-semibold text-slate-900">{value}</span>
       </div>
-      <p className="text-xs text-neutral-500">{label}</p>
+      <p className="text-xs text-slate-500">{label}</p>
     </div>
   );
 }

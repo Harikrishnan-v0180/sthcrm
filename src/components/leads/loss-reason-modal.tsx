@@ -74,8 +74,8 @@ export function LossReasonModal({
               key={r.id}
               className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${
                 selectedReason === r.name
-                  ? 'border-brand-red-500 bg-brand-red-50'
-                  : 'border-neutral-200 hover:bg-neutral-50'
+                  ? 'border-rose-500 bg-rose-50'
+                  : 'border-slate-200 hover:bg-slate-50'
               }`}
             >
               <input
@@ -84,11 +84,11 @@ export function LossReasonModal({
                 value={r.name}
                 checked={selectedReason === r.name}
                 onChange={() => setSelectedReason(r.name)}
-                className="accent-brand-red-600"
+                className="accent-indigo-600"
               />
               <div>
-                <p className="text-sm font-medium text-neutral-900">{r.name}</p>
-                {r.category && <p className="text-xs text-neutral-500">{r.category}</p>}
+                <p className="text-sm font-medium text-slate-900">{r.name}</p>
+                {r.category && <p className="text-xs text-slate-500">{r.category}</p>}
               </div>
             </label>
           ))}
@@ -96,7 +96,7 @@ export function LossReasonModal({
 
         <div>
           <textarea
-            className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+            className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
             placeholder="Additional notes (optional)"
             rows={2}
             value={additionalNotes}

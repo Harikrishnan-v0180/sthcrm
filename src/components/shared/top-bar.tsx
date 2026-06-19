@@ -60,11 +60,11 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
     : '??';
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-neutral-200 bg-white px-4">
-      {/* Mobile hamburger menu */}
+    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-slate-200 bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+      {/* Mobile hamburger */}
       <button
         onClick={onMenuToggle}
-        className="flex size-9 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 lg:hidden"
+        className="flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden"
         aria-label="Toggle menu"
       >
         <Menu className="size-5" />
@@ -73,17 +73,17 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
       {/* Global search */}
       <GlobalSearch />
 
-      {/* Right side: notifications + user */}
-      <div className="flex items-center gap-2">
-        {/* Notifications bell */}
+      {/* Right side */}
+      <div className="flex items-center gap-1.5">
+        {/* Notifications */}
         <Popover open={notifOpen} onOpenChange={handleNotifOpenChange}>
           <PopoverTrigger
-            className="relative flex size-9 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700"
+            className="relative flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
             aria-label="Notifications"
           >
-            <Bell className="size-5" />
+            <Bell className="size-4.5" />
             {unreadCount > 0 && (
-              <span className="bg-brand-red-600 badge-pulse absolute -top-0.5 -right-0.5 flex size-4.5 items-center justify-center rounded-full text-[10px] font-semibold text-white">
+              <span className="badge-pulse absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -93,19 +93,30 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
           </PopoverContent>
         </Popover>
 
+        {/* Divider */}
+        <div className="mx-1 h-6 w-px bg-slate-200" />
+
         {/* User dropdown */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 rounded-md p-1 hover:bg-neutral-100">
+          <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-slate-100">
             <Avatar size="default">
-              <AvatarFallback className="bg-brand-red-100 text-brand-red-700 text-xs font-medium">
+              <AvatarFallback className="bg-indigo-100 text-xs font-semibold text-indigo-700">
                 {initials}
               </AvatarFallback>
             </Avatar>
+            <div className="hidden flex-col items-start leading-none sm:flex">
+              <span className="text-sm font-medium text-slate-800">
+                {user?.fullName?.split(' ')[0]}
+              </span>
+              <span className="text-[10px] font-medium tracking-wide text-indigo-500 uppercase">
+                {user?.role?.replace(/_/g, ' ') ?? 'User'}
+              </span>
+            </div>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <div className="px-3 py-2">
-              <p className="text-sm font-medium text-neutral-900">{user?.fullName}</p>
-              <p className="text-xs text-neutral-500">{user?.email ?? user?.phone}</p>
+          <DropdownMenuContent align="end" className="w-60">
+            <div className="px-3 py-2.5">
+              <p className="text-sm font-semibold text-slate-900">{user?.fullName}</p>
+              <p className="text-xs text-slate-500">{user?.email ?? user?.phone}</p>
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => router.push('/profile')}>
@@ -182,10 +193,7 @@ function GlobalSearch() {
   const leads = leadsResult?.content ?? [];
   const projects = enabled
     ? (projectsResult?.content ?? [])
-        .filter(
-          (p) =>
-            p.name?.toLowerCase().includes(q) || p.code?.toLowerCase().includes(q)
-        )
+        .filter((p) => p.name?.toLowerCase().includes(q) || p.code?.toLowerCase().includes(q))
         .slice(0, 5)
     : [];
   const users = enabled
@@ -194,7 +202,7 @@ function GlobalSearch() {
           (u) =>
             u.fullName?.toLowerCase().includes(q) ||
             u.email?.toLowerCase().includes(q) ||
-            u.phone?.toLowerCase().includes(q)
+            u.phone?.toLowerCase().includes(q),
         )
         .slice(0, 5)
     : [];
@@ -210,9 +218,9 @@ function GlobalSearch() {
   }
 
   return (
-    <div ref={wrapperRef} className="relative mx-auto w-full max-w-md">
+    <div ref={wrapperRef} className="relative mx-auto w-full max-w-lg">
       <div className="relative">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
         <input
           type="search"
           placeholder="Search leads, projects, team..."
@@ -222,17 +230,17 @@ function GlobalSearch() {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          className="focus:border-brand-red-500 focus:ring-brand-red-500/20 h-9 w-full rounded-md border border-neutral-200 bg-white pr-3 pl-9 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pr-3 pl-9 text-sm text-slate-900 transition-all placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
         />
       </div>
       {showDropdown && (
-        <div className="absolute top-full left-0 z-50 mt-1 w-full overflow-hidden rounded-md border border-neutral-200 bg-white shadow-lg ring-1 ring-black/5">
+        <div className="absolute top-full left-0 z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl ring-1 shadow-slate-900/10 ring-black/5">
           {!hasResults ? (
-            <div className="py-6 text-center text-xs text-neutral-500">No matches</div>
+            <div className="py-8 text-center text-xs text-slate-400">No matches found</div>
           ) : (
-            <div className="max-h-96 overflow-y-auto p-1">
+            <div className="max-h-96 overflow-y-auto p-1.5">
               {leads.length > 0 && (
-                <div className="px-2 pt-1 pb-0.5 text-[10px] font-semibold tracking-wide text-neutral-500 uppercase">
+                <div className="px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
                   Leads
                 </div>
               )}
@@ -241,14 +249,14 @@ function GlobalSearch() {
                   type="button"
                   key={l.id}
                   onClick={() => go(`/leads/${l.id}`)}
-                  className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100"
+                  className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-50"
                 >
-                  <User className="mt-0.5 size-3.5 shrink-0 text-neutral-400" />
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-indigo-100">
+                    <User className="size-3 text-indigo-600" />
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-neutral-900">
-                      {l.fullName}
-                    </div>
-                    <div className="truncate text-xs text-neutral-500">
+                    <div className="truncate text-sm font-medium text-slate-900">{l.fullName}</div>
+                    <div className="truncate text-xs text-slate-500">
                       {l.phone}
                       {l.displayId ? ` · ${l.displayId}` : ''}
                     </div>
@@ -256,7 +264,7 @@ function GlobalSearch() {
                 </button>
               ))}
               {projects.length > 0 && (
-                <div className="mt-1 px-2 pt-1 pb-0.5 text-[10px] font-semibold tracking-wide text-neutral-500 uppercase">
+                <div className="mt-1 px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
                   Projects
                 </div>
               )}
@@ -265,17 +273,19 @@ function GlobalSearch() {
                   type="button"
                   key={p.id}
                   onClick={() => go(`/admin/projects/${p.id}`)}
-                  className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100"
+                  className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-50"
                 >
-                  <Building2 className="mt-0.5 size-3.5 shrink-0 text-neutral-400" />
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-violet-100">
+                    <Building2 className="size-3 text-violet-600" />
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-neutral-900">{p.name}</div>
-                    {p.code && <div className="truncate text-xs text-neutral-500">{p.code}</div>}
+                    <div className="truncate text-sm font-medium text-slate-900">{p.name}</div>
+                    {p.code && <div className="truncate text-xs text-slate-500">{p.code}</div>}
                   </div>
                 </button>
               ))}
               {users.length > 0 && (
-                <div className="mt-1 px-2 pt-1 pb-0.5 text-[10px] font-semibold tracking-wide text-neutral-500 uppercase">
+                <div className="mt-1 px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
                   Team
                 </div>
               )}
@@ -284,14 +294,14 @@ function GlobalSearch() {
                   type="button"
                   key={u.id}
                   onClick={() => go(`/admin/users`)}
-                  className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-neutral-100"
+                  className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-50"
                 >
-                  <Users className="mt-0.5 size-3.5 shrink-0 text-neutral-400" />
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                    <Users className="size-3 text-emerald-600" />
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-neutral-900">
-                      {u.fullName}
-                    </div>
-                    <div className="truncate text-xs text-neutral-500">{u.email || u.phone}</div>
+                    <div className="truncate text-sm font-medium text-slate-900">{u.fullName}</div>
+                    <div className="truncate text-xs text-slate-500">{u.email || u.phone}</div>
                   </div>
                 </button>
               ))}

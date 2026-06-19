@@ -140,6 +140,17 @@ public class DashboardService {
               .divide(BigDecimal.valueOf(callsTotal), 2, RoundingMode.HALF_UP);
     }
 
+    // Today's metrics for Dynamic Dashboard
+    Instant todayStart = today.atStartOfDay(IST).toInstant();
+    Instant todayEnd = today.plusDays(1).atStartOfDay(IST).toInstant();
+    
+    int newLeadsToday = (int) leadRepository.countCreatedByUserSince(tenantId, userId, todayStart);
+    int callsToday = (int) callLogRepository.countConnectedOrCompletedByExecutiveInRange(tenantId, userId, todayStart, todayEnd);
+    int visitsToday = (int) siteVisitRepository.countByExecutiveInRange(tenantId, userId, todayStart, todayEnd);
+    
+    int monthlyTarget = DEFAULT_MONTHLY_TARGET;
+    double targetProgress = monthlyTarget > 0 ? Math.min((double) bookingsThisMonth / monthlyTarget * 100.0, 100.0) : 0.0;
+
     return new ExecutiveDashboardResponse(
         tasksDueToday,
         activeLeadsByStage,
@@ -148,25 +159,36 @@ public class DashboardService {
         conversionRate,
         callsTotal,
         callsConnected,
-        connectRate);
+        connectRate,
+        newLeadsToday,
+        callsToday,
+        visitsToday,
+        monthlyTarget,
+        targetProgress);
   }
 
   @Transactional(readOnly = true)
-  public ManagerDashboardResponse manager() {
+  public ManagerDashboardResponse manager(LocalDate from, LocalDate to) {
     UUID tenantId = TenantContextHolder.getTenantId();
     LocalDate today = LocalDate.now(IST);
+    // Use provided range or fall back to sensible defaults
+    LocalDate rangeFrom = from != null ? from : today.minusDays(30);
+    LocalDate rangeTo   = to   != null ? to   : today;
 
     // Build user name lookup
     Map<UUID, String> userNames =
         userRepository.findAllByTenantId(tenantId).stream()
             .collect(Collectors.toMap(User::getId, User::getFullName, (a, b) -> a));
 
-    // Pipeline funnel
+    // Pipeline funnel — date-ranged: leads created in the selected window, by current stage
     Map<String, PipelineStage> stageMap = buildStageMap(tenantId);
     List<PipelineStage> orderedStages =
         pipelineStageRepository.findByTenantIdAndIsActiveTrueAndDeletedAtIsNullOrderByOrderIndex(
             tenantId);
-    List<Object[]> stageCounts = leadRepository.countLeadsByStageForTenant(tenantId);
+    // rangeFromInstant/rangeToInstant computed below; need them early — compute here
+    Instant rangeFromInstant = rangeFrom.atStartOfDay(IST).toInstant();
+    Instant rangeToInstant   = rangeTo.plusDays(1).atStartOfDay(IST).toInstant();
+    List<Object[]> stageCounts = leadRepository.countLeadsByStageCreatedInRange(tenantId, rangeFromInstant, rangeToInstant);
     Map<String, Long> stageCountMap =
         stageCounts.stream()
             .collect(
@@ -218,10 +240,9 @@ public class DashboardService {
                 })
             .toList();
 
-    // Lead source mix (last 30 days)
-    Instant thirtyDaysAgo = today.minusDays(30).atStartOfDay(IST).toInstant();
+    // Lead source mix (filtered range)
     Instant now = Instant.now();
-    List<Object[]> sourceRows = leadRepository.countBySourceInRange(tenantId, thirtyDaysAgo, now);
+    List<Object[]> sourceRows = leadRepository.countBySourceInRange(tenantId, rangeFromInstant, rangeToInstant);
     long totalSourceLeads = sourceRows.stream().mapToLong(r -> (Long) r[1]).sum();
     List<ManagerDashboardResponse.SourceMix> leadSourceMix =
         sourceRows.stream()
@@ -240,9 +261,9 @@ public class DashboardService {
                 })
             .toList();
 
-    // Conversion rate by executive (last 30 days)
+    // Conversion rate by executive (filtered range)
     List<Object[]> conversionRows =
-        leadRepository.conversionRateByExecutive(tenantId, thirtyDaysAgo);
+        leadRepository.conversionRateByExecutive(tenantId, rangeFromInstant);
     List<ManagerDashboardResponse.ExecutiveConversion> conversionByExecutive =
         conversionRows.stream()
             .map(
@@ -262,12 +283,11 @@ public class DashboardService {
                 })
             .toList();
 
-    // Call overview (last 7 days)
-    Instant sevenDaysAgo = today.minusDays(7).atStartOfDay(IST).toInstant();
+    // Call overview (filtered range)
     int callsTotal =
-        (int) callLogRepository.countByTenantInRange(tenantId, sevenDaysAgo, now);
+        (int) callLogRepository.countByTenantInRange(tenantId, rangeFromInstant, rangeToInstant);
     int callsConnected =
-        (int) callLogRepository.countConnectedOrCompletedInRange(tenantId, sevenDaysAgo, now);
+        (int) callLogRepository.countConnectedOrCompletedInRange(tenantId, rangeFromInstant, rangeToInstant);
     BigDecimal callConnectRate = BigDecimal.ZERO;
     if (callsTotal > 0) {
       callConnectRate =
@@ -278,8 +298,13 @@ public class DashboardService {
     var callOverview =
         new ManagerDashboardResponse.CallOverview(callsTotal, callsConnected, callConnectRate);
 
-    // Total active leads
+    // Total active leads (current pipeline snapshot, date-independent)
     long totalLeads = pipelineFunnel.stream().mapToLong(ManagerDashboardResponse.FunnelStage::count).sum();
+
+    // Range stats — KPI data for the requested from/to window
+    long visitsInRange = siteVisitRepository.countByTenantInRange(tenantId, rangeFromInstant, rangeToInstant);
+    var rangeStats = new ManagerDashboardResponse.RangeStats(
+        totalSourceLeads, visitsInRange, callsTotal, callsConnected);
 
     return new ManagerDashboardResponse(
         pipelineFunnel,
@@ -289,7 +314,8 @@ public class DashboardService {
         leadSourceMix,
         conversionByExecutive,
         callOverview,
-        totalLeads);
+        totalLeads,
+        rangeStats);
   }
 
   @Transactional(readOnly = true)

@@ -2,6 +2,7 @@
 
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 interface MarkdownTextProps {
@@ -35,40 +36,45 @@ export function MarkdownText({ children, className }: MarkdownTextProps) {
           ),
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
           strong: ({ children }) => (
-            <strong className="font-semibold text-neutral-900">{children}</strong>
+            <strong className="font-semibold text-slate-900">{children}</strong>
           ),
           em: ({ children }) => <em className="italic">{children}</em>,
           h1: ({ children }) => (
-            <h1 className="mt-3 mb-2 text-base font-semibold text-neutral-900">{children}</h1>
+            <h1 className="mt-3 mb-2 text-base font-semibold text-slate-900">{children}</h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mt-3 mb-2 text-sm font-semibold text-neutral-900">{children}</h2>
+            <h2 className="mt-3 mb-2 text-sm font-semibold text-slate-900">{children}</h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mt-2 mb-1 text-sm font-semibold text-neutral-900">{children}</h3>
+            <h3 className="mt-2 mb-1 text-sm font-semibold text-slate-900">{children}</h3>
           ),
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-brand-red-600 underline-offset-2 hover:underline"
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) =>
+            href?.startsWith('/') ? (
+              <Link href={href} className="text-rose-600 underline-offset-2 hover:underline">
+                {children}
+              </Link>
+            ) : (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-rose-600 underline-offset-2 hover:underline"
+              >
+                {children}
+              </a>
+            ),
           code: ({ children }) => (
-            <code className="rounded bg-neutral-200 px-1 py-0.5 font-mono text-[12px] text-neutral-800">
+            <code className="rounded bg-slate-200 px-1 py-0.5 font-mono text-[12px] text-slate-800">
               {children}
             </code>
           ),
           pre: ({ children }) => (
-            <pre className="my-2 overflow-x-auto rounded-md bg-neutral-100 p-3 font-mono text-[12px] text-neutral-800">
+            <pre className="my-2 overflow-x-auto rounded-md bg-slate-100 p-3 font-mono text-[12px] text-slate-800">
               {children}
             </pre>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-2 border-l-2 border-neutral-300 pl-3 text-neutral-600 italic">
+            <blockquote className="my-2 border-l-2 border-slate-300 pl-3 text-slate-600 italic">
               {children}
             </blockquote>
           ),
@@ -78,10 +84,10 @@ export function MarkdownText({ children, className }: MarkdownTextProps) {
             </div>
           ),
           th: ({ children }) => (
-            <th className="border-b border-neutral-300 px-2 py-1 font-semibold">{children}</th>
+            <th className="border-b border-slate-300 px-2 py-1 font-semibold">{children}</th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-neutral-200 px-2 py-1">{children}</td>
+            <td className="border-b border-slate-200 px-2 py-1">{children}</td>
           ),
         }}
       >

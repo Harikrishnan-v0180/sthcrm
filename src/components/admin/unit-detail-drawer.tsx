@@ -28,12 +28,12 @@ import type { UnitResponse, UnitStatus, ProblemDetail } from '@/lib/api/types';
 import { AxiosError } from 'axios';
 
 const UNIT_STATUS_CONFIG: Record<UnitStatus, { label: string; className: string }> = {
-  available: { label: 'Available', className: 'bg-white text-neutral-700 border-neutral-300' },
+  available: { label: 'Available', className: 'bg-white text-slate-700 border-slate-300' },
   held: { label: 'Held', className: 'bg-brand-yellow-50 text-brand-yellow-700' },
   booked: { label: 'Booked', className: 'bg-success-50 text-success-700' },
-  blocked: { label: 'Blocked', className: 'bg-neutral-100 text-neutral-600' },
+  blocked: { label: 'Blocked', className: 'bg-slate-100 text-slate-600' },
   registered: { label: 'Registered', className: 'bg-success-50 text-success-700' },
-  cancelled: { label: 'Cancelled', className: 'bg-brand-red-50 text-brand-red-700' },
+  cancelled: { label: 'Cancelled', className: 'bg-rose-50 text-rose-700' },
 };
 
 const STATUS_TRANSITIONS: Record<UnitStatus, UnitStatus[]> = {
@@ -125,14 +125,14 @@ export function UnitDetailDrawer({ open, onOpenChange, unit, projectId }: UnitDe
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
           {/* Current status */}
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-neutral-700">Status:</span>
+            <span className="text-sm font-medium text-slate-700">Status:</span>
             <Badge variant="outline" className={statusCfg.className}>
               {statusCfg.label}
             </Badge>
           </div>
 
           {/* Unit details */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
             <DetailField label="Type" value={unit.type} />
             <DetailField label="Facing" value={unit.facing ?? '—'} />
             <DetailField
@@ -189,8 +189,8 @@ export function UnitDetailDrawer({ open, onOpenChange, unit, projectId }: UnitDe
 
           {/* Status change */}
           {allowedTransitions.length > 0 && (
-            <div className="space-y-3 border-t border-neutral-200 pt-4">
-              <h3 className="text-sm font-medium text-neutral-900">Change Status</h3>
+            <div className="space-y-3 border-t border-slate-200 pt-4">
+              <h3 className="text-sm font-medium text-slate-900">Change Status</h3>
 
               <div className="space-y-1.5">
                 <Label>New Status</Label>
@@ -240,13 +240,13 @@ export function UnitDetailDrawer({ open, onOpenChange, unit, projectId }: UnitDe
           )}
 
           {/* Status history timeline */}
-          <div className="space-y-3 border-t border-neutral-200 pt-4">
-            <h3 className="flex items-center gap-1.5 text-sm font-medium text-neutral-900">
+          <div className="space-y-3 border-t border-slate-200 pt-4">
+            <h3 className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
               <History className="size-4" />
               History
             </h3>
             {history.length === 0 ? (
-              <p className="text-xs text-neutral-500">No status changes recorded yet.</p>
+              <p className="text-xs text-slate-500">No status changes recorded yet.</p>
             ) : (
               <ol className="space-y-2">
                 {history.map((h) => {
@@ -254,24 +254,24 @@ export function UnitDetailDrawer({ open, onOpenChange, unit, projectId }: UnitDe
                   return (
                     <li
                       key={h.id}
-                      className="flex items-start gap-2 rounded-md border border-neutral-200 bg-white p-2.5"
+                      className="flex items-start gap-2 rounded-md border border-slate-200 bg-white p-2.5"
                     >
-                      <span className="mt-0.5 inline-block size-2 shrink-0 rounded-full bg-neutral-400" />
+                      <span className="mt-0.5 inline-block size-2 shrink-0 rounded-full bg-slate-400" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs text-neutral-700">
-                          <span className="font-mono text-neutral-500">{h.fromStatus}</span>
-                          <span className="mx-1 text-neutral-400">→</span>
+                        <p className="text-xs text-slate-700">
+                          <span className="font-mono text-slate-500">{h.fromStatus}</span>
+                          <span className="mx-1 text-slate-400">→</span>
                           <Badge
                             variant="outline"
-                            className={toCfg?.className ?? 'bg-neutral-100 text-neutral-600'}
+                            className={toCfg?.className ?? 'bg-slate-100 text-slate-600'}
                           >
                             {toCfg?.label ?? h.toStatus}
                           </Badge>
                         </p>
                         {h.reason && (
-                          <p className="mt-1 text-xs text-neutral-600">{h.reason}</p>
+                          <p className="mt-1 text-xs text-slate-600">{h.reason}</p>
                         )}
-                        <p className="mt-0.5 text-[11px] text-neutral-400">
+                        <p className="mt-0.5 text-[11px] text-slate-400">
                           {new Date(h.changedAt).toLocaleString('en-IN')}
                         </p>
                       </div>
@@ -290,8 +290,8 @@ export function UnitDetailDrawer({ open, onOpenChange, unit, projectId }: UnitDe
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs text-neutral-500">{label}</p>
-      <p className="text-sm font-medium text-neutral-900">{value}</p>
+      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-sm font-medium text-slate-900">{value}</p>
     </div>
   );
 }

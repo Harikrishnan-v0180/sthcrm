@@ -24,7 +24,7 @@ const STATUS_STYLE: Record<UnitStatus, { fill: string; label: string }> = {
   held: { fill: 'bg-blue-500 text-white', label: 'Held' },
   booked: { fill: 'bg-violet-500 text-white', label: 'Booked' },
   registered: { fill: 'bg-indigo-700 text-white', label: 'Registered' },
-  cancelled: { fill: 'bg-neutral-300 text-neutral-700', label: 'Cancelled' },
+  cancelled: { fill: 'bg-slate-300 text-slate-700', label: 'Cancelled' },
 };
 
 export function UnitHeatmap({ projectId, towers, onSelect }: UnitHeatmapProps) {
@@ -60,7 +60,7 @@ export function UnitHeatmap({ projectId, towers, onSelect }: UnitHeatmapProps) {
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-600">
+      <div className="rounded-lg border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">
         Loading inventory…
       </div>
     );
@@ -68,10 +68,10 @@ export function UnitHeatmap({ projectId, towers, onSelect }: UnitHeatmapProps) {
 
   if (!page?.content?.length) {
     return (
-      <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-10 text-center">
-        <Grid3x3 className="mx-auto mb-2 size-6 text-neutral-400" />
-        <p className="text-sm font-medium text-neutral-900">No units yet</p>
-        <p className="mt-1 text-xs text-neutral-500">
+      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
+        <Grid3x3 className="mx-auto mb-2 size-6 text-slate-400" />
+        <p className="text-sm font-medium text-slate-900">No units yet</p>
+        <p className="mt-1 text-xs text-slate-500">
           Bulk-upload units to see the inventory heatmap.
         </p>
       </div>
@@ -83,12 +83,12 @@ export function UnitHeatmap({ projectId, towers, onSelect }: UnitHeatmapProps) {
   return (
     <div className="flex flex-col gap-5">
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs">
-        <span className="font-medium text-neutral-700">Legend:</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs">
+        <span className="font-medium text-slate-700">Legend:</span>
         {Object.entries(STATUS_STYLE).map(([k, v]) => (
           <span key={k} className="inline-flex items-center gap-1.5">
             <span className={cn('inline-block size-3 rounded', v.fill)} />
-            <span className="text-neutral-600">{v.label}</span>
+            <span className="text-slate-600">{v.label}</span>
           </span>
         ))}
       </div>
@@ -101,18 +101,18 @@ export function UnitHeatmap({ projectId, towers, onSelect }: UnitHeatmapProps) {
         return (
           <div
             key={towerId}
-            className="overflow-hidden rounded-lg border border-neutral-200 bg-white"
+            className="overflow-hidden rounded-lg border border-slate-200 bg-white"
           >
-            <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
-              <h4 className="text-sm font-semibold text-neutral-900">{towerLabel}</h4>
-              <span className="text-xs text-neutral-500">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5">
+              <h4 className="text-sm font-semibold text-slate-900">{towerLabel}</h4>
+              <span className="text-xs text-slate-500">
                 {Array.from(floorsMap.values()).reduce((sum, us) => sum + us.length, 0)} units
               </span>
             </div>
             <div className="space-y-1.5 p-3">
               {floors.map(([floor, units]) => (
                 <div key={floor} className="flex items-center gap-2">
-                  <span className="w-12 shrink-0 text-right text-[11px] font-mono text-neutral-500">
+                  <span className="w-12 shrink-0 text-right text-[11px] font-mono text-slate-500">
                     F{floor}
                   </span>
                   <div className="flex flex-wrap gap-1">

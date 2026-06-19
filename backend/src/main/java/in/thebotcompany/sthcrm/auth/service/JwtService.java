@@ -103,4 +103,27 @@ public class JwtService {
   public String extractTokenType(Claims claims) {
     return claims.get("type", String.class);
   }
+
+  /**
+   * Generate a long-lived service token for machine-to-machine calls (e.g.
+   * the Next.js portal proxy). The token is valid for 365 days and carries
+   * the same claims as an access token so the existing JWT filter works
+   * without changes. Only issue to users with role=PORTAL_SERVICE.
+   */
+  public String generatePortalServiceToken(User user) {
+    Instant now = Instant.now();
+    Instant expiry = now.plus(Duration.ofDays(365));
+
+    var builder =
+        Jwts.builder()
+            .subject(user.getId().toString())
+            .claim("tenant_id", user.getTenantId().toString())
+            .claim("role", user.getRole().name())
+            .claim("type", "service")
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(expiry))
+            .signWith(signingKey);
+
+    return builder.compact();
+  }
 }

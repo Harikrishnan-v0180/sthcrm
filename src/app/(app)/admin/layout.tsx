@@ -48,7 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="space-y-6">
       <nav
         aria-label="Admin sections"
-        className="-mx-4 overflow-x-auto border-b border-neutral-200 px-4 sm:mx-0 sm:px-0"
+        className="-mx-4 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-0"
       >
         <ul className="flex min-w-max gap-1">
           {ADMIN_TABS.map((tab) => {
@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     'flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
                     active
                       ? 'border-brand-navy-600 text-brand-navy-700'
-                      : 'border-transparent text-neutral-600 hover:border-neutral-200 hover:text-neutral-900',
+                      : 'border-transparent text-slate-600 hover:border-slate-200 hover:text-slate-900',
                   )}
                 >
                   <Icon className="size-4" />

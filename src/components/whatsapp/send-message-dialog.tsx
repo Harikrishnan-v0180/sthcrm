@@ -58,7 +58,7 @@ export function SendMessageDialog({
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <div className="text-sm text-neutral-500">To: {customerPhone}</div>
+          <div className="text-sm text-slate-500">To: {customerPhone}</div>
           <div className="space-y-2">
             <Label>Message</Label>
             <Textarea

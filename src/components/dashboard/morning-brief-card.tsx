@@ -169,11 +169,11 @@ function TypingIndicator() {
   return (
     <div className="flex items-start gap-3">
       <BotAvatar />
-      <div className="rounded-xl rounded-tl-sm border border-neutral-200 bg-white px-4 py-3 shadow-xs">
+      <div className="rounded-xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 shadow-xs">
         <div className="flex items-center gap-1.5" role="status" aria-label="Assistant is typing">
-          <span className="size-1.5 animate-pulse rounded-full bg-neutral-400" />
-          <span className="size-1.5 animate-pulse rounded-full bg-neutral-400 [animation-delay:150ms]" />
-          <span className="size-1.5 animate-pulse rounded-full bg-neutral-400 [animation-delay:300ms]" />
+          <span className="size-1.5 animate-pulse rounded-full bg-slate-400" />
+          <span className="size-1.5 animate-pulse rounded-full bg-slate-400 [animation-delay:150ms]" />
+          <span className="size-1.5 animate-pulse rounded-full bg-slate-400 [animation-delay:300ms]" />
         </div>
       </div>
     </div>
@@ -182,7 +182,7 @@ function TypingIndicator() {
 
 function BotAvatar() {
   return (
-    <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-red-600 text-white">
+    <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
       <Bot className="size-4" />
     </div>
   );
@@ -192,7 +192,7 @@ function StatChipGrid({ stats }: { stats: NonNullable<BriefChatMessage['data']>[
   if (!stats) return null;
   const items = [
     { icon: <MapPin className="size-4 text-blue-500" />, label: 'Visits Today', value: stats.visitsToday },
-    { icon: <ClipboardCheck className="size-4 text-brand-red-600" />, label: 'Tasks Due', value: stats.tasksDue },
+    { icon: <ClipboardCheck className="size-4 text-rose-600" />, label: 'Tasks Due', value: stats.tasksDue },
     { icon: <Flame className="size-4 text-red-500" />, label: 'Hot Leads', value: stats.hotLeads },
     { icon: <AlertTriangle className="size-4 text-orange-500" />, label: 'Overdue', value: stats.overdueFollowups, highlight: stats.overdueFollowups > 0 },
   ];
@@ -203,13 +203,13 @@ function StatChipGrid({ stats }: { stats: NonNullable<BriefChatMessage['data']>[
         <div
           key={item.label}
           className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
-            item.highlight ? 'border-red-200 bg-red-50' : 'border-neutral-100 bg-neutral-50'
+            item.highlight ? 'border-red-200 bg-red-50' : 'border-slate-100 bg-slate-50'
           }`}
         >
           {item.icon}
           <div>
             <p className="text-base font-semibold leading-none tabular-nums">{item.value}</p>
-            <p className="text-[11px] text-neutral-500">{item.label}</p>
+            <p className="text-[11px] text-slate-500">{item.label}</p>
           </div>
         </div>
       ))}
@@ -221,11 +221,11 @@ function VisitListContent({ visits }: { visits: MorningBriefVisitSummary[] }) {
   return (
     <div className="mt-2 space-y-1.5">
       {visits.map((v) => (
-        <div key={v.visitId} className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 text-sm">
-          <span className="text-neutral-800">{v.leadName}</span>
+        <div key={v.visitId} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm">
+          <span className="text-slate-800">{v.leadName}</span>
           <div className="flex items-center gap-2">
             <Badge variant="secondary" className="text-[10px]">{v.projectName}</Badge>
-            <span className="text-xs text-neutral-400">{formatVisitTime(v.scheduledAt)}</span>
+            <span className="text-xs text-slate-400">{formatVisitTime(v.scheduledAt)}</span>
           </div>
         </div>
       ))}
@@ -237,7 +237,7 @@ function HotLeadListContent({ leads }: { leads: MorningBriefHotLeadSummary[] }) 
   return (
     <div className="mt-2 space-y-1.5">
       {leads.map((l) => (
-        <div key={l.leadId} className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 text-sm">
+        <div key={l.leadId} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm">
           <Link href={`/leads/${l.leadId}`} className="font-medium text-blue-600 hover:underline">
             {l.leadName}
           </Link>
@@ -252,7 +252,7 @@ function TaskListContent({ tasks }: { tasks: MorningBriefTaskSummary[] }) {
   return (
     <div className="mt-2 space-y-1.5">
       {tasks.map((t) => (
-        <div key={t.taskId} className="rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-800">
+        <div key={t.taskId} className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
           {t.title}
         </div>
       ))}
@@ -264,8 +264,8 @@ function ActionListContent({ actions }: { actions: string[] }) {
   return (
     <ul className="mt-2 space-y-1 pl-1">
       {actions.map((a, i) => (
-        <li key={i} className="text-sm text-neutral-700">
-          <span className="mr-2 text-neutral-400">{i + 1}.</span>
+        <li key={i} className="text-sm text-slate-700">
+          <span className="mr-2 text-slate-400">{i + 1}.</span>
           {a}
         </li>
       ))}
@@ -276,7 +276,7 @@ function ActionListContent({ actions }: { actions: string[] }) {
 function MessageContent({ message }: { message: BriefChatMessage }) {
   return (
     <>
-      <MarkdownText className="text-sm leading-relaxed text-neutral-800">
+      <MarkdownText className="text-sm leading-relaxed text-slate-800">
         {message.text}
       </MarkdownText>
       {message.type === 'stats-card' && <StatChipGrid stats={message.data?.stats} />}
@@ -296,7 +296,7 @@ function ChatBubble({ message, index }: { message: BriefChatMessage; index: numb
         className="animate-in fade-in slide-in-from-bottom-2 flex items-start justify-end gap-3 duration-300"
         style={{ animationDelay: `${index * 30}ms`, animationFillMode: 'backwards' }}
       >
-        <div className="max-w-[85%] rounded-xl rounded-tr-sm bg-neutral-900 px-4 py-2.5 text-sm text-white">
+        <div className="max-w-[85%] rounded-xl rounded-tr-sm bg-slate-900 px-4 py-2.5 text-sm text-white">
           {message.text}
         </div>
       </div>
@@ -308,7 +308,7 @@ function ChatBubble({ message, index }: { message: BriefChatMessage; index: numb
       style={{ animationDelay: `${index * 30}ms`, animationFillMode: 'backwards' }}
     >
       <BotAvatar />
-      <div className="max-w-[85%] rounded-xl rounded-tl-sm border border-neutral-200 bg-white px-4 py-3 shadow-xs">
+      <div className="max-w-[85%] rounded-xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 shadow-xs">
         <MessageContent message={message} />
       </div>
     </div>
@@ -422,21 +422,21 @@ export function MorningBriefCard() {
   const briefStillRevealing = revealedCount < briefMessages.length;
 
   return (
-    <div className="flex h-full min-h-[440px] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <div className="flex h-full min-h-[440px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-neutral-200 bg-neutral-900 px-4 py-3">
+      <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-900 px-4 py-3">
         <span className="size-2 rounded-full bg-emerald-400" />
         <div className="flex-1">
-          <p className="text-sm font-medium text-white">STH Assistant</p>
-          <p className="text-[10px] text-neutral-400">
+          <p className="text-sm font-medium text-white">P2 Assistant</p>
+          <p className="text-[10px] text-slate-400">
             {ask.isPending ? 'Thinking…' : 'Online · Live AI'}
           </p>
         </div>
-        <span className="text-xs text-neutral-500">{dateLabel}</span>
+        <span className="text-xs text-slate-500">{dateLabel}</span>
       </div>
 
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-neutral-50 px-4 py-4">
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-slate-50 px-4 py-4">
         {allMessages.map((msg, i) => (
           <ChatBubble key={msg.id} message={msg} index={i} />
         ))}
@@ -444,12 +444,12 @@ export function MorningBriefCard() {
       </div>
 
       {/* Input bar — now live */}
-      <div className="flex items-center gap-2 border-t border-neutral-200 bg-white px-4 py-3">
+      <div className="flex items-center gap-2 border-t border-slate-200 bg-white px-4 py-3">
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask STH Assistant…"
+          placeholder="Ask P2 Assistant…"
           disabled={ask.isPending}
           className="flex-1 text-sm"
         />
@@ -468,12 +468,12 @@ export function MorningBriefCard() {
 
 function ChatSkeleton() {
   return (
-    <div className="flex h-full min-h-[440px] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
-      <div className="flex items-center gap-3 border-b border-neutral-200 bg-neutral-900 px-4 py-3">
-        <div className="size-2 rounded-full bg-neutral-700" />
-        <div className="h-3 w-24 rounded bg-neutral-700" />
+    <div className="flex h-full min-h-[440px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-900 px-4 py-3">
+        <div className="size-2 rounded-full bg-slate-700" />
+        <div className="h-3 w-24 rounded bg-slate-700" />
       </div>
-      <div className="flex-1 space-y-4 bg-neutral-50 px-4 py-4">
+      <div className="flex-1 space-y-4 bg-slate-50 px-4 py-4">
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-start gap-3">
             <div className="size-7 shrink-0 rounded-full skeleton-shimmer" />
@@ -484,7 +484,7 @@ function ChatSkeleton() {
           </div>
         ))}
       </div>
-      <div className="border-t border-neutral-200 px-4 py-3">
+      <div className="border-t border-slate-200 px-4 py-3">
         <div className="h-9 w-full rounded-lg skeleton-shimmer" />
       </div>
     </div>

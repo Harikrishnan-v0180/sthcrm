@@ -288,7 +288,7 @@ export function LeadFormDrawer({
                 <button
                   type="button"
                   onClick={onAddNewProject}
-                  className="text-brand-red-600 hover:text-brand-red-700 text-xs font-medium"
+                  className="text-rose-600 hover:text-rose-700 text-xs font-medium"
                 >
                   + Add new project
                 </button>
@@ -500,7 +500,7 @@ export function LeadFormDrawer({
           <div className="space-y-1.5">
             <Label htmlFor="tags">Tags</Label>
             <Input id="tags" placeholder="e.g. premium, NRI, investor" {...form.register('tags')} />
-            <p className="text-xs text-neutral-500">Comma-separated</p>
+            <p className="text-xs text-slate-500">Comma-separated</p>
           </div>
 
           <SheetFooter className="mt-auto px-0">

@@ -25,7 +25,7 @@ interface Props {
 export function PipelineVelocityChart({ data }: Props) {
   if (!data || data.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-neutral-500">No velocity data yet</p>
+      <p className="py-12 text-center text-sm text-slate-500">No velocity data yet</p>
     );
   }
 
@@ -37,7 +37,7 @@ export function PipelineVelocityChart({ data }: Props) {
   }));
 
   return (
-    <ResponsiveContainer width="100%" height={320}>
+    <ResponsiveContainer minHeight={1} width="99%" height={320}>
       <ComposedChart data={rows} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
         <CartesianGrid stroke="#f1f1f1" vertical={false} />
         <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="#d6d3d1" />

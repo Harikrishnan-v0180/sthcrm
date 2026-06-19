@@ -54,7 +54,7 @@ export default function NotificationPreferencesPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="size-6 animate-spin text-neutral-400" />
+        <Loader2 className="size-6 animate-spin text-slate-400" />
       </div>
     );
   }
@@ -69,10 +69,10 @@ export default function NotificationPreferencesPage() {
       </div>
 
       <div className="mt-4">
-        <h1 className="font-display text-2xl font-semibold text-neutral-900">
+        <h1 className="font-display text-2xl font-semibold text-slate-900">
           Notification Preferences
         </h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-slate-600">
           Choose which notifications you want to receive
         </p>
       </div>
@@ -115,7 +115,7 @@ export default function NotificationPreferencesPage() {
                     />
                     <Label
                       htmlFor={`${pref.type}-email`}
-                      className="text-sm text-neutral-400"
+                      className="text-sm text-slate-400"
                     >
                       Email (coming soon)
                     </Label>

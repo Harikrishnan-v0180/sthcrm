@@ -35,7 +35,7 @@ export function ScoreHistoryChart({ history }: ScoreHistoryChartProps) {
 
   if (data.length <= 1) {
     return (
-      <p className="py-4 text-center text-xs text-neutral-400">
+      <p className="py-4 text-center text-xs text-slate-400">
         Score history will appear after more interactions.
       </p>
     );
@@ -43,7 +43,7 @@ export function ScoreHistoryChart({ history }: ScoreHistoryChartProps) {
 
   return (
     <div className="h-36 w-full">
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer minHeight={1} width="99%" height="100%">
         <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
           <defs>
             <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">

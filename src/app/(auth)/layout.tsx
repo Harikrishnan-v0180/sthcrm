@@ -11,12 +11,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="mx-auto w-full max-w-[420px]">{children}</div>
       </div>
 
-      {/* Right: brand panel — animated navy + aurora + cursor spotlight */}
-      <div className="bg-brand-navy-800 relative hidden items-center justify-center overflow-hidden lg:flex lg:w-1/2">
-        <AuroraBackground variant="cool" className="opacity-60" />
-        <Spotlight color="rgba(245, 158, 11, 0.18)" />
+      {/* Right: brand panel — deep navy + indigo aurora */}
+      <div className="relative hidden items-center justify-center overflow-hidden bg-[#0b1120] lg:flex lg:w-1/2">
+        <AuroraBackground variant="cool" className="opacity-40" />
+        <Spotlight color="rgba(99, 102, 241, 0.25)" />
 
-        {/* Noise texture overlay — gentler over the aurora */}
+        {/* Noise texture overlay */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.04]"
           style={{
@@ -25,33 +25,28 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           }}
         />
 
-        {/* Yellow + red rotated bands — softer + blurred so they blend
-            with the aurora instead of fighting it. */}
+        {/* Indigo + violet glow orbs */}
         <div
-          className="bg-brand-yellow-400 absolute -right-28 -bottom-28 h-72 w-72 rotate-45 opacity-60 blur-[2px]"
+          className="absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-indigo-600 opacity-20 blur-3xl"
           aria-hidden="true"
         />
         <div
-          className="bg-brand-red-600 absolute -right-36 -bottom-36 h-72 w-72 rotate-45 opacity-60 blur-[2px]"
+          className="absolute -top-16 -left-16 h-64 w-64 rounded-full bg-violet-600 opacity-15 blur-3xl"
           aria-hidden="true"
         />
 
         <div className="relative z-10 flex flex-col items-center text-center text-white">
-          <div className="rounded-2xl bg-white/95 p-6 shadow-2xl shadow-black/50 ring-1 ring-white/10">
-            <img
-              src="/brand/sth-icon.jpg"
-              alt="Sri Tirumala Housing"
-              className="size-40 object-contain"
-            />
+          <div className="rounded-2xl bg-white/95 p-6 shadow-2xl ring-1 shadow-black/50 ring-white/10">
+            <img src="/brand/p2-logo.svg" alt="P2" className="size-40 object-contain" />
           </div>
           <h1 className="font-display mt-6 text-3xl leading-tight font-semibold tracking-tight">
-            <ShinyText>Sri Tirumala Housing</ShinyText>
+            <ShinyText>P2</ShinyText>
           </h1>
-          <p className="mt-3 max-w-xs text-lg leading-relaxed text-white/80">
+          <p className="mt-3 max-w-xs text-lg leading-relaxed text-white/75">
             Sales Intelligence for Indian Real Estate
           </p>
-          <p className="text-brand-yellow-400 mt-2 text-xs font-semibold tracking-[0.2em] uppercase">
-            Estd. 1981
+          <p className="mt-2 text-xs font-semibold tracking-[0.2em] text-indigo-400 uppercase">
+            AI-Powered · Estd. 1981
           </p>
         </div>
       </div>

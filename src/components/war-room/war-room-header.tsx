@@ -44,12 +44,12 @@ export function WarRoomHeader() {
     <header className="flex items-center justify-between border-b border-neutral-800 px-8 py-4">
       <div className="flex items-center gap-3">
         <img
-          src="/brand/sth-icon.jpg"
-          alt="Sri Tirumala Housing"
+          src="/brand/p2-logo.svg"
+          alt="P2"
           className="size-9 shrink-0 rounded-md bg-white object-contain"
         />
         <h1 className="font-display text-xl font-semibold tracking-tight text-white">
-          STH-CRM War Room
+          P2-CRM War Room
         </h1>
       </div>
 
@@ -64,12 +64,12 @@ export function WarRoomHeader() {
         </div>
 
         {/* Clock */}
-        <span className="font-mono text-lg tabular-nums text-neutral-300">{time} IST</span>
+        <span className="font-mono text-lg tabular-nums text-slate-300">{time} IST</span>
 
         {/* Fullscreen toggle */}
         <button
           onClick={toggleFullscreen}
-          className="rounded-md p-2 text-neutral-400 hover:bg-neutral-800 hover:text-white"
+          className="rounded-md p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
         >
           {isFullscreen ? <Minimize className="size-5" /> : <Maximize className="size-5" />}

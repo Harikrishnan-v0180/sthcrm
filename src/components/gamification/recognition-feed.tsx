@@ -11,8 +11,8 @@ interface RecognitionFeedProps {
 export function RecognitionFeed({ posts }: RecognitionFeedProps) {
   if (posts.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 py-16 text-neutral-500">
-        <Award className="size-10 text-neutral-300" />
+      <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
+        <Award className="size-10 text-slate-300" />
         <p className="text-sm">No recognitions yet</p>
         <p className="text-xs">Managers can recognize outstanding performance</p>
       </div>
@@ -28,12 +28,12 @@ export function RecognitionFeed({ posts }: RecognitionFeedProps) {
               <Award className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-neutral-900">
+              <p className="text-sm text-slate-900">
                 <span className="font-semibold">{post.postedByName}</span> recognized{' '}
                 <span className="font-semibold">{post.executiveName}</span>
               </p>
-              <p className="mt-1 text-sm text-neutral-700">{post.message}</p>
-              <p className="mt-2 text-xs text-neutral-500">
+              <p className="mt-1 text-sm text-slate-700">{post.message}</p>
+              <p className="mt-2 text-xs text-slate-500">
                 {new Date(post.createdAt).toLocaleDateString('en-IN', {
                   day: 'numeric',
                   month: 'short',

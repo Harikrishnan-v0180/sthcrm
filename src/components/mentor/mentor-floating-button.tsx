@@ -19,7 +19,7 @@ export function MentorFloatingButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open AI mentor"
-        className="bg-neutral-900 text-white hover:bg-neutral-800 fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium shadow-lg ring-1 ring-black/10 transition-all hover:shadow-xl active:scale-95 sm:bottom-6 sm:right-6"
+        className="bg-slate-900 text-white hover:bg-slate-800 fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium shadow-lg ring-1 ring-black/10 transition-all hover:shadow-xl active:scale-95 sm:bottom-6 sm:right-6"
       >
         <Sparkles className="text-brand-yellow-400 size-4" />
         <span className="hidden sm:inline">Ask Mentor</span>
@@ -30,14 +30,14 @@ export function MentorFloatingButton() {
           side="right"
           className="flex w-full flex-col p-0 sm:max-w-xl"
         >
-          <SheetHeader className="flex flex-row items-center justify-between border-b border-neutral-200 px-4 py-3">
+          <SheetHeader className="flex flex-row items-center justify-between border-b border-slate-200 px-4 py-3">
             <SheetTitle className="flex items-center gap-2 text-base">
               <Sparkles className="text-brand-yellow-500 size-4" />
-              STH Mentor
+              P2 Mentor
             </SheetTitle>
             <button
               onClick={() => setOpen(false)}
-              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
               aria-label="Close"
             >
               <X className="size-4" />

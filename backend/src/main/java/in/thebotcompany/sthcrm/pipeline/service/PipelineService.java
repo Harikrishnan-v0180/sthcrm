@@ -271,6 +271,11 @@ public class PipelineService {
 
   @Transactional(readOnly = true)
   public PipelineVelocityResponse getPipelineVelocity() {
+    return getPipelineVelocity(null, null);
+  }
+
+  @Transactional(readOnly = true)
+  public PipelineVelocityResponse getPipelineVelocity(java.time.Instant from, java.time.Instant to) {
     UUID tenantId = TenantContextHolder.getTenantId();
     List<PipelineStage> stages =
         stageRepository.findByTenantIdAndIsActiveTrueAndDeletedAtIsNullOrderByOrderIndex(tenantId);
@@ -285,7 +290,9 @@ public class PipelineService {
         continue;
       }
 
-      Double avgTime = historyRepository.avgTimeInStage(tenantId, stage.getName());
+      Double avgTime = (from != null && to != null)
+          ? historyRepository.avgTimeInStageInRange(tenantId, stage.getName(), from, to)
+          : historyRepository.avgTimeInStage(tenantId, stage.getName());
       long leadCount = leadRepository.countByTenantAndStage(tenantId, null, leadStage);
 
       BigDecimal conversionPct = BigDecimal.ZERO;

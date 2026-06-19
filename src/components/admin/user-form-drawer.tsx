@@ -157,7 +157,7 @@ export function UserFormDrawer({ open, onOpenChange, user, teams, onSubmit }: Us
               placeholder="+919876543210"
               {...form.register('phone')}
             />
-            <p className="text-xs text-neutral-500">Used to sign in. Must be unique.</p>
+            <p className="text-xs text-slate-500">Used to sign in. Must be unique.</p>
             {form.formState.errors.phone && (
               <p className="text-destructive text-xs">{form.formState.errors.phone.message}</p>
             )}
@@ -191,7 +191,7 @@ export function UserFormDrawer({ open, onOpenChange, user, teams, onSubmit }: Us
             <Label htmlFor="email">Email {isEdit ? '' : '(optional)'}</Label>
             <Input id="email" type="email" placeholder="user@sth.in" {...form.register('email')} />
             {!isEdit && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-slate-500">
                 The user can also add or update this later from their profile.
               </p>
             )}
@@ -225,9 +225,9 @@ export function UserFormDrawer({ open, onOpenChange, user, teams, onSubmit }: Us
 
           {isEdit && (
             <>
-              <div className="mt-2 border-t border-neutral-200 pt-4">
-                <h3 className="text-sm font-semibold text-neutral-900">Personal details</h3>
-                <p className="text-xs text-neutral-500">
+              <div className="mt-2 border-t border-slate-200 pt-4">
+                <h3 className="text-sm font-semibold text-slate-900">Personal details</h3>
+                <p className="text-xs text-slate-500">
                   Filled in by the user from their profile page. You can update on their behalf.
                 </p>
               </div>
@@ -237,8 +237,8 @@ export function UserFormDrawer({ open, onOpenChange, user, teams, onSubmit }: Us
                   <Label htmlFor="dateOfBirth">Date of birth</Label>
                   <Input id="dateOfBirth" type="date" {...form.register('dateOfBirth')} />
                   {age !== null && (
-                    <p className="text-xs text-neutral-500">
-                      Age: <span className="font-medium text-neutral-700">{age}</span>
+                    <p className="text-xs text-slate-500">
+                      Age: <span className="font-medium text-slate-700">{age}</span>
                     </p>
                   )}
                 </div>

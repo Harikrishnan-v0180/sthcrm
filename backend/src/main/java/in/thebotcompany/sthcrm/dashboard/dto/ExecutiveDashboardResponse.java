@@ -11,7 +11,12 @@ public record ExecutiveDashboardResponse(
     BigDecimal conversionRateLast30Days,
     int callsTotal,
     int callsConnected,
-    BigDecimal connectRate) {
+    BigDecimal connectRate,
+    int newLeadsToday,
+    int callsToday,
+    int visitsToday,
+    int monthlyTarget,
+    double targetProgress) {
 
   public record StageCount(String stage, String displayName, long count) {}
 }

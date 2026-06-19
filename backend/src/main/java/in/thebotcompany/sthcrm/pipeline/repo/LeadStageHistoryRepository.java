@@ -24,6 +24,13 @@ public interface LeadStageHistoryRepository extends JpaRepository<LeadStageHisto
           + " AND h.timeInPreviousStageSec IS NOT NULL")
   Double avgTimeInStage(UUID tenantId, String stage);
 
+  @Query(
+      "SELECT AVG(h.timeInPreviousStageSec) FROM LeadStageHistory h"
+          + " WHERE h.tenantId = :tenantId AND h.toStage = :stage"
+          + " AND h.timeInPreviousStageSec IS NOT NULL"
+          + " AND h.movedAt >= :from AND h.movedAt <= :to")
+  Double avgTimeInStageInRange(UUID tenantId, String stage, Instant from, Instant to);
+
   // ── Dashboard aggregation queries ──────────────────────────────────────
 
   @Query(

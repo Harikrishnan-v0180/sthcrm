@@ -77,10 +77,10 @@ export default function ChangePasswordPage() {
   return (
     <>
       <div className="mb-8">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           {forced ? 'Set your password' : 'Change password'}
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           {forced
             ? 'For security, please replace the temporary password we issued with one only you know.'
             : 'Update the password used to sign in to your account.'}
@@ -89,7 +89,7 @@ export default function ChangePasswordPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="currentPassword" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="currentPassword" className="text-[13px] font-medium text-slate-700">
             {forced ? 'Temporary password' : 'Current password'}
           </Label>
           <div className="relative">
@@ -103,7 +103,7 @@ export default function ChangePasswordPage() {
             <button
               type="button"
               onClick={() => setShowCurrent((v) => !v)}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               tabIndex={-1}
             >
               {showCurrent ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -115,7 +115,7 @@ export default function ChangePasswordPage() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="newPassword" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="newPassword" className="text-[13px] font-medium text-slate-700">
             New password
           </Label>
           <div className="relative">
@@ -129,7 +129,7 @@ export default function ChangePasswordPage() {
             <button
               type="button"
               onClick={() => setShowNew((v) => !v)}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               tabIndex={-1}
             >
               {showNew ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -138,14 +138,14 @@ export default function ChangePasswordPage() {
           {errors.newPassword ? (
             <p className="text-destructive text-xs">{errors.newPassword.message}</p>
           ) : (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-slate-500">
               At least 8 characters with 1 uppercase, 1 lowercase, 1 digit, and 1 special character.
             </p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-slate-700">
             Confirm new password
           </Label>
           <div className="relative">
@@ -159,7 +159,7 @@ export default function ChangePasswordPage() {
             <button
               type="button"
               onClick={() => setShowConfirm((v) => !v)}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               tabIndex={-1}
             >
               {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

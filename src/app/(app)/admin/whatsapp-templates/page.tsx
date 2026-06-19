@@ -72,18 +72,18 @@ export default function WhatsAppTemplatesPage() {
   return (
     <div className="space-y-4">
       <header className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-semibold text-neutral-900">
+        <h1 className="font-display text-2xl font-semibold text-slate-900">
           WhatsApp Templates
         </h1>
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-slate-600">
           Paste each template&apos;s body text from AiSensy. The broadcast composer reads the{' '}
-          <code className="rounded bg-neutral-100 px-1 text-[11px]">{'{{n}}'}</code> placeholders
+          <code className="rounded bg-slate-100 px-1 text-[11px]">{'{{n}}'}</code> placeholders
           to render the right number of variable inputs.
         </p>
       </header>
 
       <div className="relative w-full max-w-md">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
         <Input
           placeholder="Search by name or body..."
           value={search}
@@ -94,17 +94,17 @@ export default function WhatsAppTemplatesPage() {
 
       {isLoading ? (
         <div className="flex h-40 items-center justify-center">
-          <Loader2 className="size-6 animate-spin text-neutral-400" />
+          <Loader2 className="size-6 animate-spin text-slate-400" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-200 text-center">
-          <MessageSquareText className="size-8 text-neutral-300" />
-          <p className="mt-2 text-sm text-neutral-500">No templates match</p>
+        <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 text-center">
+          <MessageSquareText className="size-8 text-slate-300" />
+          <p className="mt-2 text-sm text-slate-500">No templates match</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full min-w-[720px] text-sm">
-            <thead className="bg-neutral-50 text-left text-[11px] font-medium tracking-wide text-neutral-600 uppercase">
+            <thead className="bg-slate-50 text-left text-[11px] font-medium tracking-wide text-slate-600 uppercase">
               <tr>
                 <th className="px-4 py-2">Name</th>
                 <th className="px-4 py-2">Category</th>
@@ -118,10 +118,10 @@ export default function WhatsAppTemplatesPage() {
                 const vars = countVariables(t.bodyText ?? '');
                 const stub = !t.bodyText || t.bodyText.trim().endsWith('(synced from AiSensy)');
                 return (
-                  <tr key={t.id} className="border-t border-neutral-100">
-                    <td className="px-4 py-3 font-medium text-neutral-900">{t.name}</td>
-                    <td className="px-4 py-3 text-neutral-600">{t.category}</td>
-                    <td className="max-w-md truncate px-4 py-3 text-neutral-600">
+                  <tr key={t.id} className="border-t border-slate-100">
+                    <td className="px-4 py-3 font-medium text-slate-900">{t.name}</td>
+                    <td className="px-4 py-3 text-slate-600">{t.category}</td>
+                    <td className="max-w-md truncate px-4 py-3 text-slate-600">
                       {stub ? (
                         <span className="text-amber-600 italic">Body not set — paste from AiSensy</span>
                       ) : (
@@ -163,9 +163,9 @@ export default function WhatsAppTemplatesPage() {
                 placeholder="Hi {{1}}, your booking of ₹{{2}} at {{3}} is confirmed for {{4}}."
                 className="font-mono text-xs"
               />
-              <p className="text-[11px] text-neutral-500">
+              <p className="text-[11px] text-slate-500">
                 Variables detected:{' '}
-                <span className="font-medium text-neutral-700">{draftVarCount}</span>
+                <span className="font-medium text-slate-700">{draftVarCount}</span>
               </p>
             </div>
           </div>

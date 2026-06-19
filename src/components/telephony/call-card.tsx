@@ -35,12 +35,12 @@ const DIRECTION_CONFIG: Record<CallDirection, { icon: typeof PhoneOutgoing; labe
 };
 
 const STATUS_CONFIG: Record<CallStatus, { label: string; className: string }> = {
-  initiated: { label: 'Initiated', className: 'border-neutral-300 bg-neutral-50 text-neutral-600' },
+  initiated: { label: 'Initiated', className: 'border-slate-300 bg-slate-50 text-slate-600' },
   ringing: { label: 'Ringing', className: 'border-amber-300 bg-amber-50 text-amber-700' },
   connected: { label: 'Connected', className: 'border-green-300 bg-green-50 text-green-700' },
   not_connected: { label: 'Not Connected', className: 'border-red-300 bg-red-50 text-red-700' },
   busy: { label: 'Busy', className: 'border-orange-300 bg-orange-50 text-orange-700' },
-  no_answer: { label: 'No Answer', className: 'border-neutral-300 bg-neutral-50 text-neutral-600' },
+  no_answer: { label: 'No Answer', className: 'border-slate-300 bg-slate-50 text-slate-600' },
   failed: { label: 'Failed', className: 'border-red-300 bg-red-50 text-red-700' },
   completed: { label: 'Completed', className: 'border-emerald-300 bg-emerald-50 text-emerald-700' },
 };
@@ -144,14 +144,14 @@ export function CallCard({
             <DirIcon className={`mt-0.5 size-5 ${dirCfg.className}`} />
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium text-neutral-900">
+                <span className="text-sm font-medium text-slate-900">
                   {call.customerPhone}
                 </span>
                 <Badge variant="outline" className={statusCfg.className}>
                   {statusCfg.label}
                 </Badge>
                 {call.disposition && (
-                  <Badge variant="outline" className="border-neutral-300 bg-neutral-50 text-neutral-600">
+                  <Badge variant="outline" className="border-slate-300 bg-slate-50 text-slate-600">
                     {DISPOSITION_LABELS[call.disposition] ?? call.disposition}
                   </Badge>
                 )}
@@ -159,7 +159,7 @@ export function CallCard({
                   <QualityBadge score={analysis.qualityScore} />
                 )}
                 {transcriptionCfg && (
-                  <span className="flex items-center gap-1 text-xs text-neutral-500">
+                  <span className="flex items-center gap-1 text-xs text-slate-500">
                     {transcriptionCfg.icon && (
                       <transcriptionCfg.icon className={`size-3 ${transcriptionCfg.icon === Loader2 ? 'animate-spin' : ''}`} />
                     )}
@@ -167,13 +167,13 @@ export function CallCard({
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
                 <span>{formatTime(call.initiatedAt ?? call.createdAt)}</span>
                 <span>Duration: {formatDuration(call.durationSeconds)}</span>
                 {call.executiveName && <span>by {call.executiveName}</span>}
               </div>
               {call.dispositionNotes && (
-                <p className="text-xs text-neutral-600">{call.dispositionNotes}</p>
+                <p className="text-xs text-slate-600">{call.dispositionNotes}</p>
               )}
             </div>
           </div>
@@ -214,7 +214,7 @@ export function CallCard({
         {expanded && canExpand && (
           <div className="mt-4 space-y-4 border-t pt-4">
             {(analysisQuery.isLoading || transcriptQuery.isLoading) && (
-              <div className="flex items-center gap-2 text-sm text-neutral-500">
+              <div className="flex items-center gap-2 text-sm text-slate-500">
                 <Loader2 className="size-4 animate-spin" />
                 Loading AI insights...
               </div>
@@ -225,7 +225,7 @@ export function CallCard({
                 {/* Summary — render as bullets if it contains newlines, else
                     fall back to a paragraph for older analyses. */}
                 <div>
-                  <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-neutral-500">
+                  <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-slate-500">
                     <Sparkles className="size-3" />
                     AI Summary
                   </h4>
@@ -236,16 +236,16 @@ export function CallCard({
                       .map((line) => line.replace(/^[•\-*]\s*/, '').trim())
                       .filter(Boolean);
                     return bullets.length > 1 ? (
-                      <ul className="space-y-1 text-sm text-neutral-700">
+                      <ul className="space-y-1 text-sm text-slate-700">
                         {bullets.map((b, i) => (
                           <li key={i} className="flex gap-2">
-                            <span className="text-brand-red-600 shrink-0">•</span>
+                            <span className="text-rose-600 shrink-0">•</span>
                             <span>{b}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-neutral-700">{text}</p>
+                      <p className="text-sm text-slate-700">{text}</p>
                     );
                   })()}
                 </div>
@@ -275,11 +275,11 @@ export function CallCard({
                 {/* Key Objections */}
                 {analysis.keyObjections.length > 0 && (
                   <div>
-                    <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-neutral-500">
+                    <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-slate-500">
                       <AlertTriangle className="size-3" />
                       Key Objections
                     </h4>
-                    <ul className="list-inside list-disc space-y-0.5 text-sm text-neutral-700">
+                    <ul className="list-inside list-disc space-y-0.5 text-sm text-slate-700">
                       {analysis.keyObjections.map((obj, i) => (
                         <li key={i}>{obj}</li>
                       ))}
@@ -290,11 +290,11 @@ export function CallCard({
                 {/* Next Steps */}
                 {analysis.agreedNextSteps.length > 0 && (
                   <div>
-                    <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-neutral-500">
+                    <h4 className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase text-slate-500">
                       <CheckCircle2 className="size-3" />
                       Next Steps
                     </h4>
-                    <ul className="list-inside list-disc space-y-0.5 text-sm text-neutral-700">
+                    <ul className="list-inside list-disc space-y-0.5 text-sm text-slate-700">
                       {analysis.agreedNextSteps.map((step, i) => (
                         <li key={i}>{step}</li>
                       ))}
@@ -304,7 +304,7 @@ export function CallCard({
 
                 {/* Suggested Next Action */}
                 {analysis.suggestedNextAction && (
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-slate-500">
                     <span className="font-medium">Suggested next action:</span> {analysis.suggestedNextAction}
                   </p>
                 )}
@@ -314,10 +314,10 @@ export function CallCard({
             {/* Collapsible Transcript */}
             {transcriptQuery.data && (
               <details className="group">
-                <summary className="cursor-pointer text-xs font-semibold uppercase text-neutral-500 hover:text-neutral-700">
+                <summary className="cursor-pointer text-xs font-semibold uppercase text-slate-500 hover:text-slate-700">
                   Full Transcript
                 </summary>
-                <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-md bg-neutral-50 p-3 text-xs text-neutral-700">
+                <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 text-xs text-slate-700">
                   {transcriptQuery.data.transcriptText}
                 </pre>
               </details>

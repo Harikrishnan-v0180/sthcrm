@@ -86,15 +86,15 @@ export default function OtpLoginPage() {
       <div className="mb-8">
         <Link
           href="/login"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900"
+          className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="size-4" />
           Back to login
         </Link>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           {step === 'phone' ? 'OTP Login' : 'Enter OTP'}
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           {step === 'phone'
             ? 'Enter your registered phone number to receive a one-time password'
             : `We sent a 6-digit code to ${phone}`}
@@ -104,7 +104,7 @@ export default function OtpLoginPage() {
       {step === 'phone' ? (
         <form onSubmit={phoneForm.handleSubmit(onPhoneSubmit)} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="phone" className="text-[13px] font-medium text-neutral-700">
+            <Label htmlFor="phone" className="text-[13px] font-medium text-slate-700">
               Phone number
             </Label>
             <Input
@@ -134,7 +134,7 @@ export default function OtpLoginPage() {
       ) : (
         <form onSubmit={otpForm.handleSubmit(onOtpSubmit)} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="otp" className="text-[13px] font-medium text-neutral-700">
+            <Label htmlFor="otp" className="text-[13px] font-medium text-slate-700">
               One-time password
             </Label>
             <Input
@@ -169,7 +169,7 @@ export default function OtpLoginPage() {
               setStep('phone');
               otpForm.reset();
             }}
-            className="text-sm text-neutral-600 hover:text-neutral-900"
+            className="text-sm text-slate-600 hover:text-slate-900"
           >
             Use a different number
           </button>

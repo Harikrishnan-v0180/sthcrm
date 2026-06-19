@@ -38,10 +38,10 @@ export default function AdminPipelinePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">
+        <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">
           Pipeline Configuration
         </h1>
-        <p className="mt-1 hidden text-sm text-neutral-600 sm:block">
+        <p className="mt-1 hidden text-sm text-slate-600 sm:block">
           Manage pipeline stages and loss reasons for your sales pipeline
         </p>
       </div>
@@ -108,48 +108,48 @@ function StagesTab() {
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-neutral-200 bg-white">
+      <div className="rounded-lg border border-slate-200 bg-white">
         <Table>
           <TableHeader>
-            <TableRow className="bg-neutral-50">
-              <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+            <TableRow className="bg-slate-50">
+              <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                 Order
               </TableHead>
-              <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                 Name
               </TableHead>
-              <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                 Display Name
               </TableHead>
-              <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                 SLA Hours
               </TableHead>
-              <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                 Flags
               </TableHead>
-              <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                 Actions
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {stages.map((stage: PipelineStageResponse) => (
-              <TableRow key={stage.id} className="border-b border-neutral-100">
-                <TableCell className="py-3 text-neutral-700">{stage.orderIndex}</TableCell>
-                <TableCell className="py-3 font-mono text-sm text-neutral-500">
+              <TableRow key={stage.id} className="border-b border-slate-100">
+                <TableCell className="py-3 text-slate-700">{stage.orderIndex}</TableCell>
+                <TableCell className="py-3 font-mono text-sm text-slate-500">
                   {stage.name}
                 </TableCell>
-                <TableCell className="py-3 font-medium text-neutral-900">
+                <TableCell className="py-3 font-medium text-slate-900">
                   {stage.displayName}
                 </TableCell>
-                <TableCell className="py-3 text-neutral-700">
+                <TableCell className="py-3 text-slate-700">
                   {stage.slaHours !== null ? `${stage.slaHours}h` : '\u2014'}
                 </TableCell>
                 <TableCell className="py-3">
@@ -160,7 +160,7 @@ function StagesTab() {
                       </Badge>
                     )}
                     {stage.isLostStage && (
-                      <Badge variant="outline" className="bg-neutral-100 text-neutral-500">
+                      <Badge variant="outline" className="bg-slate-100 text-slate-500">
                         Lost
                       </Badge>
                     )}
@@ -204,7 +204,7 @@ function StagesTab() {
                 value={editSlaHours}
                 onChange={(e) => setEditSlaHours(e.target.value)}
               />
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-slate-500">
                 Alert threshold — leads in this stage longer than SLA will be flagged.
               </p>
             </div>
@@ -251,7 +251,7 @@ function LossReasonsTab() {
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -259,7 +259,7 @@ function LossReasonsTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-neutral-900">Loss Reasons</h2>
+        <h2 className="text-lg font-medium text-slate-900">Loss Reasons</h2>
         <Button size="sm" onClick={() => setFormOpen(true)}>
           <Plus className="mr-1.5 size-4" />
           Add Reason
@@ -267,31 +267,31 @@ function LossReasonsTab() {
       </div>
 
       {reasons.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <p className="text-sm text-neutral-600">No loss reasons configured.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <p className="text-sm text-slate-600">No loss reasons configured.</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={() => setFormOpen(true)}>
             <Plus className="mr-1.5 size-4" />
             Add Reason
           </Button>
         </div>
       ) : (
-        <div className="rounded-lg border border-neutral-200 bg-white">
+        <div className="rounded-lg border border-slate-200 bg-white">
           <Table>
             <TableHeader>
-              <TableRow className="bg-neutral-50">
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableRow className="bg-slate-50">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Name
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Category
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {reasons.map((r: LossReasonResponse) => (
-                <TableRow key={r.id} className="border-b border-neutral-100">
-                  <TableCell className="py-3 font-medium text-neutral-900">{r.name}</TableCell>
-                  <TableCell className="py-3 text-neutral-500">{r.category ?? '\u2014'}</TableCell>
+                <TableRow key={r.id} className="border-b border-slate-100">
+                  <TableCell className="py-3 font-medium text-slate-900">{r.name}</TableCell>
+                  <TableCell className="py-3 text-slate-500">{r.category ?? '\u2014'}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -202,7 +202,7 @@ export function CreateTaskDrawer({ open, onOpenChange, defaultLeadId, onCreated 
             <Label htmlFor="description">Description</Label>
             <textarea
               id="description"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
               rows={2}
               placeholder="Additional details..."
               {...form.register('description')}

@@ -104,18 +104,18 @@ export function KbUploadDialog({ open, onOpenChange, projectId }: KbUploadDialog
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-neutral-300 p-8 text-neutral-500 transition-colors hover:border-neutral-400 hover:bg-neutral-50"
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 p-8 text-slate-500 transition-colors hover:border-neutral-400 hover:bg-slate-50"
             >
               <Upload className="size-8" />
               <span className="text-sm font-medium">Click to select a file</span>
-              <span className="text-xs text-neutral-400">PDF, DOCX, or TXT (max {MAX_SIZE_MB} MB)</span>
+              <span className="text-xs text-slate-400">PDF, DOCX, or TXT (max {MAX_SIZE_MB} MB)</span>
             </button>
           ) : (
-            <div className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-              <FileText className="size-8 shrink-0 text-neutral-500" />
+            <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <FileText className="size-8 shrink-0 text-slate-500" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-neutral-900">{selectedFile.name}</p>
-                <p className="text-xs text-neutral-500">{formatFileSize(selectedFile.size)}</p>
+                <p className="truncate text-sm font-medium text-slate-900">{selectedFile.name}</p>
+                <p className="text-xs text-slate-500">{formatFileSize(selectedFile.size)}</p>
               </div>
               <Button
                 variant="ghost"

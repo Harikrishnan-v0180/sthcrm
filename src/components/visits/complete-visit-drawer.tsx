@@ -138,7 +138,7 @@ export function CompleteVisitDrawer({ open, onOpenChange, visitId }: CompleteVis
                     className={`size-6 ${
                       star <= rating
                         ? 'fill-brand-yellow-400 text-brand-yellow-400'
-                        : 'text-neutral-300'
+                        : 'text-slate-300'
                     }`}
                   />
                 </button>
@@ -150,7 +150,7 @@ export function CompleteVisitDrawer({ open, onOpenChange, visitId }: CompleteVis
             <Label htmlFor="customerFeedbackText">Customer Feedback</Label>
             <textarea
               id="customerFeedbackText"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
               rows={3}
               placeholder="What did the customer say?"
               {...form.register('customerFeedbackText')}
@@ -199,7 +199,7 @@ export function CompleteVisitDrawer({ open, onOpenChange, visitId }: CompleteVis
             <Label htmlFor="internalNotes">Internal Notes</Label>
             <textarea
               id="internalNotes"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
               rows={2}
               placeholder="Any internal notes..."
               {...form.register('internalNotes')}

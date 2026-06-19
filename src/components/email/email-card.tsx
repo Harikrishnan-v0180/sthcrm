@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import type { EmailResponse, EmailStatus } from '@/lib/api/types';
 
 const STATUS_CONFIG: Record<EmailStatus, { label: string; color: string; icon: typeof Check }> = {
-  queued: { label: 'Queued', color: 'bg-neutral-100 text-neutral-600', icon: Clock },
+  queued: { label: 'Queued', color: 'bg-slate-100 text-slate-600', icon: Clock },
   sent: { label: 'Sent', color: 'bg-blue-50 text-blue-600', icon: Check },
   delivered: { label: 'Delivered', color: 'bg-green-50 text-green-600', icon: CheckCheck },
   opened: { label: 'Opened', color: 'bg-indigo-50 text-indigo-600', icon: Eye },
@@ -31,10 +31,10 @@ export function EmailCard({ email }: { email: EmailResponse }) {
   const StatusIcon = config.icon;
 
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4 space-y-2">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <Mail className="size-4 text-neutral-400 shrink-0" />
+          <Mail className="size-4 text-slate-400 shrink-0" />
           <h4 className="text-sm font-medium truncate">{email.subject}</h4>
         </div>
         <Badge variant="secondary" className={`shrink-0 text-xs ${config.color}`}>
@@ -43,13 +43,13 @@ export function EmailCard({ email }: { email: EmailResponse }) {
         </Badge>
       </div>
 
-      <div className="flex items-center gap-4 text-xs text-neutral-500">
+      <div className="flex items-center gap-4 text-xs text-slate-500">
         <span>To: {email.toEmail}</span>
         <span>{formatDateTime(email.sentAt ?? email.createdAt)}</span>
       </div>
 
       {(email.openCount > 0 || email.clickCount > 0) && (
-        <div className="flex items-center gap-4 text-xs text-neutral-500">
+        <div className="flex items-center gap-4 text-xs text-slate-500">
           {email.openCount > 0 && (
             <span className="flex items-center gap-1">
               <Eye className="size-3" />

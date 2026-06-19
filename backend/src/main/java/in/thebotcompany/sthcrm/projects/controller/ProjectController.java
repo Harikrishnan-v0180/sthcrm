@@ -70,7 +70,7 @@ public class ProjectController {
   @GetMapping("/{id}")
   @PreAuthorize(
       "hasAnyRole('SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD',"
-          + " 'SALES_EXECUTIVE')")
+          + " 'SALES_EXECUTIVE', 'PORTAL_SERVICE')")
   @Operation(summary = "Get project by ID")
   public ResponseEntity<ProjectResponse> getProject(@PathVariable UUID id) {
     return ResponseEntity.ok(projectService.getProject(id));
@@ -101,7 +101,7 @@ public class ProjectController {
   @GetMapping("/{id}/knowledge")
   @PreAuthorize(
       "hasAnyRole('SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD',"
-          + " 'SALES_EXECUTIVE', 'TELE_CALLER', 'CP_MANAGER')")
+          + " 'SALES_EXECUTIVE', 'TELE_CALLER', 'CP_MANAGER', 'PORTAL_SERVICE')")
   @Operation(summary = "Get the Sales Knowledge questionnaire for a project")
   public ResponseEntity<ProjectKnowledgeResponse> getKnowledge(@PathVariable UUID id) {
     return ResponseEntity.ok(projectService.getKnowledge(id));
@@ -124,7 +124,7 @@ public class ProjectController {
   }
 
   @GetMapping("/{projectId}/towers")
-  @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER')")
+  @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'PORTAL_SERVICE')")
   @Operation(summary = "List towers for a project")
   public ResponseEntity<List<TowerResponse>> listTowers(@PathVariable UUID projectId) {
     return ResponseEntity.ok(projectService.listTowers(projectId));
@@ -142,7 +142,7 @@ public class ProjectController {
   @GetMapping("/{projectId}/inventory-summary")
   @PreAuthorize(
       "hasAnyRole('SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD',"
-          + " 'SALES_EXECUTIVE')")
+          + " 'SALES_EXECUTIVE', 'PORTAL_SERVICE')")
   @Operation(summary = "Get inventory summary for a project")
   public ResponseEntity<InventorySummaryResponse> getInventorySummary(
       @PathVariable UUID projectId) {
@@ -152,7 +152,7 @@ public class ProjectController {
   @GetMapping("/{projectId}/units")
   @PreAuthorize(
       "hasAnyRole('SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD',"
-          + " 'SALES_EXECUTIVE')")
+          + " 'SALES_EXECUTIVE', 'PORTAL_SERVICE')")
   @Operation(summary = "List units for a project with filters")
   public ResponseEntity<Page<UnitResponse>> listUnits(
       @PathVariable UUID projectId,

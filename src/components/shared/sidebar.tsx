@@ -22,6 +22,8 @@ import {
   Megaphone,
   ChevronLeft,
   ChevronRight,
+  FileAudio,
+  Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store/auth-store';
@@ -34,46 +36,60 @@ interface NavItem {
   icon: React.ElementType;
   roles?: UserRole[];
   external?: boolean;
+  group?: string;
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Leads', href: '/leads', icon: Users },
-  { label: 'Pipeline', href: '/pipeline', icon: Kanban },
-  { label: 'Site Visits', href: '/visits', icon: MapPin },
-  { label: 'Tasks', href: '/tasks', icon: ListChecks },
-  { label: 'Calls', href: '/calls', icon: Phone },
-  { label: 'WhatsApp', href: '/whatsapp', icon: Megaphone },
+  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, group: 'core' },
+  { label: 'Leads', href: '/leads', icon: Users, group: 'core' },
+  { label: 'Pipeline', href: '/pipeline', icon: Kanban, group: 'core' },
+  { label: 'Site Visits', href: '/visits', icon: MapPin, group: 'core' },
+  { label: 'Tasks', href: '/tasks', icon: ListChecks, group: 'core' },
+  { label: 'Calls', href: '/calls', icon: Phone, group: 'engage' },
+  { label: 'WhatsApp', href: '/whatsapp', icon: Megaphone, group: 'engage' },
   {
     label: 'Channel Partners',
     href: '/channel-partners',
     icon: Handshake,
+    group: 'engage',
     roles: ['SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'CP_MANAGER', 'TELE_CALLER', 'AUDITOR'],
   },
   {
     label: 'Projects',
     href: '/admin/projects',
     icon: Building2,
+    group: 'analytics',
     roles: ['SUPER_ADMIN', 'SALES_HEAD'],
   },
   {
     label: 'Reports',
     href: '/reports',
     icon: BarChart3,
+    group: 'analytics',
     roles: ['SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'AUDITOR'],
   },
   {
     label: 'Knowledge Base',
     href: '/knowledge-base',
     icon: BookOpen,
-    roles: ['SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD', 'SALES_EXECUTIVE', 'CP_MANAGER'],
+    group: 'analytics',
+    roles: [
+      'SUPER_ADMIN',
+      'SALES_HEAD',
+      'SALES_MANAGER',
+      'TEAM_LEAD',
+      'SALES_EXECUTIVE',
+      'CP_MANAGER',
+    ],
   },
-  { label: 'Performance', href: '/leaderboard', icon: Trophy },
-  { label: 'Mentor', href: '/mentor', icon: Sparkles },
+  { label: 'Performance', href: '/leaderboard', icon: Trophy, group: 'analytics' },
+  { label: 'Mentor', href: '/mentor', icon: Sparkles, group: 'ai' },
+  { label: 'Meeting Notes', href: '/mom', icon: FileAudio, group: 'ai' },
   {
     label: 'War Room',
     href: '/war-room',
     icon: Monitor,
+    group: 'ai',
     roles: ['SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER'],
     external: true,
   },
@@ -81,9 +97,18 @@ const navItems: NavItem[] = [
     label: 'Admin',
     href: '/admin',
     icon: ShieldCheck,
+    group: 'system',
     roles: ['SUPER_ADMIN', 'SALES_HEAD'],
   },
 ];
+
+const GROUP_LABELS: Record<string, string> = {
+  core: 'Workspace',
+  engage: 'Engage',
+  analytics: 'Analytics',
+  ai: 'Intelligence',
+  system: 'System',
+};
 
 const STORAGE_KEY = 'sidebar-collapsed';
 
@@ -100,7 +125,6 @@ export function Sidebar({ mobile, onNavigate }: SidebarProps = {}) {
     return localStorage.getItem(STORAGE_KEY) === 'true';
   });
 
-  // In mobile mode, always show expanded
   const isCollapsed = mobile ? false : collapsed;
 
   function toggleCollapsed() {
@@ -112,8 +136,6 @@ export function Sidebar({ mobile, onNavigate }: SidebarProps = {}) {
   const { data: overdueData } = useQuery({
     queryKey: ['overdue-count'],
     queryFn: () => tasksApi.overdueCount().then((res) => res.data),
-    // Overdue count is a soft signal, not a critical alert — 5 min is plenty
-    // and keeps the sidebar from hammering the API on every page render.
     refetchInterval: 5 * 60 * 1000,
     staleTime: 60 * 1000,
   });
@@ -124,111 +146,134 @@ export function Sidebar({ mobile, onNavigate }: SidebarProps = {}) {
     return user?.role !== undefined && item.roles.includes(user.role);
   });
 
+  const groups = [...new Set(visibleItems.map((i) => i.group ?? 'core'))];
+
   return (
     <aside
       className={cn(
-        'relative flex flex-col border-r border-neutral-200 bg-white transition-all duration-200',
+        'relative flex flex-col border-r transition-all duration-200',
+        'border-slate-800/60 bg-[#0b1120]',
         !mobile && 'hidden lg:flex',
         mobile && 'h-full',
         isCollapsed ? 'w-16' : 'w-64',
       )}
     >
-      {/* Logo area — navy ribbon underline gives it a premium "branded" feel */}
-      <div className="border-brand-navy-600 flex h-16 items-center border-b-2 px-4">
+      {/* Logo */}
+      <div className="flex h-16 shrink-0 items-center border-b border-slate-800/60 px-4">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 overflow-hidden"
+          className="flex items-center gap-3 overflow-hidden"
           onClick={onNavigate}
         >
-          <img
-            src="/brand/sth-icon.jpg"
-            alt="Sri Tirumala Housing"
-            className="size-9 shrink-0 rounded-md object-contain"
-          />
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-900/50">
+            <Zap className="size-5 text-white" strokeWidth={2.5} />
+          </div>
           {!isCollapsed && (
-            <>
-              <span className="font-display text-brand-navy-600 text-lg font-semibold tracking-tight">
-                STH-CRM
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-sm font-bold tracking-tight text-white">
+                P2-CRM
               </span>
-              <span
-                className="bg-brand-yellow-400 ml-0.5 size-1.5 shrink-0 rounded-full"
-                aria-hidden="true"
-              />
-            </>
+              <span className="mt-0.5 text-[11px] font-semibold tracking-widest text-indigo-400 uppercase">
+                AI Platform
+              </span>
+            </div>
           )}
         </Link>
       </div>
 
-      {/* Nav items */}
-      <nav className="flex-1 overflow-y-auto px-2 py-3">
-        <ul className="flex flex-col gap-1">
-          {visibleItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-            const Icon = item.icon;
-            const linkClasses = cn(
-              'group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'border-brand-red-600 bg-brand-red-50 text-brand-red-700 border-l-[3px]'
-                : 'text-neutral-700 hover:bg-neutral-100',
-              isCollapsed && 'justify-center px-0',
-            );
-            const linkContent = (
-              <>
-                <Icon className={cn('size-5 shrink-0', isActive && 'text-brand-red-700')} />
-                {!isCollapsed && (
-                  <span className="flex flex-1 items-center justify-between">
-                    {item.label}
-                    {item.href === '/tasks' && overdueCount > 0 && (
-                      <span className="bg-brand-red-600 inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold text-white">
-                        {overdueCount > 9 ? '9+' : overdueCount}
-                      </span>
-                    )}
-                  </span>
-                )}
-                {isCollapsed && item.href === '/tasks' && overdueCount > 0 && (
-                  <span className="bg-brand-red-600 absolute top-0 right-1 inline-flex size-4 items-center justify-center rounded-full text-[8px] font-bold text-white">
-                    {overdueCount > 9 ? '9+' : overdueCount}
-                  </span>
-                )}
-              </>
-            );
+      {/* Nav */}
+      <nav className="scrollbar-hide flex-1 overflow-y-auto px-2 py-4">
+        {groups.map((group, gi) => {
+          const items = visibleItems.filter((i) => (i.group ?? 'core') === group);
+          if (items.length === 0) return null;
 
-            return (
-              <li
-                key={item.href}
-                className={cn('relative', isCollapsed && !mobile && 'css-tooltip')}
-                data-tooltip={isCollapsed && !mobile ? item.label : undefined}
-              >
-                {item.external ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClasses}
-                    onClick={onNavigate}
-                  >
-                    {linkContent}
-                  </a>
-                ) : (
-                  <Link
-                    href={item.href}
-                    className={linkClasses}
-                    onClick={onNavigate}
-                  >
-                    {linkContent}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+          return (
+            <div key={group} className={cn(gi > 0 && 'mt-4')}>
+              {!isCollapsed && (
+                <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.12em] text-slate-600 uppercase">
+                  {GROUP_LABELS[group] ?? group}
+                </p>
+              )}
+              {isCollapsed && gi > 0 && <div className="mx-auto mb-3 h-px w-8 bg-slate-800" />}
+              <ul className="flex flex-col gap-0.5">
+                {items.map((item) => {
+                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                  const Icon = item.icon;
+
+                  const linkClasses = cn(
+                    'group relative flex min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 cursor-pointer',
+                    isActive
+                      ? 'bg-indigo-500/15 text-indigo-300'
+                      : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200',
+                    isCollapsed && 'justify-center px-0',
+                  );
+
+                  const content = (
+                    <>
+                      {isActive && (
+                        <span className="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-indigo-400" />
+                      )}
+                      <Icon
+                        className={cn(
+                          'size-4 shrink-0 transition-colors',
+                          isActive
+                            ? 'text-indigo-400'
+                            : 'text-slate-500 group-hover:text-slate-300',
+                        )}
+                      />
+                      {!isCollapsed && (
+                        <span className="flex flex-1 items-center justify-between">
+                          {item.label}
+                          {item.href === '/tasks' && overdueCount > 0 && (
+                            <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
+                              {overdueCount > 9 ? '9+' : overdueCount}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                      {isCollapsed && item.href === '/tasks' && overdueCount > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 inline-flex size-3.5 items-center justify-center rounded-full bg-rose-500 text-[8px] font-bold text-white">
+                          {overdueCount > 9 ? '9+' : overdueCount}
+                        </span>
+                      )}
+                    </>
+                  );
+
+                  return (
+                    <li
+                      key={item.href}
+                      className={cn('relative', isCollapsed && !mobile && 'css-tooltip')}
+                      data-tooltip={isCollapsed && !mobile ? item.label : undefined}
+                    >
+                      {item.external ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={linkClasses}
+                          onClick={onNavigate}
+                        >
+                          {content}
+                        </a>
+                      ) : (
+                        <Link href={item.href} className={linkClasses} onClick={onNavigate}>
+                          {content}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
-      {/* Collapse toggle — hidden on mobile overlay */}
+      {/* Collapse toggle */}
       {!mobile && (
         <button
           onClick={toggleCollapsed}
-          className="flex h-10 items-center justify-center border-t border-neutral-200 text-neutral-400 hover:bg-neutral-50 hover:text-neutral-600"
+          className="flex h-10 shrink-0 items-center justify-center border-t border-slate-800/60 text-slate-600 transition-colors hover:bg-slate-800/40 hover:text-slate-300"
           aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}

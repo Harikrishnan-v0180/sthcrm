@@ -42,29 +42,29 @@ export function PinnedCampaigns() {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Megaphone className="size-4 text-neutral-400" />
-          <h3 className="text-sm font-semibold text-neutral-900">Pinned Campaigns</h3>
+          <Megaphone className="size-4 text-slate-400" />
+          <h3 className="text-sm font-semibold text-slate-900">Pinned Campaigns</h3>
         </div>
         <Link
           href="/admin/campaigns"
-          className="flex items-center gap-1 text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900"
+          className="flex items-center gap-1 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900"
         >
           Campaigns Report <ChevronRight className="size-3" />
         </Link>
       </div>
       {campaigns.length === 0 ? (
-        <p className="py-4 text-center text-sm text-neutral-500">No active campaigns</p>
+        <p className="py-4 text-center text-sm text-slate-500">No active campaigns</p>
       ) : (
         <div className="space-y-1">
           {campaigns.map((c) => (
             <div
               key={c.id}
-              className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-neutral-50"
+              className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-slate-50"
             >
-              <span className="text-sm text-neutral-700">{c.name}</span>
+              <span className="text-sm text-slate-700">{c.name}</span>
               <button
                 onClick={() => dismiss(c.id)}
-                className="rounded p-1 text-neutral-400 transition-colors hover:bg-neutral-200 hover:text-neutral-600"
+                className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600"
               >
                 <X className="size-3.5" />
               </button>

@@ -19,7 +19,7 @@ export function ShinyText({
   const colors =
     variant === 'dark'
       ? {
-          base: 'text-neutral-900',
+          base: 'text-slate-900',
           shine:
             'linear-gradient(110deg, transparent 40%, rgba(220, 38, 38, 0.55), transparent 60%)',
         }

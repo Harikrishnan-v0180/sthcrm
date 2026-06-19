@@ -43,7 +43,7 @@ export function MagicCard({
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       className={cn(
-        'group relative overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-brand-red-600/10',
+        'group relative overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-brand-red-600/10',
         className,
       )}
       style={

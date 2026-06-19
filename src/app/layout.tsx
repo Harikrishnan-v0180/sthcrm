@@ -1,12 +1,18 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
-import { Bricolage_Grotesque } from 'next/font/google';
+import { Geist_Mono, Inter, Outfit } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
+  display: 'swap',
+});
+
+const outfit = Outfit({
+  variable: '--font-outfit',
+  subsets: ['latin'],
+  display: 'swap',
 });
 
 const geistMono = Geist_Mono({
@@ -14,30 +20,24 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: '--font-bricolage',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-});
-
 const SITE_URL = 'https://app.sritirumalahousing.co.in';
-const SITE_NAME = 'STH-CRM';
+const SITE_NAME = 'P2-CRM';
 const SITE_TAGLINE =
-  'AI-powered sales CRM for Sri Tirumala Housing — leads, site visits, channel partners, telephony & WhatsApp in one workspace.';
+  'AI-powered sales CRM for P2 — leads, site visits, channel partners, telephony & WhatsApp in one workspace.';
 const OG_IMAGE = '/brand/sth-banner.jpg';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'STH-CRM — Sri Tirumala Housing',
-    template: '%s · STH-CRM',
+    default: 'P2-CRM — P2',
+    template: '%s · P2-CRM',
   },
   description: SITE_TAGLINE,
   applicationName: SITE_NAME,
   authors: [{ name: 'The Bot Company' }],
   keywords: [
-    'STH-CRM',
-    'Sri Tirumala Housing',
+    'P2-CRM',
+    'P2',
     'real estate CRM',
     'plot booking CRM',
     'Hyderabad real estate sales',
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: 'STH-CRM — Sri Tirumala Housing',
+    title: 'P2-CRM — P2',
     description: SITE_TAGLINE,
     url: SITE_URL,
     locale: 'en_IN',
@@ -56,13 +56,13 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 1201,
         height: 286,
-        alt: 'Sri Tirumala Housing — Sales CRM',
+        alt: 'P2 — Sales CRM',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'STH-CRM — Sri Tirumala Housing',
+    title: 'P2-CRM — P2',
     description: SITE_TAGLINE,
     images: [OG_IMAGE],
   },
@@ -102,7 +102,8 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${geistMono.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>

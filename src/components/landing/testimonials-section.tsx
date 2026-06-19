@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { FadeInWhenVisible } from '@/components/landing/motion/fade-in-when-visible';
 
 // Real customer testimonials from the company website. Five-star reviews
-// of Sri Tirumala Housing, paraphrased lightly for clarity.
+// of P2, paraphrased lightly for clarity.
 const testimonials = [
   {
     quote:
@@ -27,7 +27,7 @@ const testimonials = [
   },
   {
     quote:
-      'Very thankful to Sri Tirumala Housing. I own a plot today because of their easy installment plan. No bank loan, no interest. Genuinely life-changing.',
+      'Very thankful to P2. I own a plot today because of their easy installment plan. No bank loan, no interest. Genuinely life-changing.',
     name: 'Jameela Bege',
     role: 'Plot Owner',
     company: 'Hyderabad',
@@ -44,7 +44,7 @@ export function TestimonialsSection() {
             <Badge variant="secondary" className="text-sm">
               Customer Stories
             </Badge>
-            <h2 className="font-display mt-4 text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
+            <h2 className="font-display mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               2.3 Lakh Families Trust Us. Here&rsquo;s Why.
             </h2>
           </div>
@@ -63,20 +63,20 @@ export function TestimonialsSection() {
                       />
                     ))}
                   </div>
-                  <blockquote className="mt-4 text-sm leading-relaxed text-neutral-700">
+                  <blockquote className="mt-4 text-sm leading-relaxed text-slate-700">
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                 </CardContent>
                 <CardFooter>
                   <div className="flex items-center gap-3">
                     <Avatar>
-                      <AvatarFallback className="bg-brand-red-100 text-brand-red-700 text-xs font-medium">
+                      <AvatarFallback className="bg-rose-100 text-rose-700 text-xs font-medium">
                         {t.initials}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <p className="text-sm font-medium text-neutral-900">{t.name}</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-sm font-medium text-slate-900">{t.name}</p>
+                      <p className="text-xs text-slate-500">
                         {t.role}, {t.company}
                       </p>
                     </div>

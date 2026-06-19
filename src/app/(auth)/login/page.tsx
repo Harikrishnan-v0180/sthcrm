@@ -56,17 +56,17 @@ export default function LoginPage() {
   return (
     <>
       <div className="mb-8">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           Sign in
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           Enter your phone number and password to access your account
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="phone" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="phone" className="text-[13px] font-medium text-slate-700">
             Phone number
           </Label>
           <Input
@@ -83,12 +83,12 @@ export default function LoginPage() {
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-[13px] font-medium text-neutral-700">
+            <Label htmlFor="password" className="text-[13px] font-medium text-slate-700">
               Password
             </Label>
             <Link
               href="/forgot-password"
-              className="text-brand-yellow-600 hover:text-brand-yellow-700 text-xs font-medium"
+              className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
             >
               Forgot password?
             </Link>
@@ -105,7 +105,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               tabIndex={-1}
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -129,7 +129,7 @@ export default function LoginPage() {
       <div className="mt-6 text-center">
         <Link
           href="/login/otp"
-          className="text-brand-yellow-600 hover:text-brand-yellow-700 text-sm font-medium"
+          className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
         >
           Sign in with OTP instead
         </Link>

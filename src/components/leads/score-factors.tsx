@@ -28,22 +28,22 @@ function FactorBar({ factor, label }: { factor: FactorDetail; label: string }) {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-neutral-700">{label}</span>
-        <span className="text-xs tabular-nums text-neutral-500">
+        <span className="text-xs font-medium text-slate-700">{label}</span>
+        <span className="text-xs tabular-nums text-slate-500">
           {factor.weightedScore}
-          <span className="text-neutral-400">
+          <span className="text-slate-400">
             {' '}
             ({factor.rawScore} x {Math.round(factor.weight * 100)}%)
           </span>
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
         <div
-          className="h-full rounded-full bg-brand-red-600 animate-bar-fill"
+          className="h-full rounded-full bg-rose-600 animate-bar-fill"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className="text-[10px] leading-tight text-neutral-400">{factor.reason}</p>
+      <p className="text-[10px] leading-tight text-slate-400">{factor.reason}</p>
     </div>
   );
 }

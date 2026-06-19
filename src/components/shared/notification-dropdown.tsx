@@ -87,11 +87,11 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
   return (
     <div className="w-80">
       <div className="flex items-center justify-between px-4 py-3">
-        <h3 className="text-sm font-semibold text-neutral-900">Notifications</h3>
+        <h3 className="text-sm font-semibold text-slate-900">Notifications</h3>
         <button
           onClick={() => markAllReadMutation.mutate()}
           disabled={markAllReadMutation.isPending}
-          className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700"
+          className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700"
         >
           <CheckCheck className="size-3.5" />
           Mark all read
@@ -100,10 +100,10 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
       <Separator />
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="size-5 animate-spin text-neutral-400" />
+          <Loader2 className="size-5 animate-spin text-slate-400" />
         </div>
       ) : notifications.length === 0 ? (
-        <p className="py-8 text-center text-sm text-neutral-500">No notifications</p>
+        <p className="py-8 text-center text-sm text-slate-500">No notifications</p>
       ) : (
         <div className="max-h-80 overflow-y-auto">
           {notifications.map((n) => {
@@ -113,18 +113,18 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
               <button
                 key={n.id}
                 onClick={() => handleClick(n)}
-                className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-neutral-50"
+                className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-50"
               >
                 <Icon className={`mt-0.5 size-4 shrink-0 ${config.color}`} />
                 <div className="min-w-0 flex-1">
                   <p
-                    className={`truncate text-sm ${n.isRead ? 'text-neutral-500' : 'font-medium text-neutral-900'}`}
+                    className={`truncate text-sm ${n.isRead ? 'text-slate-500' : 'font-medium text-slate-900'}`}
                   >
                     {n.title}
                   </p>
-                  {n.body && <p className="mt-0.5 truncate text-xs text-neutral-500">{n.body}</p>}
+                  {n.body && <p className="mt-0.5 truncate text-xs text-slate-500">{n.body}</p>}
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="text-xs text-neutral-400">{timeAgo(n.createdAt)}</span>
+                    <span className="text-xs text-slate-400">{timeAgo(n.createdAt)}</span>
                     {isNudge(n.type) && (
                       <>
                         <button
@@ -132,7 +132,7 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
                             e.stopPropagation();
                             snoozeMutation.mutate({ id: n.id, data: { duration: '1h' } });
                           }}
-                          className="rounded px-1.5 py-0.5 text-[10px] text-neutral-500 hover:bg-neutral-100"
+                          className="rounded px-1.5 py-0.5 text-[10px] text-slate-500 hover:bg-slate-100"
                           title="Snooze 1h"
                         >
                           <BellOff className="inline size-3 mr-0.5" />1h
@@ -142,7 +142,7 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
                             e.stopPropagation();
                             snoozeMutation.mutate({ id: n.id, data: { duration: '4h' } });
                           }}
-                          className="rounded px-1.5 py-0.5 text-[10px] text-neutral-500 hover:bg-neutral-100"
+                          className="rounded px-1.5 py-0.5 text-[10px] text-slate-500 hover:bg-slate-100"
                           title="Snooze 4h"
                         >
                           4h
@@ -152,7 +152,7 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
                             e.stopPropagation();
                             dismissMutation.mutate(n.id);
                           }}
-                          className="rounded px-1.5 py-0.5 text-[10px] text-neutral-500 hover:bg-neutral-100"
+                          className="rounded px-1.5 py-0.5 text-[10px] text-slate-500 hover:bg-slate-100"
                           title="Dismiss"
                         >
                           <X className="inline size-3" />
@@ -162,7 +162,7 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps) {
                   </div>
                 </div>
                 {!n.isRead && (
-                  <span className="bg-brand-red-500 mt-1.5 size-2 shrink-0 rounded-full" />
+                  <span className="bg-rose-500 mt-1.5 size-2 shrink-0 rounded-full" />
                 )}
               </button>
             );

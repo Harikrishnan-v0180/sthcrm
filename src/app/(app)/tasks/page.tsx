@@ -75,19 +75,19 @@ function TaskSection({
   return (
     <div>
       <div className="mb-3 flex items-center gap-2">
-        {variant === 'danger' && <AlertTriangle className="text-brand-red-600 size-4" />}
+        {variant === 'danger' && <AlertTriangle className="text-rose-600 size-4" />}
         <h3
           className={cn(
             'text-sm font-semibold',
             variant === 'danger'
-              ? 'text-brand-red-700'
+              ? 'text-rose-700'
               : variant === 'muted'
-                ? 'text-neutral-500'
-                : 'text-neutral-900',
+                ? 'text-slate-500'
+                : 'text-slate-900',
           )}
         >
           {title}
-          <span className="ml-1.5 text-xs font-normal text-neutral-400">({tasks.length})</span>
+          <span className="ml-1.5 text-xs font-normal text-slate-400">({tasks.length})</span>
         </h3>
       </div>
       <div className="flex flex-col gap-2">
@@ -329,20 +329,20 @@ export default function TasksPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-neutral-900">Tasks</h1>
-          <p className="mt-1 text-sm text-neutral-600">Follow-ups and task management</p>
+          <h1 className="font-display text-2xl font-semibold text-slate-900">Tasks</h1>
+          <p className="mt-1 text-sm text-slate-600">Follow-ups and task management</p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
           {/* View Toggle */}
-          <div className="flex gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1">
+          <div className="flex gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
             <button
               onClick={() => setView('my-day')}
               className={cn(
                 'flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:flex-initial',
                 view === 'my-day'
-                  ? 'bg-white text-neutral-900 shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-900',
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900',
               )}
             >
               My Day
@@ -352,8 +352,8 @@ export default function TasksPage() {
               className={cn(
                 'flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:flex-initial',
                 view === 'all'
-                  ? 'bg-white text-neutral-900 shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-900',
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900',
               )}
             >
               All Tasks
@@ -369,29 +369,29 @@ export default function TasksPage() {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="border-brand-red-200 bg-brand-red-50/50 rounded-lg border p-4">
+        <div className="border-rose-200 bg-rose-50/50 rounded-lg border p-4">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="text-brand-red-600 size-4" />
-            <p className="text-brand-red-600 text-xs font-medium tracking-wide uppercase">
+            <AlertTriangle className="text-rose-600 size-4" />
+            <p className="text-rose-600 text-xs font-medium tracking-wide uppercase">
               Overdue
             </p>
           </div>
-          <p className="font-display text-brand-red-700 mt-1 text-2xl font-semibold tabular-nums">
+          <p className="font-display text-rose-700 mt-1 text-2xl font-semibold tabular-nums">
             {overdueCount}
           </p>
         </div>
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2">
-            <Clock className="size-4 text-neutral-500" />
-            <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">
+            <Clock className="size-4 text-slate-500" />
+            <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
               Due Today
             </p>
           </div>
-          <p className="font-display mt-1 text-2xl font-semibold text-neutral-900 tabular-nums">
+          <p className="font-display mt-1 text-2xl font-semibold text-slate-900 tabular-nums">
             {todayCount}
           </p>
         </div>
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="text-success-600 size-4" />
             <p className="text-success-600 text-xs font-medium tracking-wide uppercase">
@@ -402,12 +402,12 @@ export default function TasksPage() {
             {allTasksPage?.content?.filter((t) => t.status === 'done').length ?? '—'}
           </p>
         </div>
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
           <div className="flex items-center gap-2">
-            <SkipForward className="size-4 text-neutral-400" />
-            <p className="text-xs font-medium tracking-wide text-neutral-500 uppercase">Skipped</p>
+            <SkipForward className="size-4 text-slate-400" />
+            <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Skipped</p>
           </div>
-          <p className="font-display mt-1 text-2xl font-semibold text-neutral-500 tabular-nums">
+          <p className="font-display mt-1 text-2xl font-semibold text-slate-500 tabular-nums">
             {allTasksPage?.content?.filter((t) => t.status === 'skipped').length ?? '—'}
           </p>
         </div>
@@ -416,7 +416,7 @@ export default function TasksPage() {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="size-6 animate-spin text-neutral-400" />
+          <Loader2 className="size-6 animate-spin text-slate-400" />
         </div>
       )}
 
@@ -449,9 +449,9 @@ export default function TasksPage() {
             onArchive={(t) => archiveMutation.mutate(t)}
           />
           {myDay.overdue.length === 0 && myDay.now.length === 0 && myDay.later.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16 text-neutral-400">
+            <div className="flex flex-col items-center justify-center py-16 text-slate-400">
               <CheckCircle2 className="size-12" />
-              <p className="mt-3 text-sm font-medium text-neutral-800">All caught up!</p>
+              <p className="mt-3 text-sm font-medium text-slate-800">All caught up!</p>
               <p className="mt-1 text-xs">No tasks due today. Create one to get started.</p>
             </div>
           )}
@@ -520,7 +520,7 @@ export default function TasksPage() {
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
               />
-              <span className="text-sm text-neutral-400">to</span>
+              <span className="text-sm text-slate-400">to</span>
               <Input
                 type="date"
                 className="h-9 w-full text-sm sm:w-36"
@@ -529,12 +529,12 @@ export default function TasksPage() {
               />
             </div>
 
-            <div className="col-span-2 flex items-center justify-between text-xs text-neutral-500 sm:col-span-1 sm:ml-auto">
+            <div className="col-span-2 flex items-center justify-between text-xs text-slate-500 sm:col-span-1 sm:ml-auto">
               <span>{allFiltered.length} tasks</span>
               {hasAnyFilter && (
                 <button
                   onClick={clearFilters}
-                  className="text-brand-red-600 hover:text-brand-red-700 ml-3 text-xs font-medium"
+                  className="text-rose-600 hover:text-rose-700 ml-3 text-xs font-medium"
                 >
                   Clear filters
                 </button>
@@ -555,9 +555,9 @@ export default function TasksPage() {
               />
             ))}
             {allFiltered.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-16 text-neutral-400">
+              <div className="flex flex-col items-center justify-center py-16 text-slate-400">
                 <ClipboardList className="size-12" />
-                <p className="mt-3 text-sm font-medium text-neutral-800">No tasks found</p>
+                <p className="mt-3 text-sm font-medium text-slate-800">No tasks found</p>
                 <p className="mt-1 text-xs">
                   {hasAnyFilter ? 'Try adjusting your filters' : 'Create a task to get started'}
                 </p>
@@ -574,11 +574,11 @@ export default function TasksPage() {
         items={archivedTasks}
         renderItem={(t) => (
           <>
-            <p className="truncate text-sm font-medium text-neutral-900">{t.title}</p>
-            <p className="mt-0.5 truncate text-xs text-neutral-500">
+            <p className="truncate text-sm font-medium text-slate-900">{t.title}</p>
+            <p className="mt-0.5 truncate text-xs text-slate-500">
               {t.leadName} · {t.leadDisplayId}
             </p>
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-slate-400">
               {TASK_TYPE_OPTIONS.find((o) => o.value === t.type)?.label ?? t.type}
             </p>
           </>

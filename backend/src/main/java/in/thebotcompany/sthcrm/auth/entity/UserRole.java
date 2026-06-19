@@ -8,5 +8,6 @@ public enum UserRole {
   SALES_EXECUTIVE,
   CP_MANAGER,
   TELE_CALLER,
-  AUDITOR
+  AUDITOR,
+  PORTAL_SERVICE
 }

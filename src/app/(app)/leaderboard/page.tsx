@@ -54,11 +54,11 @@ export default function LeaderboardPage() {
       {/* Page header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-2xl font-semibold text-neutral-900">
+          <h1 className="font-display flex items-center gap-2 text-2xl font-semibold text-slate-900">
             <Trophy className="text-brand-yellow-500 size-6" />
             Performance
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-slate-600">
             Per-worker performance, rankings, achievements, and recognition
           </p>
         </div>
@@ -108,8 +108,8 @@ export default function LeaderboardPage() {
           {achievementsLoading ? (
             <LeaderboardSkeleton />
           ) : achievements.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-16 text-neutral-500">
-              <Trophy className="size-10 text-neutral-300" />
+            <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
+              <Trophy className="size-10 text-slate-300" />
               <p className="text-sm">No achievements configured yet</p>
             </div>
           ) : (

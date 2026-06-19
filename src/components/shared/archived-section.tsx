@@ -53,11 +53,11 @@ export function ArchivedSection<T extends ArchivedItem>({
   const count = countOverride ?? items.length;
 
   return (
-    <div className="mt-6 border-t border-neutral-200 pt-4">
+    <div className="mt-6 border-t border-slate-200 pt-4">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 text-sm text-neutral-600 transition-colors hover:text-neutral-900"
+        className="flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-slate-900"
       >
         <Archive className="size-4" />
         <span>
@@ -72,7 +72,7 @@ export function ArchivedSection<T extends ArchivedItem>({
           {items.map((item) => (
             <div
               key={item.id}
-              className="group flex items-start justify-between gap-2 rounded-lg border border-neutral-200 bg-white p-3 opacity-80 transition-opacity hover:opacity-100"
+              className="group flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3 opacity-80 transition-opacity hover:opacity-100"
             >
               <div
                 role={onItemClick ? 'button' : undefined}
@@ -100,7 +100,7 @@ export function ArchivedSection<T extends ArchivedItem>({
                   e.stopPropagation();
                   onRestore(item);
                 }}
-                className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                 title="Restore"
                 aria-label="Restore"
               >

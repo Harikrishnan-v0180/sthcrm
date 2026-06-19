@@ -240,12 +240,12 @@ export function ProjectFormDrawer({
             <Label htmlFor="code">Project Code</Label>
             <Input
               id="code"
-              placeholder="e.g. STH-PALM"
+              placeholder="e.g. P2-PALM"
               disabled={isEdit}
               {...form.register('code')}
             />
             {isEdit && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-slate-500">
                 Code can&apos;t be changed — it&apos;s the stable identifier for leads and units.
               </p>
             )}
@@ -329,13 +329,13 @@ export function ProjectFormDrawer({
           </div>
 
           {!isEdit && (
-            <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50/60 p-3">
+            <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/60 p-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-neutral-900">
+                  <p className="text-sm font-medium text-slate-900">
                     Seed initial inventory
                   </p>
-                  <p className="mt-0.5 text-xs text-neutral-600">
+                  <p className="mt-0.5 text-xs text-slate-600">
                     Pre-create N units so the BookMyShow-style availability map shows up
                     right after creation. Skip if you&apos;ll upload a CSV instead.
                   </p>
@@ -420,7 +420,7 @@ export function ProjectFormDrawer({
                       {...form.register('inventoryLayoutCols')}
                     />
                   </div>
-                  <p className="col-span-2 text-[11px] text-neutral-500">
+                  <p className="col-span-2 text-[11px] text-slate-500">
                     Tip: 10 tiles per row works well for 60–200 plots. You can tweak
                     this any time from the project page.
                   </p>

@@ -24,11 +24,11 @@ interface BreadcrumbsProps {
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   return (
     <nav aria-label="Breadcrumb" className={cn('text-xs', className)}>
-      <ol className="flex flex-wrap items-center gap-1 text-neutral-500">
+      <ol className="flex flex-wrap items-center gap-1 text-slate-500">
         <li className="flex items-center">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            className="inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
             <Home className="size-3.5" />
             <span className="sr-only">Dashboard</span>
@@ -38,18 +38,18 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
           const isLast = i === items.length - 1;
           return (
             <li key={`${item.label}-${i}`} className="flex items-center gap-1">
-              <ChevronRight className="size-3 text-neutral-300" />
+              <ChevronRight className="size-3 text-slate-300" />
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="max-w-[40ch] truncate rounded px-1 py-0.5 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+                  className="max-w-[40ch] truncate rounded px-1 py-0.5 transition-colors hover:bg-slate-100 hover:text-slate-900"
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={isLast ? 'page' : undefined}
-                  className="max-w-[40ch] truncate font-medium text-neutral-900"
+                  className="max-w-[40ch] truncate font-medium text-slate-900"
                 >
                   {item.label}
                 </span>

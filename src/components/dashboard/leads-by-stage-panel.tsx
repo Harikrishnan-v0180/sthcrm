@@ -55,7 +55,7 @@ export function LeadsByStagePanel({ stages }: LeadsByStagePanelProps) {
   if (stages.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-        <p className="text-sm text-neutral-500">No leads in the pipeline yet.</p>
+        <p className="text-sm text-slate-500">No leads in the pipeline yet.</p>
       </div>
     );
   }
@@ -66,9 +66,9 @@ export function LeadsByStagePanel({ stages }: LeadsByStagePanelProps) {
         const pct = total > 0 ? (s.count / total) * 100 : 0;
         const color = resolveColor(s, i);
         return (
-          <div key={s.stage} className="rounded-lg px-2 py-2 transition-colors hover:bg-neutral-50">
+          <div key={s.stage} className="rounded-lg px-2 py-2 transition-colors hover:bg-slate-50">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="flex items-center gap-2 truncate text-sm text-neutral-700">
+              <span className="flex items-center gap-2 truncate text-sm text-slate-700">
                 <span
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: color }}
@@ -76,15 +76,15 @@ export function LeadsByStagePanel({ stages }: LeadsByStagePanelProps) {
                 {s.displayName}
               </span>
               <span className="flex items-baseline gap-2">
-                <span className="font-display text-sm font-semibold text-neutral-900 tabular-nums">
+                <span className="font-display text-sm font-semibold text-slate-900 tabular-nums">
                   {s.count}
                 </span>
-                <span className="w-10 text-right text-xs text-neutral-400 tabular-nums">
+                <span className="w-10 text-right text-xs text-slate-400 tabular-nums">
                   {pct.toFixed(0)}%
                 </span>
               </span>
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-neutral-100">
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full rounded-full"
                 style={{ width: `${pct}%`, backgroundColor: color }}

@@ -63,7 +63,7 @@ export default function GlobalError({
               letterSpacing: '-0.02em',
             }}
           >
-            STH-CRM hit a fatal error
+            P2-CRM hit a fatal error
           </h1>
           <p style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#475569' }}>
             We&apos;ve logged it. Try again — if it keeps happening, please contact

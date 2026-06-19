@@ -122,7 +122,7 @@ export function UploadRecordingCard({ onUploaded }: Props) {
       <div className="mb-3 flex items-center gap-2">
         <FileAudio className="text-brand-navy-600 size-4" />
         <h3 className="text-sm font-semibold">Upload Call Recording</h3>
-        <span className="ml-auto text-[11px] text-neutral-500">
+        <span className="ml-auto text-[11px] text-slate-500">
           For calls made outside the app
         </span>
       </div>
@@ -142,8 +142,8 @@ export function UploadRecordingCard({ onUploaded }: Props) {
         onClick={() => fileInput.current?.click()}
         className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border-2 border-dashed p-4 text-center transition-colors ${
           dragOver
-            ? 'border-brand-red-400 bg-brand-red-50/40'
-            : 'border-neutral-300 hover:border-neutral-400'
+            ? 'border-rose-400 bg-rose-50/40'
+            : 'border-slate-300 hover:border-neutral-400'
         }`}
       >
         <input
@@ -157,7 +157,7 @@ export function UploadRecordingCard({ onUploaded }: Props) {
           <div className="flex items-center gap-2 text-sm">
             <FileAudio className="text-brand-navy-600 size-4" />
             <span className="max-w-[180px] truncate font-medium">{file.name}</span>
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-slate-500">
               ({(file.size / 1024 / 1024).toFixed(1)}MB)
             </span>
             <button
@@ -166,18 +166,18 @@ export function UploadRecordingCard({ onUploaded }: Props) {
                 e.stopPropagation();
                 setFile(null);
               }}
-              className="ml-1 rounded-md p-0.5 hover:bg-neutral-200"
+              className="ml-1 rounded-md p-0.5 hover:bg-slate-200"
             >
               <X className="size-3.5" />
             </button>
           </div>
         ) : (
           <>
-            <Upload className="size-5 text-neutral-400" />
-            <p className="text-sm text-neutral-700">
+            <Upload className="size-5 text-slate-400" />
+            <p className="text-sm text-slate-700">
               <span className="font-medium">Click</span> or drop an audio file
             </p>
-            <p className="text-[10px] text-neutral-500">
+            <p className="text-[10px] text-slate-500">
               MP3 · M4A · WAV · AAC · 3GP · AMR — max {MAX_SIZE_MB}MB
             </p>
           </>
@@ -203,21 +203,21 @@ export function UploadRecordingCard({ onUploaded }: Props) {
           }}
         />
         {!selectedLead && leadQuery.trim() && matches.length > 0 && (
-          <ul className="max-h-32 overflow-y-auto rounded-md border border-neutral-200 bg-white text-sm">
+          <ul className="max-h-32 overflow-y-auto rounded-md border border-slate-200 bg-white text-sm">
             {matches.map((l) => (
               <li key={l.id}>
                 <button
                   type="button"
-                  className="flex w-full flex-col gap-0.5 px-3 py-1.5 text-left hover:bg-neutral-50"
+                  className="flex w-full flex-col gap-0.5 px-3 py-1.5 text-left hover:bg-slate-50"
                   onClick={() => {
                     setSelectedLead(l);
                     setLeadQuery('');
                   }}
                 >
-                  <span className="text-xs font-medium text-neutral-900">
+                  <span className="text-xs font-medium text-slate-900">
                     {l.fullName}
                   </span>
-                  <span className="text-[11px] text-neutral-500">
+                  <span className="text-[11px] text-slate-500">
                     {l.displayId} · {l.phone}
                   </span>
                 </button>
@@ -280,7 +280,7 @@ export function UploadRecordingCard({ onUploaded }: Props) {
       </Button>
 
       {/* AI note */}
-      <div className="bg-brand-yellow-50/60 border-brand-yellow-200 mt-2 flex items-start gap-2 rounded-md border p-2 text-[11px] text-neutral-600">
+      <div className="bg-brand-yellow-50/60 border-brand-yellow-200 mt-2 flex items-start gap-2 rounded-md border p-2 text-[11px] text-slate-600">
         <Sparkles className="text-brand-yellow-700 mt-0.5 size-3.5 shrink-0" />
         <span>
           AI extracts <b>summary, intent, confidence, objections, next steps</b>{' '}

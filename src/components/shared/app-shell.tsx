@@ -21,10 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile sidebar overlay */}
       {mobileMenuOpen && (
         <>
-          <div
-            className="fixed inset-0 z-40 bg-black/30 lg:hidden"
-            onClick={closeMenu}
-          />
+          <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={closeMenu} />
           <aside className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden">
             <Sidebar mobile onNavigate={closeMenu} />
           </aside>
@@ -33,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-1 flex-col overflow-hidden">
         <TopBar onMenuToggle={toggleMenu} />
-        <main className="flex-1 overflow-y-auto bg-neutral-50 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-7">{children}</main>
       </div>
 
       <MentorFloatingButton />

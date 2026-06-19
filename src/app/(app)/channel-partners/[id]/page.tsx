@@ -45,8 +45,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 function MetaField({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <p className="text-xs font-medium text-neutral-500">{label}</p>
-      <p className="mt-0.5 text-sm text-neutral-900">{value || '\u2014'}</p>
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-0.5 text-sm text-slate-900">{value || '\u2014'}</p>
     </div>
   );
 }
@@ -115,7 +115,7 @@ export default function ChannelPartnerDetailPage() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-24">
-        <Loader2 className="size-6 animate-spin text-neutral-400" />
+        <Loader2 className="size-6 animate-spin text-slate-400" />
       </div>
     );
   }
@@ -123,8 +123,8 @@ export default function ChannelPartnerDetailPage() {
   if (!cp) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
-        <p className="text-sm text-neutral-500">Channel partner not found</p>
-        <Link href="/channel-partners" className="text-brand-red-600 mt-2 text-sm hover:underline">
+        <p className="text-sm text-slate-500">Channel partner not found</p>
+        <Link href="/channel-partners" className="text-rose-600 mt-2 text-sm hover:underline">
           Back to list
         </Link>
       </div>
@@ -147,7 +147,7 @@ export default function ChannelPartnerDetailPage() {
         <div className="flex items-start gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-semibold text-neutral-900">{cp.name}</h1>
+              <h1 className="text-2xl font-semibold text-slate-900">{cp.name}</h1>
               <span
                 className={cn(
                   'inline-flex items-center rounded px-2 py-0.5 text-xs font-medium uppercase',
@@ -157,8 +157,8 @@ export default function ChannelPartnerDetailPage() {
                 {statusConfig.label}
               </span>
             </div>
-            {cp.companyName && <p className="mt-0.5 text-sm text-neutral-500">{cp.companyName}</p>}
-            <div className="mt-2 flex items-center gap-4 text-sm text-neutral-600">
+            {cp.companyName && <p className="mt-0.5 text-sm text-slate-500">{cp.companyName}</p>}
+            <div className="mt-2 flex items-center gap-4 text-sm text-slate-600">
               <span className="flex items-center gap-1">
                 <Phone className="size-3.5" />
                 {cp.phone}
@@ -187,7 +187,7 @@ export default function ChannelPartnerDetailPage() {
             variant="outline"
             size="sm"
             className={cn(
-              !cp.archivedAt && 'text-brand-red-600 hover:bg-brand-red-50',
+              !cp.archivedAt && 'text-rose-600 hover:bg-rose-50',
             )}
             onClick={() => setArchiveConfirmOpen(true)}
           >
@@ -219,7 +219,7 @@ export default function ChannelPartnerDetailPage() {
 
         {/* Info Tab */}
         <TabsContent value="info" className="mt-4">
-          <div className="rounded-lg border border-neutral-200 bg-white p-6">
+          <div className="rounded-lg border border-slate-200 bg-white p-6">
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
               <MetaField label="Contact Person" value={cp.contactPerson} />
               <MetaField label="PAN" value={cp.pan} />
@@ -239,9 +239,9 @@ export default function ChannelPartnerDetailPage() {
               <MetaField label="Created" value={formatDate(cp.createdAt)} />
             </div>
             {cp.notes && (
-              <div className="mt-6 border-t border-neutral-100 pt-4">
-                <p className="text-xs font-medium text-neutral-500">Notes</p>
-                <p className="mt-1 text-sm whitespace-pre-wrap text-neutral-700">{cp.notes}</p>
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                <p className="text-xs font-medium text-slate-500">Notes</p>
+                <p className="mt-1 text-sm whitespace-pre-wrap text-slate-700">{cp.notes}</p>
               </div>
             )}
           </div>
@@ -250,7 +250,7 @@ export default function ChannelPartnerDetailPage() {
         {/* Commission Structures Tab */}
         <TabsContent value="structures" className="mt-4">
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-slate-500">
               Per-project commission configuration for this partner.
             </p>
             <Button size="sm" onClick={() => setStructureDrawerOpen(true)}>
@@ -260,59 +260,59 @@ export default function ChannelPartnerDetailPage() {
           </div>
 
           {!structures || structures.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 py-12">
-              <BadgeIndianRupee className="size-8 text-neutral-300" />
-              <p className="mt-2 text-sm text-neutral-500">No commission structures yet</p>
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 py-12">
+              <BadgeIndianRupee className="size-8 text-slate-300" />
+              <p className="mt-2 text-sm text-slate-500">No commission structures yet</p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-neutral-200">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full min-w-[640px] text-sm">
-                <thead className="bg-neutral-50">
-                  <tr className="border-b border-neutral-200">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                <thead className="bg-slate-50">
+                  <tr className="border-b border-slate-200">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Project
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Type
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Value
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Payable On
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       From
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">To</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">To</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-slate-500">
                       Action
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {structures.map((s: CommissionStructureResponse) => (
-                    <tr key={s.id} className="border-b border-neutral-100 last:border-0">
-                      <td className="px-4 py-3 font-medium text-neutral-900">{s.projectName}</td>
-                      <td className="px-4 py-3 text-neutral-600">
+                    <tr key={s.id} className="border-b border-slate-100 last:border-0">
+                      <td className="px-4 py-3 font-medium text-slate-900">{s.projectName}</td>
+                      <td className="px-4 py-3 text-slate-600">
                         {COMMISSION_TYPE_CONFIG[s.commissionType].label}
                       </td>
-                      <td className="px-4 py-3 text-neutral-600">
+                      <td className="px-4 py-3 text-slate-600">
                         {s.commissionType === 'percentage'
                           ? `${s.commissionValue}%`
                           : `₹${s.commissionValue}`}
                       </td>
-                      <td className="px-4 py-3 text-neutral-600">
+                      <td className="px-4 py-3 text-slate-600">
                         {COMMISSION_PAYABLE_ON_CONFIG[s.payableOn].label}
                       </td>
-                      <td className="px-4 py-3 text-neutral-600">{formatDate(s.effectiveFrom)}</td>
-                      <td className="px-4 py-3 text-neutral-600">
+                      <td className="px-4 py-3 text-slate-600">{formatDate(s.effectiveFrom)}</td>
+                      <td className="px-4 py-3 text-slate-600">
                         {s.effectiveTo ? formatDate(s.effectiveTo) : '\u2014'}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={() => setDeleteStructureId(s.id)}
-                          className="text-brand-red-600 text-xs hover:underline"
+                          className="text-rose-600 text-xs hover:underline"
                         >
                           Delete
                         </button>
@@ -328,34 +328,34 @@ export default function ChannelPartnerDetailPage() {
         {/* Commissions Tab */}
         <TabsContent value="commissions" className="mt-4">
           {!commissions || commissions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 py-12">
-              <BadgeIndianRupee className="size-8 text-neutral-300" />
-              <p className="mt-2 text-sm text-neutral-500">No commissions yet</p>
-              <p className="mt-1 text-xs text-neutral-400">
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 py-12">
+              <BadgeIndianRupee className="size-8 text-slate-300" />
+              <p className="mt-2 text-sm text-slate-500">No commissions yet</p>
+              <p className="mt-1 text-xs text-slate-400">
                 Commissions will appear when bookings are made.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-neutral-200">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full min-w-[640px] text-sm">
-                <thead className="bg-neutral-50">
-                  <tr className="border-b border-neutral-200">
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                <thead className="bg-slate-50">
+                  <tr className="border-b border-slate-200">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Lead
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Project
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-right text-xs font-medium text-slate-500">
                       Base
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-right text-xs font-medium text-slate-500">
                       Commission
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-right text-xs font-medium text-slate-500">
                       Net
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-slate-500">
                       Status
                     </th>
                   </tr>
@@ -364,24 +364,24 @@ export default function ChannelPartnerDetailPage() {
                   {commissions.map((c: CommissionResponse) => {
                     const commStatusConfig = COMMISSION_STATUS_CONFIG[c.status];
                     return (
-                      <tr key={c.id} className="border-b border-neutral-100 last:border-0">
+                      <tr key={c.id} className="border-b border-slate-100 last:border-0">
                         <td className="px-4 py-3">
                           <Link
                             href={`/leads/${c.leadId}`}
-                            className="hover:text-brand-red-600 font-medium text-neutral-900"
+                            className="hover:text-rose-600 font-medium text-slate-900"
                           >
                             {c.leadName}
                           </Link>
-                          <p className="text-xs text-neutral-500">{c.leadDisplayId}</p>
+                          <p className="text-xs text-slate-500">{c.leadDisplayId}</p>
                         </td>
-                        <td className="px-4 py-3 text-neutral-600">{c.projectName}</td>
-                        <td className="px-4 py-3 text-right text-neutral-600">
+                        <td className="px-4 py-3 text-slate-600">{c.projectName}</td>
+                        <td className="px-4 py-3 text-right text-slate-600">
                           {formatCurrency(c.baseAmount)}
                         </td>
-                        <td className="px-4 py-3 text-right text-neutral-600">
+                        <td className="px-4 py-3 text-right text-slate-600">
                           {formatCurrency(c.commissionAmount)}
                         </td>
-                        <td className="px-4 py-3 text-right font-medium text-neutral-900">
+                        <td className="px-4 py-3 text-right font-medium text-slate-900">
                           {formatCurrency(c.netAmount)}
                         </td>
                         <td className="px-4 py-3">
@@ -406,9 +406,9 @@ export default function ChannelPartnerDetailPage() {
         {/* Leads Tab */}
         <TabsContent value="leads" className="mt-4">
           {leads.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 py-12">
-              <Users className="size-8 text-neutral-300" />
-              <p className="mt-2 text-sm text-neutral-500">No leads attributed to this partner</p>
+            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 py-12">
+              <Users className="size-8 text-slate-300" />
+              <p className="mt-2 text-sm text-slate-500">No leads attributed to this partner</p>
             </div>
           ) : (
             <div className="grid gap-3">
@@ -416,15 +416,15 @@ export default function ChannelPartnerDetailPage() {
                 <Link
                   key={lead.id}
                   href={`/leads/${lead.id}`}
-                  className="flex items-center gap-4 rounded-lg border border-neutral-200 bg-white p-4 transition-colors hover:border-neutral-300"
+                  className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-neutral-900">{lead.fullName}</p>
-                    <p className="mt-0.5 text-xs text-neutral-500">
+                    <p className="truncate text-sm font-medium text-slate-900">{lead.fullName}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
                       {lead.displayId} &middot; {lead.phone}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 capitalize">
+                  <span className="shrink-0 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 capitalize">
                     {lead.currentStage.replace('_', ' ')}
                   </span>
                 </Link>

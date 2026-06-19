@@ -142,8 +142,8 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-neutral-900">Your profile</h1>
-        <p className="mt-1 text-sm text-neutral-600">
+        <h1 className="font-display text-2xl font-semibold text-slate-900">Your profile</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Update the details your team and managers see across the CRM.
         </p>
       </div>
@@ -152,8 +152,8 @@ export default function ProfilePage() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Account</CardTitle>
-            <p className="mt-1 text-xs text-neutral-500">
-              Role: <span className="font-medium text-neutral-700">{ROLE_LABELS[me.role]}</span>
+            <p className="mt-1 text-xs text-slate-500">
+              Role: <span className="font-medium text-slate-700">{ROLE_LABELS[me.role]}</span>
             </p>
           </div>
           <Link
@@ -187,7 +187,7 @@ export default function ProfilePage() {
                 placeholder="+919876543210"
                 {...form.register('phone')}
               />
-              <p className="text-xs text-neutral-500">Used to sign in.</p>
+              <p className="text-xs text-slate-500">Used to sign in.</p>
               {form.formState.errors.phone && (
                 <p className="text-destructive text-xs">{form.formState.errors.phone.message}</p>
               )}
@@ -205,8 +205,8 @@ export default function ProfilePage() {
               <Label htmlFor="dateOfBirth">Date of birth</Label>
               <Input id="dateOfBirth" type="date" {...form.register('dateOfBirth')} />
               {computedAge !== null && (
-                <p className="text-xs text-neutral-500">
-                  Age: <span className="font-medium text-neutral-700">{computedAge}</span>
+                <p className="text-xs text-slate-500">
+                  Age: <span className="font-medium text-slate-700">{computedAge}</span>
                 </p>
               )}
             </div>

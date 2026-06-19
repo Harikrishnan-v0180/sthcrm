@@ -61,8 +61,8 @@ const METRIC_CONFIG: Record<
     label: 'Conversion',
     shortLabel: 'Conv %',
     icon: TrendingUp,
-    color: 'text-brand-red-600',
-    barColor: 'bg-brand-red-500',
+    color: 'text-rose-600',
+    barColor: 'bg-rose-500',
   },
 };
 
@@ -81,7 +81,7 @@ const SORT_OPTIONS: { value: LeaderboardMetric; label: string }[] = [
 
 const TIER_COLORS: Record<AchievementTier, string> = {
   bronze: 'bg-orange-100 text-orange-700',
-  silver: 'bg-neutral-200 text-neutral-700',
+  silver: 'bg-slate-200 text-slate-700',
   gold: 'bg-yellow-100 text-yellow-800',
   diamond: 'bg-cyan-100 text-cyan-700',
 };
@@ -119,7 +119,7 @@ function TrendIndicator({
 }) {
   if (previous === null || previous === current) {
     return (
-      <span className="inline-flex items-center text-xs text-neutral-400">
+      <span className="inline-flex items-center text-xs text-slate-400">
         <Minus className="size-3" />
       </span>
     );
@@ -133,7 +133,7 @@ function TrendIndicator({
     );
   }
   return (
-    <span className="text-brand-red-600 inline-flex items-center gap-0.5 text-xs font-medium">
+    <span className="text-rose-600 inline-flex items-center gap-0.5 text-xs font-medium">
       <ArrowDownRight className="size-3" />
       {current - previous}
     </span>
@@ -268,7 +268,7 @@ export function WorkerPerformanceBoard({ streaks }: WorkerPerformanceBoardProps)
         </Select>
 
         <div className="relative col-span-2 sm:col-span-1 sm:ml-auto sm:w-64">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
           <Input
             type="search"
             placeholder="Search workers..."
@@ -285,13 +285,13 @@ export function WorkerPerformanceBoard({ streaks }: WorkerPerformanceBoardProps)
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-44 animate-pulse rounded-lg border border-neutral-200 bg-neutral-50"
+              className="h-44 animate-pulse rounded-lg border border-slate-200 bg-slate-50"
             />
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-16 text-neutral-500">
-          <Trophy className="size-10 text-neutral-300" />
+        <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
+          <Trophy className="size-10 text-slate-300" />
           <p className="text-sm">
             {search ? 'No workers match your search' : 'No performance data yet'}
           </p>
@@ -332,18 +332,18 @@ function WorkerCard({
     rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 transition-all duration-200 hover:border-neutral-300 hover:shadow-md">
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 hover:border-slate-300 hover:shadow-md">
       {/* Header: avatar + name + rank */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="bg-brand-red-100 text-brand-red-700 flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
+          <div className="bg-rose-100 text-rose-700 flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
             {initials}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-neutral-900">
+            <p className="truncate text-sm font-semibold text-slate-900">
               {worker.userName}
             </p>
-            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-500">
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
               <span>
                 Rank #{worker.ranks[sortedBy] || rank} in {METRIC_CONFIG[sortedBy].shortLabel}
               </span>
@@ -386,7 +386,7 @@ function WorkerCard({
                 <span
                   className={cn(
                     'flex items-center gap-1.5',
-                    isSortMetric ? 'font-semibold text-neutral-900' : 'text-neutral-600',
+                    isSortMetric ? 'font-semibold text-slate-900' : 'text-slate-600',
                   )}
                 >
                   <Icon className={cn('size-3', config.color)} />
@@ -395,13 +395,13 @@ function WorkerCard({
                 <span
                   className={cn(
                     'font-mono tabular-nums',
-                    isSortMetric ? 'font-semibold text-neutral-900' : 'text-neutral-700',
+                    isSortMetric ? 'font-semibold text-slate-900' : 'text-slate-700',
                   )}
                 >
                   {formatScore(score, metric)}
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                 <div
                   className={cn(
                     'h-full rounded-full transition-all duration-500 ease-out',

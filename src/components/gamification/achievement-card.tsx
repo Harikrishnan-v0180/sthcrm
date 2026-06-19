@@ -6,7 +6,7 @@ import type { AchievementResponse } from '@/lib/api/types';
 
 const TIER_STYLES: Record<string, { bg: string; text: string; border: string; icon: string }> = {
   bronze: { bg: 'bg-orange-50', text: 'text-orange-700', border: 'border-orange-200', icon: '🥉' },
-  silver: { bg: 'bg-neutral-50', text: 'text-neutral-700', border: 'border-neutral-300', icon: '🥈' },
+  silver: { bg: 'bg-slate-50', text: 'text-slate-700', border: 'border-slate-300', icon: '🥈' },
   gold: { bg: 'bg-yellow-50', text: 'text-yellow-700', border: 'border-yellow-300', icon: '🥇' },
   diamond: { bg: 'bg-cyan-50', text: 'text-cyan-700', border: 'border-cyan-300', icon: '💎' },
 };
@@ -35,7 +35,7 @@ export function AchievementCard({ achievement }: AchievementCardProps) {
           {isUnlocked ? (
             <Badge className={`${style.bg} ${style.text}`}>Unlocked</Badge>
           ) : (
-            <Badge variant="outline" className="text-neutral-500">
+            <Badge variant="outline" className="text-slate-500">
               {achievement.currentValue}/{achievement.threshold}
             </Badge>
           )}
@@ -45,17 +45,17 @@ export function AchievementCard({ achievement }: AchievementCardProps) {
           <p className={`text-sm font-semibold ${style.text}`}>
             {achievement.tier.charAt(0).toUpperCase() + achievement.tier.slice(1)}
           </p>
-          <p className="text-xs text-neutral-600">
+          <p className="text-xs text-slate-600">
             {METRIC_LABELS[achievement.metric] ?? achievement.metric}
           </p>
         </div>
 
         {/* Progress bar */}
         {!isUnlocked && (
-          <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-200">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
             <div
               className={`h-full rounded-full transition-all ${
-                progress >= 75 ? 'bg-green-500' : progress >= 50 ? 'bg-yellow-500' : 'bg-neutral-400'
+                progress >= 75 ? 'bg-green-500' : progress >= 50 ? 'bg-yellow-500' : 'bg-slate-400'
               }`}
               style={{ width: `${progress}%` }}
             />
@@ -63,7 +63,7 @@ export function AchievementCard({ achievement }: AchievementCardProps) {
         )}
 
         {isUnlocked && achievement.unlockedAt && (
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-slate-500">
             Unlocked {new Date(achievement.unlockedAt).toLocaleDateString()}
           </p>
         )}

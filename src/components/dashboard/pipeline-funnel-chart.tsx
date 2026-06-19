@@ -24,11 +24,11 @@ function resolveColor(color: string | undefined): string {
 
 export function PipelineFunnelChart({ data }: PipelineFunnelChartProps) {
   if (data.length === 0) {
-    return <p className="py-12 text-center text-sm text-neutral-500">No pipeline data available</p>;
+    return <p className="py-12 text-center text-sm text-slate-500">No pipeline data available</p>;
   }
 
   return (
-    <ResponsiveContainer width="100%" height={300}>
+    <ResponsiveContainer minHeight={1} width="99%" height={300}>
       <BarChart data={data} layout="vertical" margin={{ top: 0, right: 20, left: 0, bottom: 0 }}>
         <XAxis type="number" tick={{ fontSize: 12 }} stroke="#d6d3d1" />
         <YAxis

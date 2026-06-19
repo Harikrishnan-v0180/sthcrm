@@ -16,6 +16,7 @@ import {
   ArchiveRestore,
   Table as TableIcon,
   LayoutGrid,
+  ExternalLink,
 } from 'lucide-react';
 import { projectsApi, unitsApi } from '@/lib/api/client';
 import { UnitHeatmap } from '@/components/projects/unit-heatmap';
@@ -64,20 +65,20 @@ import { AxiosError } from 'axios';
 const PAGE_SIZE = 50;
 
 const PROJECT_STATUS_CONFIG: Record<ProjectStatus, { label: string; className: string }> = {
-  planning: { label: 'Planning', className: 'bg-neutral-100 text-neutral-600' },
+  planning: { label: 'Planning', className: 'bg-slate-100 text-slate-600' },
   launched: { label: 'Launched', className: 'bg-info-50 text-info-600' },
   construction: { label: 'Construction', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   ready_to_move: { label: 'Ready to Move', className: 'bg-success-50 text-success-700' },
-  completed: { label: 'Completed', className: 'bg-neutral-100 text-neutral-500' },
+  completed: { label: 'Completed', className: 'bg-slate-100 text-slate-500' },
 };
 
 const UNIT_STATUS_CONFIG: Record<UnitStatus, { label: string; className: string }> = {
-  available: { label: 'Available', className: 'bg-white text-neutral-700 border-neutral-300' },
+  available: { label: 'Available', className: 'bg-white text-slate-700 border-slate-300' },
   held: { label: 'Held', className: 'bg-brand-yellow-50 text-brand-yellow-700' },
   booked: { label: 'Booked', className: 'bg-success-50 text-success-700' },
-  blocked: { label: 'Blocked', className: 'bg-neutral-100 text-neutral-600' },
+  blocked: { label: 'Blocked', className: 'bg-slate-100 text-slate-600' },
   registered: { label: 'Registered', className: 'bg-success-50 text-success-700' },
-  cancelled: { label: 'Cancelled', className: 'bg-brand-red-50 text-brand-red-700' },
+  cancelled: { label: 'Cancelled', className: 'bg-rose-50 text-rose-700' },
 };
 
 function formatDate(dateStr: string | null): string {
@@ -130,9 +131,7 @@ export default function ProjectDetailPage() {
 
   const archiveMutation = useMutation({
     mutationFn: () =>
-      project?.archivedAt
-        ? projectsApi.unarchive(projectId)
-        : projectsApi.archive(projectId),
+      project?.archivedAt ? projectsApi.unarchive(projectId) : projectsApi.archive(projectId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['project', projectId] });
       queryClient.invalidateQueries({ queryKey: ['projects'] });
@@ -146,7 +145,7 @@ export default function ProjectDetailPage() {
   if (projectLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -154,8 +153,8 @@ export default function ProjectDetailPage() {
   if (!project) {
     return (
       <div className="flex h-64 flex-col items-center justify-center text-center">
-        <Building2 className="mb-3 size-12 text-neutral-400" />
-        <h3 className="text-lg font-medium text-neutral-800">Project not found</h3>
+        <Building2 className="mb-3 size-12 text-slate-400" />
+        <h3 className="text-lg font-medium text-slate-800">Project not found</h3>
       </div>
     );
   }
@@ -167,28 +166,33 @@ export default function ProjectDetailPage() {
       {/* Breadcrumbs + header */}
       <div>
         <Breadcrumbs
-          items={[
-            { label: 'Projects', href: '/admin/projects' },
-            { label: project.name },
-          ]}
+          items={[{ label: 'Projects', href: '/admin/projects' }, { label: project.name }]}
           className="mb-3"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-2xl font-semibold text-neutral-900">{project.name}</h1>
-            <Badge variant="outline" className="bg-neutral-50 text-neutral-600">
+            <h1 className="font-display text-2xl font-semibold text-slate-900">{project.name}</h1>
+            <Badge variant="outline" className="bg-slate-50 text-slate-600">
               {project.code}
             </Badge>
             <Badge variant="outline" className={statusCfg.className}>
               {statusCfg.label}
             </Badge>
             {project.archivedAt && (
-              <Badge variant="outline" className="bg-neutral-100 text-neutral-500">
+              <Badge variant="outline" className="bg-slate-100 text-slate-500">
                 Archived
               </Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.open(`/portal/${projectId}`, '_blank')}
+            >
+              <ExternalLink className="mr-1.5 size-3.5" />
+              Portal
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
               <Pencil className="mr-1.5 size-3.5" />
               Edit
@@ -196,7 +200,7 @@ export default function ProjectDetailPage() {
             <Button
               variant="outline"
               size="sm"
-              className={project.archivedAt ? '' : 'text-brand-red-600 hover:bg-brand-red-50'}
+              className={project.archivedAt ? '' : 'text-rose-600 hover:bg-rose-50'}
               onClick={() => setArchiveConfirmOpen(true)}
             >
               {project.archivedAt ? (
@@ -270,7 +274,7 @@ export default function ProjectDetailPage() {
 
 function OverviewTab({ project }: { project: ProjectResponse }) {
   return (
-    <div className="grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 rounded-lg border border-neutral-200 bg-white p-6">
+    <div className="grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-6">
       <OverviewField label="Address" value={project.address ?? '—'} />
       <OverviewField label="City" value={project.city ?? '—'} />
       <OverviewField label="State" value={project.state ?? '—'} />
@@ -288,8 +292,8 @@ function OverviewTab({ project }: { project: ProjectResponse }) {
 function OverviewField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-medium text-neutral-500">{label}</p>
-      <p className="mt-0.5 text-sm text-neutral-900">{value}</p>
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-0.5 text-sm text-slate-900">{value}</p>
     </div>
   );
 }
@@ -324,7 +328,7 @@ function TowersTab({ projectId }: { projectId: string }) {
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -332,7 +336,7 @@ function TowersTab({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-neutral-900">Towers</h2>
+        <h2 className="text-lg font-medium text-slate-900">Towers</h2>
         <Button size="sm" onClick={() => setTowerFormOpen(true)}>
           <Plus className="mr-1.5 size-4" />
           Add Tower
@@ -340,8 +344,8 @@ function TowersTab({ projectId }: { projectId: string }) {
       </div>
 
       {towers.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <p className="text-sm text-neutral-600">No towers yet.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <p className="text-sm text-slate-600">No towers yet.</p>
           <Button
             size="sm"
             variant="secondary"
@@ -353,23 +357,23 @@ function TowersTab({ projectId }: { projectId: string }) {
           </Button>
         </div>
       ) : (
-        <div className="rounded-lg border border-neutral-200 bg-white">
+        <div className="rounded-lg border border-slate-200 bg-white">
           <Table>
             <TableHeader>
-              <TableRow className="bg-neutral-50">
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+              <TableRow className="bg-slate-50">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Name
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Floors
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Units
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Status
                 </TableHead>
-                <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                   Created
                 </TableHead>
               </TableRow>
@@ -378,14 +382,14 @@ function TowersTab({ projectId }: { projectId: string }) {
               {towers.map((tower: TowerResponse) => {
                 const sCfg = PROJECT_STATUS_CONFIG[tower.status];
                 return (
-                  <TableRow key={tower.id} className="border-b border-neutral-100">
-                    <TableCell className="py-3 font-medium text-neutral-900">
+                  <TableRow key={tower.id} className="border-b border-slate-100">
+                    <TableCell className="py-3 font-medium text-slate-900">
                       {tower.name}
                     </TableCell>
-                    <TableCell className="py-3 text-neutral-700">
+                    <TableCell className="py-3 text-slate-700">
                       {tower.totalFloors ?? '—'}
                     </TableCell>
-                    <TableCell className="py-3 text-neutral-700">
+                    <TableCell className="py-3 text-slate-700">
                       {tower.totalUnits ?? '—'}
                     </TableCell>
                     <TableCell className="py-3">
@@ -393,7 +397,7 @@ function TowersTab({ projectId }: { projectId: string }) {
                         {sCfg?.label ?? tower.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="py-3 text-neutral-500">
+                    <TableCell className="py-3 text-slate-500">
                       {formatDate(tower.createdAt)}
                     </TableCell>
                   </TableRow>
@@ -551,14 +555,14 @@ function InventoryTab({
         <div className="ml-auto flex items-center gap-2">
           {/* View mode toggle — heatmap groups units by tower+floor for an
               at-a-glance availability view; table is the existing detail. */}
-          <div className="inline-flex rounded-md border border-neutral-200 bg-white p-0.5">
+          <div className="inline-flex rounded-md border border-slate-200 bg-white p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('map')}
               className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs ${
                 viewMode === 'map'
-                  ? 'bg-neutral-900 text-white'
-                  : 'text-neutral-600 hover:text-neutral-900'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
               aria-pressed={viewMode === 'map'}
             >
@@ -570,8 +574,8 @@ function InventoryTab({
               onClick={() => setViewMode('heatmap')}
               className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs ${
                 viewMode === 'heatmap'
-                  ? 'bg-neutral-900 text-white'
-                  : 'text-neutral-600 hover:text-neutral-900'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
               aria-pressed={viewMode === 'heatmap'}
             >
@@ -583,8 +587,8 @@ function InventoryTab({
               onClick={() => setViewMode('table')}
               className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs ${
                 viewMode === 'table'
-                  ? 'bg-neutral-900 text-white'
-                  : 'text-neutral-600 hover:text-neutral-900'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
               aria-pressed={viewMode === 'table'}
             >
@@ -602,7 +606,7 @@ function InventoryTab({
       {viewMode === 'map' && project && (
         <>
           {bulkSelected.size > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-md border border-neutral-900 bg-neutral-900 px-3 py-2 text-xs text-white">
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-neutral-900 bg-slate-900 px-3 py-2 text-xs text-white">
               <span className="font-medium">{bulkSelected.size} selected</span>
               <Button
                 size="sm"
@@ -650,122 +654,123 @@ function InventoryTab({
       )}
 
       {/* Units table */}
-      {viewMode === 'table' && (
-      isLoading ? (
-        <div className="flex h-32 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
-        </div>
-      ) : units.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <p className="text-sm text-neutral-600">No units found.</p>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="mt-2"
-            onClick={() => setCsvDialogOpen(true)}
-          >
-            <Upload className="mr-1.5 size-4" />
-            Upload CSV
-          </Button>
-        </div>
-      ) : (
-        <>
-          <div className="rounded-lg border border-neutral-200 bg-white">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-neutral-50">
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Unit #
-                  </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Floor
-                  </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Type
-                  </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Area (sqft)
-                  </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Price
-                  </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Facing
-                  </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
-                    Status
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {units.map((unit: UnitResponse) => {
-                  const usCfg = UNIT_STATUS_CONFIG[unit.status];
-                  return (
-                    <TableRow
-                      key={unit.id}
-                      className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
-                      onClick={() => {
-                        setSelectedUnit(unit);
-                        setUnitDrawerOpen(true);
-                      }}
-                    >
-                      <TableCell className="py-3 font-medium text-neutral-900">
-                        {unit.unitNumber}
-                      </TableCell>
-                      <TableCell className="py-3 text-neutral-700">{unit.floor ?? '—'}</TableCell>
-                      <TableCell className="py-3 text-neutral-700">{unit.type}</TableCell>
-                      <TableCell className="py-3 text-neutral-700">
-                        {unit.superBuiltUpSqft ?? unit.carpetAreaSqft ?? '—'}
-                      </TableCell>
-                      <TableCell className="py-3 text-neutral-700">
-                        {formatPrice(unit.currentPrice ?? unit.basePrice)}
-                      </TableCell>
-                      <TableCell className="py-3 text-neutral-700">{unit.facing ?? '—'}</TableCell>
-                      <TableCell className="py-3">
-                        <Badge variant="outline" className={usCfg.className}>
-                          {usCfg.label}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+      {viewMode === 'table' &&
+        (isLoading ? (
+          <div className="flex h-32 items-center justify-center">
+            <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
           </div>
-
-          {/* Pagination */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-neutral-600">
-              Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalElements)} of{' '}
-              {totalElements} units
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page === 0}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                <ChevronLeft className="mr-1 size-4" />
-                Previous
-              </Button>
-              <span className="text-sm text-neutral-600">
-                Page {page + 1} of {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={page + 1 >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-                <ChevronRight className="ml-1 size-4" />
-              </Button>
+        ) : units.length === 0 ? (
+          <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+            <p className="text-sm text-slate-600">No units found.</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="mt-2"
+              onClick={() => setCsvDialogOpen(true)}
+            >
+              <Upload className="mr-1.5 size-4" />
+              Upload CSV
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="rounded-lg border border-slate-200 bg-white">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Unit #
+                    </TableHead>
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Floor
+                    </TableHead>
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Type
+                    </TableHead>
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Area (sqft)
+                    </TableHead>
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Price
+                    </TableHead>
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Facing
+                    </TableHead>
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
+                      Status
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {units.map((unit: UnitResponse) => {
+                    const usCfg = UNIT_STATUS_CONFIG[unit.status];
+                    return (
+                      <TableRow
+                        key={unit.id}
+                        className="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
+                        onClick={() => {
+                          setSelectedUnit(unit);
+                          setUnitDrawerOpen(true);
+                        }}
+                      >
+                        <TableCell className="py-3 font-medium text-slate-900">
+                          {unit.unitNumber}
+                        </TableCell>
+                        <TableCell className="py-3 text-slate-700">{unit.floor ?? '—'}</TableCell>
+                        <TableCell className="py-3 text-slate-700">{unit.type}</TableCell>
+                        <TableCell className="py-3 text-slate-700">
+                          {unit.superBuiltUpSqft ?? unit.carpetAreaSqft ?? '—'}
+                        </TableCell>
+                        <TableCell className="py-3 text-slate-700">
+                          {formatPrice(unit.currentPrice ?? unit.basePrice)}
+                        </TableCell>
+                        <TableCell className="py-3 text-slate-700">
+                          {unit.facing ?? '—'}
+                        </TableCell>
+                        <TableCell className="py-3">
+                          <Badge variant="outline" className={usCfg.className}>
+                            {usCfg.label}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             </div>
-          </div>
-        </>
-      )
-      )}
+
+            {/* Pagination */}
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-slate-600">
+                Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalElements)} of{' '}
+                {totalElements} units
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  <ChevronLeft className="mr-1 size-4" />
+                  Previous
+                </Button>
+                <span className="text-sm text-slate-600">
+                  Page {page + 1} of {totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page + 1 >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next
+                  <ChevronRight className="ml-1 size-4" />
+                </Button>
+              </div>
+            </div>
+          </>
+        ))}
 
       <CsvUploadDialog open={csvDialogOpen} onOpenChange={setCsvDialogOpen} projectId={projectId} />
 
@@ -783,11 +788,11 @@ function InventoryTab({
 
 function SummaryCards({ summary }: { summary: InventorySummaryResponse }) {
   const cards = [
-    { label: 'Total', value: summary.totalUnits, className: 'border-neutral-200' },
+    { label: 'Total', value: summary.totalUnits, className: 'border-slate-200' },
     {
       label: 'Available',
       value: summary.countByStatus['available'] ?? 0,
-      className: 'border-neutral-200',
+      className: 'border-slate-200',
     },
     {
       label: 'Held',
@@ -802,7 +807,7 @@ function SummaryCards({ summary }: { summary: InventorySummaryResponse }) {
     {
       label: 'Blocked',
       value: summary.countByStatus['blocked'] ?? 0,
-      className: 'border-neutral-200',
+      className: 'border-slate-200',
     },
   ];
 
@@ -813,8 +818,8 @@ function SummaryCards({ summary }: { summary: InventorySummaryResponse }) {
           key={card.label}
           className={`rounded-lg border bg-white p-3 text-center ${card.className}`}
         >
-          <p className="text-2xl font-semibold text-neutral-900">{card.value}</p>
-          <p className="text-xs text-neutral-500">{card.label}</p>
+          <p className="text-2xl font-semibold text-slate-900">{card.value}</p>
+          <p className="text-xs text-slate-500">{card.label}</p>
         </div>
       ))}
     </div>

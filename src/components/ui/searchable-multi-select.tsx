@@ -86,14 +86,14 @@ export function SearchableMultiSelect({
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'flex min-h-9 w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm shadow-xs transition-colors',
-          'hover:border-neutral-300 focus:border-brand-red-500 focus:ring-brand-red-500/20 focus:ring-2 focus:outline-none',
+          'flex min-h-9 w-full items-center justify-between rounded-md border border-slate-200 bg-white px-2 py-1 text-sm shadow-xs transition-colors',
+          'hover:border-slate-300 focus:border-indigo-400 focus:ring-indigo-500/20 focus:ring-2 focus:outline-none',
           'disabled:cursor-not-allowed disabled:opacity-50'
         )}
       >
         <div className="flex flex-1 flex-wrap items-center gap-1 text-left">
           {selected.length === 0 ? (
-            <span className="px-1 text-neutral-400">{placeholder}</span>
+            <span className="px-1 text-slate-400">{placeholder}</span>
           ) : (
             selected.map((s) => (
               <span
@@ -117,24 +117,24 @@ export function SearchableMultiSelect({
             ))
           )}
         </div>
-        <ChevronsUpDown className="ml-2 size-4 shrink-0 text-neutral-400" />
+        <ChevronsUpDown className="ml-2 size-4 shrink-0 text-slate-400" />
       </button>
       {open && (
-        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-md border border-neutral-200 bg-white shadow-lg ring-1 ring-black/5">
-          <div className="flex items-center gap-2 border-b border-neutral-200 px-3 py-2">
-            <Search className="size-4 shrink-0 text-neutral-400" />
+        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg ring-1 ring-black/5">
+          <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2">
+            <Search className="size-4 shrink-0 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Type to search..."
-              className="flex-1 bg-transparent text-sm placeholder:text-neutral-400 focus:outline-none"
+              className="flex-1 bg-transparent text-sm placeholder:text-slate-400 focus:outline-none"
               autoFocus
             />
           </div>
           <div className="max-h-72 overflow-y-auto p-1">
             {filtered.length === 0 ? (
-              <div className="py-6 text-center text-xs text-neutral-500">{emptyMessage}</div>
+              <div className="py-6 text-center text-xs text-slate-500">{emptyMessage}</div>
             ) : (
               filtered.map((o) => {
                 const isSelected = value.includes(o.value);
@@ -144,17 +144,17 @@ export function SearchableMultiSelect({
                     key={o.value}
                     onClick={() => toggle(o.value)}
                     className={cn(
-                      'flex w-full items-start justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-neutral-100',
-                      isSelected && 'bg-neutral-100'
+                      'flex w-full items-start justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-50',
+                      isSelected && 'bg-slate-50'
                     )}
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium text-neutral-900">{o.label}</div>
+                      <div className="truncate font-medium text-slate-900">{o.label}</div>
                       {o.sublabel && (
-                        <div className="truncate text-xs text-neutral-500">{o.sublabel}</div>
+                        <div className="truncate text-xs text-slate-500">{o.sublabel}</div>
                       )}
                     </div>
-                    {isSelected && <Check className="ml-2 size-4 shrink-0 text-brand-red-600" />}
+                    {isSelected && <Check className="ml-2 size-4 shrink-0 text-rose-600" />}
                   </button>
                 );
               })

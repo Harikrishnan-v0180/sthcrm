@@ -6,7 +6,7 @@ export function LeaderboardSkeleton() {
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="h-32 animate-pulse rounded-lg border border-neutral-200 bg-neutral-50"
+            className="h-32 animate-pulse rounded-lg border border-slate-200 bg-slate-50"
           />
         ))}
       </div>
@@ -15,7 +15,7 @@ export function LeaderboardSkeleton() {
         {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-12 animate-pulse rounded-md bg-neutral-50"
+            className="h-12 animate-pulse rounded-md bg-slate-50"
           />
         ))}
       </div>

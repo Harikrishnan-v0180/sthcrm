@@ -1,98 +1,42 @@
-# Speed AI — Setup Guide
+# Speed AI v3.0 — Setup Guide
 
-Works on **macOS, Linux, and Windows**. Pick your platform in each step.
+Works on **macOS, Linux, and Windows**. No extra hardware required — wake word and STT run entirely in the browser via Chrome's Web Speech API.
 
 ---
 
 ## Prerequisites
 
-| Requirement  | macOS                       | Linux                                            | Windows                        |
-| ------------ | --------------------------- | ------------------------------------------------ | ------------------------------ |
-| Python 3.10+ | Homebrew or python.org      | `apt` / `dnf` / `pacman`                         | python.org installer           |
-| Ollama       | https://ollama.com/download | `curl -fsSL https://ollama.com/install.sh \| sh` | https://ollama.com/download    |
-| PortAudio    | `brew install portaudio`    | `sudo apt install portaudio19-dev`               | bundled in `sounddevice` wheel |
-| Microphone   | Built-in or USB             | Any ALSA/PulseAudio/PipeWire device              | Any mic Windows recognises     |
+| Requirement   | Notes                                                                       |
+| ------------- | --------------------------------------------------------------------------- |
+| Python 3.10+  | `python3 --version` to check                                                |
+| Node.js 18+   | For the Next.js frontend                                                    |
+| Google Chrome | **Required** — Web Speech API is Chrome-only. Firefox/Safari not supported. |
+| Groq API key  | Free at https://console.groq.com — no credit card needed                    |
 
 ---
 
-## Step 1 — Install Ollama and pull the model
+## Step 1 — Get a Groq API key
 
-### macOS
+1. Go to https://console.groq.com
+2. Sign up (free)
+3. Create an API key
+4. Copy it — you'll need it in Step 3
 
-```bash
-brew install ollama
-ollama pull llama3.1:8b   # or: ollama pull qwen2.5:3b  (~2 GB, better tool calling)
-ollama serve              # starts at localhost:11434 (skip if already running)
-```
+Groq's free tier is sufficient for production use. Speed AI uses:
 
-### Linux
-
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-ollama pull llama3.1:8b
-ollama serve
-```
-
-### Windows (PowerShell)
-
-```powershell
-# Download and run the installer from https://ollama.com/download
-# Then in a new PowerShell window:
-ollama pull llama3.1:8b
-ollama serve
-```
-
-Verify it's running — on all platforms:
-
-```bash
-curl http://localhost:11434/v1/models
-# Should return a JSON list with your model
-```
+- `llama-3.1-8b-instant` — fast navigation commands (~200ms)
+- `llama-3.3-70b-versatile` — CRM data queries and writes (~800ms)
+- `whisper-large-v3` — MOM audio transcription
 
 ---
 
-## Step 2 — Install PortAudio system dependency
-
-`sounddevice` wraps PortAudio. You must install it at the OS level first.
-
-### macOS
-
-```bash
-brew install portaudio
-```
-
-### Ubuntu / Debian
-
-```bash
-sudo apt update && sudo apt install -y portaudio19-dev python3-dev
-```
-
-### Fedora / RHEL / CentOS
-
-```bash
-sudo dnf install portaudio-devel python3-devel
-```
-
-### Arch Linux
-
-```bash
-sudo pacman -S portaudio
-```
-
-### Windows
-
-No action needed — the `sounddevice` pip wheel bundles PortAudio binaries for Windows.
-
----
-
-## Step 3 — Python virtual environment
+## Step 2 — Python virtual environment
 
 ### macOS / Linux
 
 ```bash
 cd /path/to/sth-crm-web/speed_ai
 
-# Use Python 3.10+ — check with: python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
 
@@ -104,7 +48,6 @@ pip install -r requirements.txt
 ```powershell
 cd C:\path\to\sth-crm-web\speed_ai
 
-# Use Python 3.10+ — check with: python --version
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 
@@ -116,294 +59,193 @@ pip install -r requirements.txt
 
 ---
 
-## Step 4 — Grant microphone permission
-
-This is the #1 reason wake word detection silently fails.
-
-### macOS
-
-```
-System Settings → Privacy & Security → Microphone
-→ Enable for Terminal (or iTerm2 / VS Code / whatever terminal you use)
-Restart Terminal completely after granting.
-```
-
-### Linux
-
-```bash
-# Add yourself to the audio group
-sudo usermod -aG audio $USER
-# Log out and back in, then verify
-groups | grep audio
-
-# If using PulseAudio — confirm it's running
-pactl info | grep "Server Name"
-
-# If using PipeWire
-pipewire --version
-```
-
-### Windows
-
-```
-Settings → Privacy & Security → Microphone
-→ Microphone access → On
-→ Allow apps to access your microphone → On
-→ Allow desktop apps to access your microphone → On
-```
-
----
-
-## Step 5 — Configure environment
+## Step 3 — Configure environment
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and set the two values for your setup:
+Open `.env` and set the required values:
 
 ```bash
-# Point at your running backend
+# Required — your Groq API key
+GROQ_API_KEY=gsk_your_key_here
+
+# Required — your running Spring Boot backend
 CRM_API_URL=http://localhost:8080/api/v1
 
-# Use whichever model you pulled
-LOCAL_LLM_MODEL=llama3.1:8b
+# Required for production — shared JWT secret with Spring Boot
+# Leave empty in dev (server will warn but still work)
+JWT_SECRET=
 
-# Match the Next.js dev server origin
+# Match your Next.js dev server origin
 ALLOWED_ORIGIN=http://localhost:3000
 ```
 
-Everything else in `.env.example` already has working defaults.
+Everything else in `.env.example` has working defaults.
 
 ---
 
-## Step 6 — Run the sidecar
-
-### macOS / Linux
+## Step 4 — Configure the Next.js frontend
 
 ```bash
-source .venv/bin/activate
-python speed_ai_server.py
+cd /path/to/sth-crm-web
+cp .env.example .env.local
 ```
 
-### Windows (PowerShell)
-
-```powershell
-.venv\Scripts\Activate.ps1
-python speed_ai_server.py
-```
-
-**Expected output on first run** (models download once, ~200 MB total):
-
-```
-Checking microphone availability...
-Microphone ready: <your mic name> (platform: Darwin/Linux/Windows)
-Checking Ollama connection...
-Ollama reachable at http://localhost:11434/v1, model: llama3.1:8b
-Loading wake word engine...
-Custom model not found — falling back to pre-trained 'hey_jarvis'
-Loading faster-whisper 'small.en'...
-Speed AI online. Listening for 'hey_jarvis'.
-Uvicorn running on http://127.0.0.1:8000
-```
-
-Verify health:
+Open `.env.local`:
 
 ```bash
-curl http://127.0.0.1:8000/health
-# {"status":"ok","model":"llama3.1:8b","whisper":"small.en"}
+# Your Spring Boot backend URL
+NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
+
+# Speed AI WebSocket (must match SPEED_PORT in speed_ai/.env)
+NEXT_PUBLIC_SPEED_AI_WS_URL=ws://127.0.0.1:8000/ws
+
+# Customer portal service token (get from Spring Boot admin)
+# Leave empty if portal not needed yet
+CRM_SERVICE_TOKEN=
 ```
 
 ---
 
-## Step 7 — Run the CRM frontend
+## Step 5 — Run everything (3 terminals)
 
-### macOS / Linux
+**Terminal 1 — Spring Boot backend**
+
+```bash
+# In your Spring Boot project
+./mvnw spring-boot:run
+# Verify: http://localhost:8080/swagger-ui/index.html
+```
+
+**Terminal 2 — Speed AI server**
+
+```bash
+cd /path/to/sth-crm-web/speed_ai
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+python speed_ai_server.py
+```
+
+Expected output:
+
+```
+INFO  speed_ai: Speed AI v3.0 — fast=llama-3.1-8b-instant  smart=llama-3.3-70b-versatile  @https://api.groq.com/openai/v1
+INFO  uvicorn: Application startup complete.
+INFO  uvicorn: Uvicorn running on http://0.0.0.0:8000
+```
+
+**Terminal 3 — Next.js frontend**
 
 ```bash
 cd /path/to/sth-crm-web
 npm install
 npm run dev
+# Open: http://localhost:3000
 ```
-
-### Windows (PowerShell)
-
-```powershell
-cd C:\path\to\sth-crm-web
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`, log in as `SALES_HEAD` or `SUPER_ADMIN`.
 
 ---
 
-## Step 8 — Test it
+## Step 6 — Grant microphone permission
 
-The wake word is **"Hey Jarvis"** (until you train the custom "Hey Speed" model).
+Speed AI uses Chrome's Web Speech API for wake word detection and STT.
 
-```
-"Hey Jarvis, what's my daily brief?"
-"Hey Jarvis, how many leads are in negotiation?"
-"Hey Jarvis, open the pipeline."
-"Hey Jarvis, any overdue tasks?"
-"Hey Jarvis, what is 15 percent of 60 lakhs?"
-```
+1. Open `http://localhost:3000` in **Chrome**
+2. Log in as `SALES_HEAD` or `SUPER_ADMIN`
+3. Chrome will prompt for microphone access when Speed AI first activates — click **Allow**
+4. The disclosure modal will appear on first use — click **Got it, continue**
 
-When you speak the wake word, the Siri-like orb rises from the bottom-center of the screen and turns blue. When Speed responds, it speaks aloud and shows the text in the card above the orb. It disappears after speaking.
+> **macOS only:** Also grant mic permission to Chrome in:
+> `System Settings → Privacy & Security → Microphone → enable Chrome`
 
 ---
 
-## Custom wake word — "Hey Speed"
+## Step 7 — Test it
 
-The default is `hey_jarvis` (pre-trained, works immediately). To use `hey_speed`:
+Say **"Hey Speed"** — the orb at the bottom-center of the screen turns blue (LISTENING).
 
-### Record training samples (~15 min, same on all platforms)
+### Quick test commands
 
-```bash
-source .venv/bin/activate        # Linux/macOS
-.venv\Scripts\Activate.ps1       # Windows
-
-python train_wake_word.py
+```
+"Hey Speed, what's my daily brief?"
+"Hey Speed, show me the pipeline"
+"Hey Speed, how many leads are in negotiation?"
+"Hey Speed, any overdue tasks?"
+"Hey Speed, take me to the war room"
+"Hey Speed, move [lead name] to negotiation"
+"Hey Speed, download the leads report"
 ```
 
-Guides you through recording 30 clips of "Hey Speed". Files saved to `wake_words/training/positive/`.
+### What to expect
 
-### Train the model
-
-**Option A — Google Colab (recommended, free GPU, ~10 min)**
-
-1. https://colab.research.google.com
-2. Open: `https://github.com/dscripka/openWakeWord/blob/main/notebooks/automatic_model_training.ipynb`
-3. Upload your WAV files
-4. Run all cells
-5. Download `hey_speed.onnx` → save to `speed_ai/wake_words/hey_speed.onnx`
-
-**Option B — Local (all platforms, ~30 min)**
-
-```bash
-pip install openwakeword[train]
-
-python -m openwakeword.train \
-  --positive_dir wake_words/training/positive/ \
-  --output_dir wake_words/ \
-  --model_name hey_speed \
-  --n_epochs 500
-```
-
-Restart the sidecar — it auto-detects `hey_speed.onnx`.
+| What you say   | What happens                               |
+| -------------- | ------------------------------------------ |
+| "Hey Speed"    | Orb turns blue (LISTENING)                 |
+| Voice command  | Orb turns amber (THINKING ~200-800ms)      |
+| Response ready | Orb turns green (SPEAKING), audio plays    |
+| Done speaking  | Orb returns to idle, wake word reactivates |
 
 ---
 
 ## Environment variable reference
 
-| Variable              | Default                        | Description                                      |
-| --------------------- | ------------------------------ | ------------------------------------------------ |
-| `CRM_API_URL`         | `http://localhost:8080/api/v1` | STH-CRM backend URL                              |
-| `LOCAL_LLM_URL`       | `http://localhost:11434/v1`    | Ollama endpoint                                  |
-| `LOCAL_LLM_MODEL`     | `qwen2.5:3b`                   | Ollama model                                     |
-| `WHISPER_MODEL_SIZE`  | `small.en`                     | `tiny.en` / `base.en` / `small.en` / `medium.en` |
-| `WAKE_WORD_THRESHOLD` | `0.5`                          | 0.0–1.0. Lower = more sensitive                  |
-| `MAX_HISTORY_TURNS`   | `20`                           | Conversation turns kept in memory                |
-| `SPEED_PORT`          | `8000`                         | Sidecar port                                     |
-| `ALLOWED_ORIGIN`      | `http://localhost:3000`        | CRM app origin (CORS)                            |
+### `speed_ai/.env`
+
+| Variable            | Default                         | Description                                                                    |
+| ------------------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| `GROQ_API_KEY`      | —                               | **Required.** Groq API key                                                     |
+| `CRM_API_URL`       | `http://localhost:8080/api/v1`  | Spring Boot backend URL                                                        |
+| `JWT_SECRET`        | —                               | Shared HMAC secret for JWT verification. Empty = dev mode (warns, still works) |
+| `JWT_ALGORITHM`     | `HS256`                         | JWT signing algorithm                                                          |
+| `WRITE_RATE_LIMIT`  | `30`                            | Max write operations per user per 60s                                          |
+| `AUDIT_LOG_PATH`    | `/var/log/speed_ai_audit.jsonl` | Write operation audit log                                                      |
+| `MAX_HISTORY_TURNS` | `10`                            | Conversation turns kept in memory                                              |
+| `SPEED_PORT`        | `8000`                          | Server port                                                                    |
+| `ALLOWED_ORIGIN`    | `http://localhost:3000`         | CRM frontend origin (CORS)                                                     |
+
+### `.env.local` (Next.js)
+
+| Variable                      | Description                                   |
+| ----------------------------- | --------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`         | Spring Boot base URL (browser-visible)        |
+| `NEXT_PUBLIC_SPEED_AI_WS_URL` | Speed AI WebSocket URL                        |
+| `CRM_SERVICE_TOKEN`           | Portal service account JWT (server-side only) |
+| `CRM_API_URL`                 | Spring Boot base URL (server-side proxy)      |
 
 ---
 
 ## Troubleshooting
 
-### Wake word never fires
+### Speed AI orb doesn't appear
 
-**Step 1 — test your mic is actually live:**
+- Confirm you're logged in as `SALES_HEAD` or `SUPER_ADMIN` (other roles don't have access)
+- Check that `NEXT_PUBLIC_SPEED_AI_WS_URL` points to the running Speed AI server
 
-macOS / Linux:
+### Wake word not triggering
 
-```bash
-python3 -c "
-import sounddevice as sd, numpy as np
-print('Recording 3s — speak now...')
-data = sd.rec(int(3*16000), samplerate=16000, channels=1, dtype='float32')
-sd.wait()
-vol = float(np.abs(data).mean())
-print(f'Volume: {vol:.5f}')
-print('OK — mic is live' if vol > 0.001 else 'SILENT — check mic permissions')
-"
-```
+- **Must use Chrome** — Web Speech API is not supported in Firefox or Safari
+- Check Chrome has microphone permission (`chrome://settings/content/microphone`)
+- macOS: grant mic to Chrome in System Settings → Privacy & Security → Microphone
 
-Windows (PowerShell):
+### Speed AI server: "groq api key not set"
 
-```powershell
-python -c "import sounddevice as sd, numpy as np; data = sd.rec(int(3*16000), samplerate=16000, channels=1, dtype='float32'); sd.wait(); vol = float(np.abs(data).mean()); print(f'Volume: {vol:.5f}'); print('OK' if vol > 0.001 else 'SILENT — check mic permissions')"
-```
+- Set `GROQ_API_KEY` in `speed_ai/.env`
 
-If `SILENT` → fix mic permissions (Step 4 above).
+### Speed AI server: "JWT_SECRET not set — skipping signature verification"
 
-**Step 2 — lower the threshold if mic is live but not triggering:**
+- Expected in dev. Set `JWT_SECRET` in `speed_ai/.env` to match Spring Boot's JWT secret for production.
 
-```bash
-WAKE_WORD_THRESHOLD=0.35
-```
+### WebSocket connection refused
 
-**Step 3 — say "Hey Jarvis" clearly** (not "Hey Speed" — custom model needs training first)
+- Confirm Speed AI server is running on port 8000: `curl http://127.0.0.1:8000/docs`
+- Confirm `NEXT_PUBLIC_SPEED_AI_WS_URL=ws://127.0.0.1:8000/ws` in `.env.local`
 
----
+### MOM page: "Could not reach Speed AI server"
 
-### PortAudio error on pip install
+- Speed AI server must be running for MOM to work
+- Check `NEXT_PUBLIC_SPEED_AI_WS_URL` — MOM derives its HTTP URL from this value
 
-macOS:
+### Customer portal returns 503
 
-```bash
-brew install portaudio
-pip install sounddevice
-```
-
-Ubuntu/Debian:
-
-```bash
-sudo apt install portaudio19-dev python3-dev
-pip install sounddevice
-```
-
-Windows: if `sounddevice` fails, try:
-
-```powershell
-pip install sounddevice --pre
-```
-
----
-
-### Ollama not running
-
-```bash
-# macOS / Linux
-ollama serve &
-ollama run llama3.1:8b
-
-# Windows PowerShell
-Start-Process ollama -ArgumentList "serve"
-ollama run llama3.1:8b
-```
-
----
-
-### Slow responses (Intel / non-Apple Silicon)
-
-`llama3.1:8b` on CPU takes 15–30s. Options:
-
-1. Switch to a smaller model: `LOCAL_LLM_MODEL=qwen2.5:3b` (pull it first: `ollama pull qwen2.5:3b`)
-2. If you have an NVIDIA GPU: Ollama auto-detects CUDA — no config needed
-3. If you have an AMD GPU: Ollama supports ROCm on Linux
-
----
-
-### Multiple WebSocket connections in dev
-
-Normal behaviour — Next.js strict mode and hot reload cause the component to remount. The sidecar handles disconnects gracefully.
-
----
-
-### Windows: "ExecutionPolicy" blocks .venv activation
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
+- Set `CRM_SERVICE_TOKEN` in `.env.local`
+- This requires the `PORTAL_SERVICE` role account to be created in Spring Boot first (see `docs/backend/IMPLEMENTATION_PLAN.md` Phase 5)

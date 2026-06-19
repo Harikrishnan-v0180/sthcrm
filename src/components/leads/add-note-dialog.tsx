@@ -49,7 +49,7 @@ export function AddNoteDialog({ open, onOpenChange, onSubmit }: AddNoteDialogPro
           <DialogDescription>Add a note to this lead.</DialogDescription>
         </DialogHeader>
         <textarea
-          className="focus:border-brand-red-500 focus:ring-brand-red-500/20 min-h-[120px] w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+          className="focus:border-indigo-400 focus:ring-indigo-500/20 min-h-[120px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
           placeholder="Type your note here..."
           value={noteText}
           onChange={(e) => setNoteText(e.target.value)}

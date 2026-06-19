@@ -50,19 +50,19 @@ import { AxiosError } from 'axios';
 
 const SOURCE_TYPE_CONFIG: Record<SourceType, { label: string; className: string }> = {
   portal: { label: 'Portal', className: 'bg-info-50 text-info-600' },
-  social_media: { label: 'Social Media', className: 'bg-brand-red-100 text-brand-red-700' },
+  social_media: { label: 'Social Media', className: 'bg-rose-100 text-rose-700' },
   paid_ads: { label: 'Paid Ads', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   organic: { label: 'Organic', className: 'bg-success-50 text-success-700' },
-  offline: { label: 'Offline', className: 'bg-neutral-100 text-neutral-600' },
+  offline: { label: 'Offline', className: 'bg-slate-100 text-slate-600' },
   referral: { label: 'Referral', className: 'bg-success-50 text-success-700' },
   channel_partner: { label: 'Channel Partner', className: 'bg-info-50 text-info-600' },
-  other: { label: 'Other', className: 'bg-neutral-100 text-neutral-600' },
+  other: { label: 'Other', className: 'bg-slate-100 text-slate-600' },
 };
 
 const CAMPAIGN_STATUS_CONFIG: Record<CampaignStatus, { label: string; className: string }> = {
   active: { label: 'Active', className: 'bg-success-50 text-success-700' },
   paused: { label: 'Paused', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
-  completed: { label: 'Completed', className: 'bg-neutral-100 text-neutral-500' },
+  completed: { label: 'Completed', className: 'bg-slate-100 text-slate-500' },
 };
 
 function formatDate(dateStr: string | null): string {
@@ -112,7 +112,7 @@ export default function SourceDetailPage() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -120,8 +120,8 @@ export default function SourceDetailPage() {
   if (!source) {
     return (
       <div className="flex h-64 flex-col items-center justify-center text-center">
-        <Radio className="mb-3 size-12 text-neutral-400" />
-        <h3 className="text-lg font-medium text-neutral-800">Source not found</h3>
+        <Radio className="mb-3 size-12 text-slate-400" />
+        <h3 className="text-lg font-medium text-slate-800">Source not found</h3>
       </div>
     );
   }
@@ -140,7 +140,7 @@ export default function SourceDetailPage() {
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h1 className="font-display text-2xl font-semibold text-neutral-900">{source.name}</h1>
+            <h1 className="font-display text-2xl font-semibold text-slate-900">{source.name}</h1>
             <Badge variant="outline" className={typeCfg.className}>
               {typeCfg.label}
             </Badge>
@@ -149,7 +149,7 @@ export default function SourceDetailPage() {
               className={
                 source.isActive
                   ? 'bg-success-50 text-success-700'
-                  : 'bg-neutral-100 text-neutral-500'
+                  : 'bg-slate-100 text-slate-500'
               }
             >
               {source.isActive ? 'Active' : 'Inactive'}
@@ -224,7 +224,7 @@ function OverviewTab({ source }: { source: SourceResponse }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 rounded-lg border border-neutral-200 bg-white p-6">
+      <div className="grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-6">
         <OverviewField label="Name" value={source.name} />
         <OverviewField label="Type" value={SOURCE_TYPE_CONFIG[source.type]?.label ?? source.type} />
         <OverviewField label="Active" value={source.isActive ? 'Yes' : 'No'} />
@@ -233,14 +233,14 @@ function OverviewTab({ source }: { source: SourceResponse }) {
           value={ASSIGNEE_RULE_LABELS[source.defaultAssigneeRule] ?? source.defaultAssigneeRule}
         />
         <div className="col-span-2">
-          <p className="text-xs font-medium text-neutral-500">Webhook URL</p>
+          <p className="text-xs font-medium text-slate-500">Webhook URL</p>
           <div className="mt-0.5 flex items-center gap-2">
-            <code className="max-w-lg truncate rounded bg-neutral-50 px-2 py-1 text-xs text-neutral-700">
+            <code className="max-w-lg truncate rounded bg-slate-50 px-2 py-1 text-xs text-slate-700">
               {source.webhookUrl}
             </code>
             <button
               onClick={copyWebhookUrl}
-              className="rounded p-1 text-neutral-400 hover:text-neutral-700"
+              className="rounded p-1 text-slate-400 hover:text-slate-700"
             >
               <Copy className="size-4" />
             </button>
@@ -266,8 +266,8 @@ function OverviewTab({ source }: { source: SourceResponse }) {
 function OverviewField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-medium text-neutral-500">{label}</p>
-      <p className="mt-0.5 text-sm text-neutral-900">{value}</p>
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-0.5 text-sm text-slate-900">{value}</p>
     </div>
   );
 }
@@ -303,15 +303,15 @@ function FieldMappingTab({ source }: { source: SourceResponse }) {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <div className="rounded-lg border border-neutral-200 bg-white p-6">
-        <p className="mb-3 text-sm text-neutral-600">
+      <div className="rounded-lg border border-slate-200 bg-white p-6">
+        <p className="mb-3 text-sm text-slate-600">
           Map your CRM fields to the keys in the incoming webhook JSON payload. Format:{' '}
-          <code className="rounded bg-neutral-50 px-1 text-xs">
+          <code className="rounded bg-slate-50 px-1 text-xs">
             {`{"fullName": "name", "phone": "mobile", "email": "email_id"}`}
           </code>
         </p>
         <textarea
-          className="focus:border-brand-red-500 focus:ring-brand-red-500/20 min-h-[200px] w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 font-mono text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+          className="focus:border-indigo-400 focus:ring-indigo-500/20 min-h-[200px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
           value={mappingJson}
           onChange={(e) => setMappingJson(e.target.value)}
         />
@@ -376,7 +376,7 @@ function CampaignsTab({ source }: { source: SourceResponse }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium text-neutral-900">Campaigns</h2>
+        <h2 className="text-lg font-medium text-slate-900">Campaigns</h2>
         <Button size="sm" onClick={() => setFormOpen(true)}>
           <Plus className="mr-1.5 size-4" />
           Add Campaign
@@ -385,11 +385,11 @@ function CampaignsTab({ source }: { source: SourceResponse }) {
 
       {isLoading ? (
         <div className="flex h-32 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : campaigns.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <p className="text-sm text-neutral-600">No campaigns yet.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <p className="text-sm text-slate-600">No campaigns yet.</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={() => setFormOpen(true)}>
             <Plus className="mr-1.5 size-4" />
             Add Campaign
@@ -397,26 +397,26 @@ function CampaignsTab({ source }: { source: SourceResponse }) {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border border-neutral-200 bg-white">
+          <div className="rounded-lg border border-slate-200 bg-white">
             <Table>
               <TableHeader>
-                <TableRow className="bg-neutral-50">
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableRow className="bg-slate-50">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Name
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Status
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Start Date
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     End Date
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Budget
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Target Leads
                   </TableHead>
                   <TableHead className="w-12" />
@@ -426,29 +426,29 @@ function CampaignsTab({ source }: { source: SourceResponse }) {
                 {campaigns.map((c: CampaignResponse) => {
                   const statusCfg = CAMPAIGN_STATUS_CONFIG[c.status];
                   return (
-                    <TableRow key={c.id} className="border-b border-neutral-100">
-                      <TableCell className="py-3 font-medium text-neutral-900">{c.name}</TableCell>
+                    <TableRow key={c.id} className="border-b border-slate-100">
+                      <TableCell className="py-3 font-medium text-slate-900">{c.name}</TableCell>
                       <TableCell className="py-3">
                         <Badge variant="outline" className={statusCfg?.className}>
                           {statusCfg?.label ?? c.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDate(c.startDate)}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDate(c.endDate)}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">
+                      <TableCell className="py-3 text-slate-700">
                         {formatBudget(c.budget)}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">
+                      <TableCell className="py-3 text-slate-700">
                         {c.targetLeadCount ?? '\u2014'}
                       </TableCell>
                       <TableCell className="py-3">
                         <DropdownMenu>
-                          <DropdownMenuTrigger className="flex size-8 items-center justify-center rounded-md hover:bg-neutral-100">
-                            <MoreHorizontal className="size-4 text-neutral-500" />
+                          <DropdownMenuTrigger className="flex size-8 items-center justify-center rounded-md hover:bg-slate-100">
+                            <MoreHorizontal className="size-4 text-slate-500" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => setEditingCampaign(c)}>
@@ -467,7 +467,7 @@ function CampaignsTab({ source }: { source: SourceResponse }) {
 
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-slate-600">
                 Showing {page * 50 + 1}
                 {'\u2013'}
                 {Math.min((page + 1) * 50, totalElements)} of {totalElements} campaigns
@@ -482,7 +482,7 @@ function CampaignsTab({ source }: { source: SourceResponse }) {
                   <ChevronLeft className="mr-1 size-4" />
                   Previous
                 </Button>
-                <span className="text-sm text-neutral-600">
+                <span className="text-sm text-slate-600">
                   Page {page + 1} of {totalPages}
                 </span>
                 <Button

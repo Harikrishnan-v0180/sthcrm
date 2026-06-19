@@ -155,13 +155,13 @@ export default function VisitsPage() {
   function getCalendarStatusColor(status: SiteVisitResponse['status']): string {
     switch (status) {
       case 'confirmed':
-        return 'border-l-brand-red-500 bg-brand-red-50';
+        return 'border-l-rose-500 bg-rose-50';
       case 'scheduled':
         return 'border-l-brand-yellow-500 bg-brand-yellow-50';
       case 'done':
         return 'border-l-success-500 bg-success-50';
       default:
-        return 'border-l-neutral-400 bg-neutral-50';
+        return 'border-l-neutral-400 bg-slate-50';
     }
   }
 
@@ -171,8 +171,8 @@ export default function VisitsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Site Visits</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">Schedule and track site visits</p>
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Site Visits</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">Schedule and track site visits</p>
         </div>
         <Button onClick={() => setScheduleOpen(true)} className="self-start sm:self-auto">
           <Plus className="mr-2 size-4" />
@@ -259,7 +259,7 @@ export default function VisitsPage() {
               <Button variant="ghost" size="sm" onClick={() => setWeekOffset((p) => p - 1)}>
                 <ChevronLeft className="size-4" />
               </Button>
-              <h3 className="text-sm font-medium text-neutral-700">{weekLabel}</h3>
+              <h3 className="text-sm font-medium text-slate-700">{weekLabel}</h3>
               <div className="flex gap-1">
                 <Button
                   variant="ghost"
@@ -275,17 +275,17 @@ export default function VisitsPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
               <div className="grid min-w-[800px] grid-cols-[60px_repeat(7,1fr)]">
                 {/* Header */}
-                <div className="border-b border-neutral-200 p-2" />
+                <div className="border-b border-slate-200 p-2" />
                 {days.map((day) => {
                   const isToday = day.toDateString() === new Date().toDateString();
                   return (
                     <div
                       key={day.toISOString()}
-                      className={`border-b border-l border-neutral-200 p-2 text-center text-xs font-medium ${
-                        isToday ? 'bg-brand-red-50 text-brand-red-700' : 'text-neutral-600'
+                      className={`border-b border-l border-slate-200 p-2 text-center text-xs font-medium ${
+                        isToday ? 'bg-rose-50 text-rose-700' : 'text-slate-600'
                       }`}
                     >
                       <div>{day.toLocaleDateString('en-IN', { weekday: 'short' })}</div>
@@ -297,7 +297,7 @@ export default function VisitsPage() {
                 {/* Time slots */}
                 {HOURS.map((hour) => (
                   <div key={hour} className="contents">
-                    <div className="border-b border-neutral-100 p-1 text-right text-[10px] text-neutral-400">
+                    <div className="border-b border-slate-100 p-1 text-right text-[10px] text-slate-400">
                       {hour > 12 ? hour - 12 : hour} {hour >= 12 ? 'PM' : 'AM'}
                     </div>
                     {days.map((day) => {
@@ -305,7 +305,7 @@ export default function VisitsPage() {
                       return (
                         <div
                           key={`${day.toISOString()}-${hour}`}
-                          className="min-h-[48px] border-b border-l border-neutral-100 p-0.5"
+                          className="min-h-[48px] border-b border-l border-slate-100 p-0.5"
                         >
                           {slotVisits.map((v) => (
                             <Link
@@ -315,7 +315,7 @@ export default function VisitsPage() {
                             >
                               <span className="font-medium">{v.leadName}</span>
                               <br />
-                              <span className="text-neutral-500">{v.executiveName}</span>
+                              <span className="text-slate-500">{v.executiveName}</span>
                             </Link>
                           ))}
                         </div>
@@ -330,30 +330,30 @@ export default function VisitsPage() {
 
         <TabsContent value="list">
           {listVisits.length === 0 ? (
-            <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-              <p className="text-sm text-neutral-600">No visits found.</p>
+            <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+              <p className="text-sm text-slate-600">No visits found.</p>
             </div>
           ) : (
-            <div className="rounded-lg border border-neutral-200 bg-white">
+            <div className="rounded-lg border border-slate-200 bg-white">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-neutral-50">
-                    <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableRow className="bg-slate-50">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                       Lead
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                       Project
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                       Date/Time
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                       Executive
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                       Status
                     </TableHead>
-                    <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                    <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                       Outcome
                     </TableHead>
                     <TableHead className="w-12" />
@@ -364,24 +364,24 @@ export default function VisitsPage() {
                     const statusCfg = VISIT_STATUS_CONFIG[v.status];
                     const outcomeCfg = v.outcome ? VISIT_OUTCOME_CONFIG[v.outcome] : null;
                     return (
-                      <TableRow key={v.id} className="border-b border-neutral-100">
+                      <TableRow key={v.id} className="border-b border-slate-100">
                         <TableCell className="py-3">
                           <Link
                             href={`/visits/${v.id}`}
-                            className="font-medium text-neutral-900 hover:underline"
+                            className="font-medium text-slate-900 hover:underline"
                           >
                             {v.leadName}
                           </Link>
-                          <p className="text-xs text-neutral-500">{v.leadDisplayId}</p>
+                          <p className="text-xs text-slate-500">{v.leadDisplayId}</p>
                         </TableCell>
-                        <TableCell className="py-3 text-neutral-700">{v.projectName}</TableCell>
-                        <TableCell className="py-3 text-neutral-700">
+                        <TableCell className="py-3 text-slate-700">{v.projectName}</TableCell>
+                        <TableCell className="py-3 text-slate-700">
                           {formatVisitTime(v.scheduledAt)}
                         </TableCell>
-                        <TableCell className="py-3 text-neutral-700">
+                        <TableCell className="py-3 text-slate-700">
                           {v.executiveName}
                           {v.assistingUserIds && v.assistingUserIds.length > 0 && (
-                            <span className="ml-1 text-xs text-neutral-500">
+                            <span className="ml-1 text-xs text-slate-500">
                               +{v.assistingUserIds.length}
                             </span>
                           )}
@@ -397,7 +397,7 @@ export default function VisitsPage() {
                               {outcomeCfg.label}
                             </Badge>
                           ) : (
-                            <span className="text-xs text-neutral-400">{'\u2014'}</span>
+                            <span className="text-xs text-slate-400">{'\u2014'}</span>
                           )}
                         </TableCell>
                         <TableCell className="py-3">
@@ -408,7 +408,7 @@ export default function VisitsPage() {
                                 onClick={() => setCompleteVisitId(v.id)}
                                 aria-label="Mark visit done and set outcome"
                                 title="Mark done & set outcome"
-                                className="hover:bg-brand-yellow-50 hover:text-brand-yellow-700 rounded-md p-1 text-neutral-500 transition-colors"
+                                className="hover:bg-brand-yellow-50 hover:text-brand-yellow-700 rounded-md p-1 text-slate-500 transition-colors"
                               >
                                 <CheckCircle2 className="size-3.5" />
                               </button>
@@ -418,7 +418,7 @@ export default function VisitsPage() {
                               onClick={() => archiveMutation.mutate(v)}
                               aria-label="Archive visit"
                               title="Archive visit"
-                              className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
+                              className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                             >
                               <Archive className="size-3.5" />
                             </button>
@@ -441,9 +441,9 @@ export default function VisitsPage() {
         items={archivedVisits}
         renderItem={(v) => (
           <>
-            <p className="truncate text-sm font-medium text-neutral-900">{v.leadName}</p>
-            <p className="mt-0.5 truncate text-xs text-neutral-500">{v.projectName}</p>
-            <p className="mt-1 text-xs text-neutral-400">{formatVisitTime(v.scheduledAt)}</p>
+            <p className="truncate text-sm font-medium text-slate-900">{v.leadName}</p>
+            <p className="mt-0.5 truncate text-xs text-slate-500">{v.projectName}</p>
+            <p className="mt-1 text-xs text-slate-400">{formatVisitTime(v.scheduledAt)}</p>
           </>
         )}
         onItemClick={(v) => router.push(`/visits/${v.id}`)}

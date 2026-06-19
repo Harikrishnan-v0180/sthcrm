@@ -11,7 +11,8 @@ public record ManagerDashboardResponse(
     List<SourceMix> leadSourceMix,
     List<ExecutiveConversion> conversionByExecutive,
     CallOverview callOverview,
-    long totalLeads) {
+    long totalLeads,
+    RangeStats rangeStats) {
 
   public record CallOverview(int total, int connected, BigDecimal connectRate) {}
 
@@ -22,6 +23,9 @@ public record ManagerDashboardResponse(
   public record TeamBookings(long thisMonth, Long target) {}
 
   public record OverdueByExecutive(String userId, String userName, long overdueCount) {}
+
+  /** KPI stats computed for the requested from/to date range. */
+  public record RangeStats(long leads, long visits, int calls, int callsConnected) {}
 
   public record SourceMix(String source, long count, BigDecimal percentage) {}
 

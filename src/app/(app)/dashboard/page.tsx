@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { dashboardApi } from '@/lib/api/client';
 import { KpiTile } from '@/components/dashboard/kpi-tile';
@@ -35,10 +36,24 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 const MANAGER_ROLES = new Set(['SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD']);
+const SPEED_BRIEF_ROLES = new Set(['SUPER_ADMIN', 'SALES_HEAD']);
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
   const isManager = user ? MANAGER_ROLES.has(user.role) : false;
+
+  // Fire Speed AI morning brief once per calendar day for founder/sales-head
+  useEffect(() => {
+    if (!user || !SPEED_BRIEF_ROLES.has(user.role)) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const key = `speed_brief_date_${user.id}`;
+    if (localStorage.getItem(key) === today) return;
+    const timer = setTimeout(() => {
+      localStorage.setItem(key, today);
+      window.dispatchEvent(new CustomEvent('speed:morning-brief'));
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [user]);
 
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -52,10 +67,10 @@ export default function DashboardPage() {
       {/* ── Page header ─────────────────────────────────────────────── */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+          <h1 className="font-display text-[28px] font-bold tracking-tight text-slate-900">
             {isManager ? 'Team dashboard' : 'Your dashboard'}
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-slate-500">
             {today} · Good day, {firstName}.
           </p>
         </div>
@@ -91,13 +106,16 @@ export default function DashboardPage() {
 function BriefRail() {
   return (
     <aside className="lg:sticky lg:top-4 lg:col-span-4 lg:h-[calc(100vh-6rem)]">
-      <div className="flex h-full flex-col rounded-xl border border-neutral-200 bg-white">
-        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+      <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="text-brand-yellow-500 size-4" />
-            <h2 className="text-sm font-semibold text-neutral-900">Daily Brief · AI Chat</h2>
+            <Sparkles className="size-4 text-indigo-500" />
+            <h2 className="text-sm font-semibold text-slate-800">Daily Brief · AI Chat</h2>
           </div>
-          <Badge variant="outline" className="bg-emerald-50 text-[10px] text-emerald-700">
+          <Badge
+            variant="outline"
+            className="border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700"
+          >
             Live
           </Badge>
         </div>
@@ -130,28 +148,29 @@ function ExecutiveDashboard() {
         {/* KPI band */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiTile
+            label="Calls today"
+            value={String(dashboard.callsToday)}
+            icon={PhoneCall}
+            hint="Logged today"
+          />
+          <KpiTile
             label="Tasks due today"
             value={String(dashboard.tasksDueToday)}
             icon={ClipboardCheck}
-            hint="Your follow-ups"
+            hint="Pending follow-ups"
           />
           <KpiTile
-            label="Active leads"
-            value={String(totalActiveLeads)}
+            label="New leads"
+            value={String(dashboard.newLeadsToday)}
             icon={Users}
-            hint="In your pipeline"
-          />
-          <KpiTile
-            label="Visits this week"
-            value={String(dashboard.siteVisitsThisWeek)}
-            icon={MapPin}
-          />
-          <KpiTile
-            label="Conversion (30d)"
-            value={`${dashboard.conversionRateLast30Days}%`}
-            icon={Percent}
+            hint="Inbound today"
             variant="yellow"
-            hint="Booked / total leads"
+          />
+          <KpiTile
+            label="Active site visits"
+            value={String(dashboard.visitsToday)}
+            icon={MapPin}
+            hint="Scheduled today"
           />
         </section>
 
@@ -159,7 +178,7 @@ function ExecutiveDashboard() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <PhoneCall className="size-4 text-neutral-500" />
+              <PhoneCall className="size-4 text-slate-400" />
               Calls this week
             </CardTitle>
           </CardHeader>
@@ -176,7 +195,7 @@ function ExecutiveDashboard() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="size-4 text-neutral-500" />
+              <BarChart3 className="size-4 text-slate-400" />
               Leads by stage
             </CardTitle>
           </CardHeader>
@@ -190,16 +209,27 @@ function ExecutiveDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Bookmark className="size-4 text-neutral-500" />
-                Bookings this month
+                <Bookmark className="size-4 text-slate-400" />
+                Revenue target
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="font-display text-5xl font-semibold tabular-nums text-neutral-900">
-                {dashboard.bookingsThisMonth}
-              </p>
-              <p className="mt-2 text-xs text-neutral-500">
-                Personal · this calendar month
+              <div className="flex items-end justify-between">
+                <p className="font-display text-5xl font-semibold text-slate-900 tabular-nums">
+                  {dashboard.bookingsThisMonth}
+                </p>
+                <p className="mb-1 text-sm font-medium text-slate-400">
+                  / {dashboard.monthlyTarget} bookings
+                </p>
+              </div>
+              <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full bg-indigo-500 transition-all duration-1000 ease-out"
+                  style={{ width: `${dashboard.targetProgress}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-slate-400">
+                {dashboard.targetProgress.toFixed(1)}% achieved this month
               </p>
             </CardContent>
           </Card>
@@ -207,7 +237,7 @@ function ExecutiveDashboard() {
           <Card className="sm:col-span-2">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Pin className="size-4 text-neutral-500" />
+                <Pin className="size-4 text-slate-400" />
                 Pinned campaigns
               </CardTitle>
             </CardHeader>
@@ -283,7 +313,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <BarChart3 className="size-4 text-neutral-500" />
+                <BarChart3 className="size-4 text-slate-400" />
                 Pipeline funnel
               </CardTitle>
             </CardHeader>
@@ -295,7 +325,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <ListChecks className="size-4 text-neutral-500" />
+                <ListChecks className="size-4 text-slate-400" />
                 Leads by stage
               </CardTitle>
             </CardHeader>
@@ -315,7 +345,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <PieChart className="size-4 text-neutral-500" />
+                <PieChart className="size-4 text-slate-400" />
                 Lead source mix (30d)
               </CardTitle>
             </CardHeader>
@@ -327,7 +357,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <PhoneCall className="size-4 text-neutral-500" />
+                <PhoneCall className="size-4 text-slate-400" />
                 Calls (7d)
               </CardTitle>
             </CardHeader>
@@ -339,7 +369,7 @@ function ManagerDashboard() {
                   connectRate={dashboard.callOverview.connectRate}
                 />
               ) : (
-                <p className="py-8 text-center text-sm text-neutral-500">No call data yet.</p>
+                <p className="py-8 text-center text-sm text-slate-400">No call data yet.</p>
               )}
             </CardContent>
           </Card>
@@ -350,7 +380,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <TrendingUp className="size-4 text-neutral-500" />
+                <TrendingUp className="size-4 text-slate-400" />
                 Conversion by executive (30d)
               </CardTitle>
             </CardHeader>
@@ -362,7 +392,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <AlertTriangle className="text-brand-red-500 size-4" />
+                <AlertTriangle className="size-4 text-rose-500" />
                 Overdue follow-ups
                 {totalOverdue > 0 && (
                   <Badge variant="destructive" className="ml-auto text-xs">
@@ -382,7 +412,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Users className="size-4 text-neutral-500" />
+                <Users className="size-4 text-slate-400" />
                 Team activity
               </CardTitle>
             </CardHeader>
@@ -394,7 +424,7 @@ function ManagerDashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Pin className="size-4 text-neutral-500" />
+                <Pin className="size-4 text-slate-400" />
                 Pinned campaigns
               </CardTitle>
             </CardHeader>
@@ -419,24 +449,24 @@ function DashboardSkeleton({ variant }: { variant: 'executive' | 'manager' }) {
       <div className="space-y-6 lg:col-span-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton-shimmer h-32 rounded-xl border border-neutral-200" />
+            <div key={i} className="skeleton-shimmer h-32 rounded-xl border border-slate-200" />
           ))}
         </div>
-        <div className="skeleton-shimmer h-72 rounded-xl border border-neutral-200" />
+        <div className="skeleton-shimmer h-72 rounded-xl border border-slate-200" />
         {variant === 'manager' && (
           <>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <div className="skeleton-shimmer h-72 rounded-xl border border-neutral-200" />
-              <div className="skeleton-shimmer h-72 rounded-xl border border-neutral-200" />
+              <div className="skeleton-shimmer h-72 rounded-xl border border-slate-200" />
+              <div className="skeleton-shimmer h-72 rounded-xl border border-slate-200" />
             </div>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <div className="skeleton-shimmer h-72 rounded-xl border border-neutral-200" />
-              <div className="skeleton-shimmer h-72 rounded-xl border border-neutral-200" />
+              <div className="skeleton-shimmer h-72 rounded-xl border border-slate-200" />
+              <div className="skeleton-shimmer h-72 rounded-xl border border-slate-200" />
             </div>
           </>
         )}
       </div>
-      <div className="skeleton-shimmer h-[calc(100vh-6rem)] rounded-xl border border-neutral-200 lg:col-span-4" />
+      <div className="skeleton-shimmer h-[calc(100vh-6rem)] rounded-xl border border-slate-200 lg:col-span-4" />
     </div>
   );
 }
@@ -448,7 +478,7 @@ function VelocityPanel() {
   });
 
   if (isLoading) {
-    return <div className="skeleton-shimmer h-[320px] rounded-xl border border-neutral-200" />;
+    return <div className="skeleton-shimmer h-[320px] rounded-xl border border-slate-200" />;
   }
   if (!data) return null;
 
@@ -456,7 +486,7 @@ function VelocityPanel() {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <TrendingUp className="size-4 text-neutral-500" />
+          <TrendingUp className="size-4 text-slate-400" />
           Pipeline velocity
         </CardTitle>
         <CardDescription>

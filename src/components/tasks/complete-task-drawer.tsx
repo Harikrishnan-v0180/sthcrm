@@ -121,7 +121,7 @@ export function CompleteTaskDrawer({
             <Label htmlFor="completionNotes">Completion Notes</Label>
             <textarea
               id="completionNotes"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
               rows={3}
               placeholder="What was discussed? Any key outcomes?"
               {...form.register('completionNotes')}
@@ -134,9 +134,9 @@ export function CompleteTaskDrawer({
           </div>
 
           {/* Next Action Section */}
-          <div className="border-brand-red-200 bg-brand-red-50/30 rounded-lg border p-4">
-            <p className="text-brand-red-700 text-sm font-semibold">Next Follow-up (Required)</p>
-            <p className="text-brand-red-600 mt-0.5 text-xs">
+          <div className="border-rose-200 bg-rose-50/30 rounded-lg border p-4">
+            <p className="text-rose-700 text-sm font-semibold">Next Follow-up (Required)</p>
+            <p className="text-rose-600 mt-0.5 text-xs">
               Every completed task must have a next action scheduled.
             </p>
 
@@ -208,7 +208,7 @@ export function CompleteTaskDrawer({
                 <Label htmlFor="nextTaskDescription">Description (optional)</Label>
                 <textarea
                   id="nextTaskDescription"
-                  className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+                  className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
                   rows={2}
                   placeholder="Additional details for the next task..."
                   {...form.register('nextTaskDescription')}

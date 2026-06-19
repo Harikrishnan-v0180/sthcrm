@@ -29,11 +29,11 @@ export function QuickAccess() {
         <Link
           key={action.label}
           href={action.href}
-          className="group inline-flex items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 py-1.5 font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+          className="group inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700"
         >
-          <action.icon className="size-3.5 text-neutral-500" />
+          <action.icon className="size-3.5 text-slate-400 transition-colors group-hover:text-indigo-500" />
           {action.label}
-          <ArrowRight className="size-3 text-neutral-300 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="size-3 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-400" />
         </Link>
       ))}
     </div>

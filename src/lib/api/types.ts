@@ -1083,6 +1083,11 @@ export interface ExecutiveDashboardResponse {
   callsTotal: number;
   callsConnected: number;
   connectRate: number;
+  newLeadsToday: number;
+  callsToday: number;
+  visitsToday: number;
+  monthlyTarget: number;
+  targetProgress: number;
 }
 
 export interface FunnelStage {
@@ -1128,6 +1133,13 @@ export interface CallOverview {
   connectRate: number;
 }
 
+export interface ManagerRangeStats {
+  leads: number;
+  visits: number;
+  calls: number;
+  callsConnected: number;
+}
+
 export interface ManagerDashboardResponse {
   pipelineFunnel: FunnelStage[];
   teamVisits: TeamVisits;
@@ -1137,6 +1149,7 @@ export interface ManagerDashboardResponse {
   conversionByExecutive: ExecutiveConversion[];
   callOverview: CallOverview;
   totalLeads: number;
+  rangeStats: ManagerRangeStats;
 }
 
 // ── Notification types ─────────────────────────────────────────────────
@@ -1358,12 +1371,7 @@ export interface BroadcastRequest {
   scheduledAt?: string | null;
 }
 
-export type BroadcastStatus =
-  | 'scheduled'
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled';
+export type BroadcastStatus = 'scheduled' | 'running' | 'completed' | 'failed' | 'cancelled';
 
 export interface BroadcastResponse {
   id: string;
@@ -1458,9 +1466,21 @@ export interface WhatsAppMessageSearchParams {
 
 // -- Email types -------------------------------------------------------
 
-export type EmailStatus = 'queued' | 'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' | 'failed';
+export type EmailStatus =
+  | 'queued'
+  | 'sent'
+  | 'delivered'
+  | 'opened'
+  | 'clicked'
+  | 'bounced'
+  | 'failed';
 export type EmailProvider = 'mock' | 'ses' | 'sendgrid';
-export type EmailTemplateCategory = 'brochure' | 'booking_confirmation' | 'payment_reminder' | 'welcome' | 'general';
+export type EmailTemplateCategory =
+  | 'brochure'
+  | 'booking_confirmation'
+  | 'payment_reminder'
+  | 'welcome'
+  | 'general';
 
 export interface EmailResponse {
   id: string;
@@ -1795,18 +1815,4 @@ export interface WarRoomResponse {
   targetProgress: number;
   topPerformer: WarRoomTopPerformer | null;
   recentActivity: WarRoomActivityItem[];
-}
-
-// ── Pipeline Velocity (JSON variant of the CSV report) ────────────────
-
-export interface StageVelocity {
-  stage: string;
-  displayName: string;
-  avgTimeSeconds: number | null;
-  leadCount: number;
-  conversionToNextPct: number; // 0–100
-}
-
-export interface PipelineVelocityResponse {
-  stages: StageVelocity[];
 }

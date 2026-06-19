@@ -86,8 +86,8 @@ export default function NotificationsPage() {
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Notifications</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">Stay updated on your leads and tasks</p>
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Notifications</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">Stay updated on your leads and tasks</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -114,12 +114,12 @@ export default function NotificationsPage() {
       <div className="mt-6">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="size-6 animate-spin text-neutral-400" />
+            <Loader2 className="size-6 animate-spin text-slate-400" />
           </div>
         ) : notifications.length === 0 ? (
-          <p className="py-16 text-center text-sm text-neutral-500">No notifications yet</p>
+          <p className="py-16 text-center text-sm text-slate-500">No notifications yet</p>
         ) : (
-          <div className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
+          <div className="divide-y divide-neutral-200 rounded-xl border border-slate-200 bg-white">
             {notifications.map((n) => {
               const config = getNotificationConfig(n.type);
               const Icon = config.icon;
@@ -127,24 +127,24 @@ export default function NotificationsPage() {
                 <button
                   key={n.id}
                   onClick={() => handleClick(n)}
-                  className={`flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-neutral-50 ${
+                  className={`flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-slate-50 ${
                     !n.isRead ? 'bg-blue-50/30' : ''
                   }`}
                 >
                   <div
-                    className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 ${config.color}`}
+                    className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 ${config.color}`}
                   >
                     <Icon className="size-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`text-sm ${n.isRead ? 'text-neutral-600' : 'font-medium text-neutral-900'}`}
+                      className={`text-sm ${n.isRead ? 'text-slate-600' : 'font-medium text-slate-900'}`}
                     >
                       {n.title}
                     </p>
-                    {n.body && <p className="mt-0.5 text-sm text-neutral-500">{n.body}</p>}
+                    {n.body && <p className="mt-0.5 text-sm text-slate-500">{n.body}</p>}
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="text-xs text-neutral-400">{timeAgo(n.createdAt)}</span>
+                      <span className="text-xs text-slate-400">{timeAgo(n.createdAt)}</span>
                       {n.snoozedUntil && new Date(n.snoozedUntil) > new Date() && (
                         <Badge variant="secondary" className="text-[10px]">
                           Snoozed
@@ -157,7 +157,7 @@ export default function NotificationsPage() {
                               e.stopPropagation();
                               snoozeMutation.mutate({ id: n.id, data: { duration: '1h' } });
                             }}
-                            className="rounded border border-neutral-200 px-2 py-0.5 text-[11px] text-neutral-500 hover:bg-neutral-100"
+                            className="rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100"
                           >
                             <BellOff className="mr-0.5 inline size-3" />1h
                           </button>
@@ -166,7 +166,7 @@ export default function NotificationsPage() {
                               e.stopPropagation();
                               snoozeMutation.mutate({ id: n.id, data: { duration: '4h' } });
                             }}
-                            className="rounded border border-neutral-200 px-2 py-0.5 text-[11px] text-neutral-500 hover:bg-neutral-100"
+                            className="rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100"
                           >
                             4h
                           </button>
@@ -175,7 +175,7 @@ export default function NotificationsPage() {
                               e.stopPropagation();
                               snoozeMutation.mutate({ id: n.id, data: { duration: '24h' } });
                             }}
-                            className="rounded border border-neutral-200 px-2 py-0.5 text-[11px] text-neutral-500 hover:bg-neutral-100"
+                            className="rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100"
                           >
                             24h
                           </button>
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
                               e.stopPropagation();
                               dismissMutation.mutate(n.id);
                             }}
-                            className="rounded border border-neutral-200 px-2 py-0.5 text-[11px] text-neutral-500 hover:bg-red-50 hover:text-red-600"
+                            className="rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-500 hover:bg-red-50 hover:text-red-600"
                           >
                             <X className="mr-0.5 inline size-3" />Dismiss
                           </button>
@@ -193,7 +193,7 @@ export default function NotificationsPage() {
                     </div>
                   </div>
                   {!n.isRead && (
-                    <span className="bg-brand-red-500 mt-2 size-2 shrink-0 rounded-full" />
+                    <span className="bg-rose-500 mt-2 size-2 shrink-0 rounded-full" />
                   )}
                 </button>
               );
@@ -212,7 +212,7 @@ export default function NotificationsPage() {
             >
               Previous
             </Button>
-            <span className="text-sm text-neutral-500">
+            <span className="text-sm text-slate-500">
               Page {page + 1} of {totalPages}
             </span>
             <Button

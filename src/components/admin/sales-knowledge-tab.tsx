@@ -75,7 +75,7 @@ const SECTIONS: Array<{
     description:
       'End-to-end journey (lead → call → qualification → visit → booking → registration), first-call script, data to collect, when to push site visit, follow-up cadence, booking process, documents needed.',
     placeholder:
-      '• Journey: Lead → Call within 30min → Qualify → Brochure on WhatsApp → Site visit → Token → Agreement → Registration\n• First-call script: "Hello sir, calling from Sri Tirumala Housing. We are 45-year trusted with 2.3 lakh happy customers…"\n• Data to collect: Name, phone, city, purpose, budget, plot size, EMI preference\n• When to push visit: First or second call\n• Follow-up: Day 2, Day 4, Day 7\n• Documents: Aadhar, PAN, photo, booking amount',
+      '• Journey: Lead → Call within 30min → Qualify → Brochure on WhatsApp → Site visit → Token → Agreement → Registration\n• First-call script: "Hello sir, calling from P2. We are 45-year trusted with 2.3 lakh happy customers…"\n• Data to collect: Name, phone, city, purpose, budget, plot size, EMI preference\n• When to push visit: First or second call\n• Follow-up: Day 2, Day 4, Day 7\n• Documents: Aadhar, PAN, photo, booking amount',
   },
   {
     key: 'commonQuestions',
@@ -199,7 +199,7 @@ export function SalesKnowledgeTab({ projectId }: { projectId: string }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-5 animate-spin text-neutral-400" />
+        <Loader2 className="size-5 animate-spin text-slate-400" />
       </div>
     );
   }
@@ -215,11 +215,11 @@ export function SalesKnowledgeTab({ projectId }: { projectId: string }) {
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold">Sales Knowledge for this project</h3>
-              <span className="text-xs text-neutral-500">
+              <span className="text-xs text-slate-500">
                 {filledCount}/{SECTIONS.length} sections filled
               </span>
             </div>
-            <p className="mt-1 text-sm text-neutral-600">
+            <p className="mt-1 text-sm text-slate-600">
               Fill out these 10 sections so the AI Mentor can answer trainee
               questions about this specific project. Each section saves as part
               of the project — open one, type, then click <b>Save</b> at the
@@ -245,34 +245,34 @@ export function SalesKnowledgeTab({ projectId }: { projectId: string }) {
               <button
                 type="button"
                 onClick={() => toggleSection(s.number)}
-                className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-neutral-50"
+                className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50"
               >
                 <span
                   className={cn(
                     'flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
                     filled
                       ? 'bg-brand-navy-600 text-white'
-                      : 'bg-neutral-100 text-neutral-500',
+                      : 'bg-slate-100 text-slate-500',
                   )}
                 >
                   {filled ? '✓' : s.number}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{s.title}</div>
-                  <div className="line-clamp-1 text-xs text-neutral-500">
+                  <div className="line-clamp-1 text-xs text-slate-500">
                     {s.description}
                   </div>
                 </div>
                 <ChevronDown
                   className={cn(
-                    'size-4 shrink-0 text-neutral-400 transition-transform',
+                    'size-4 shrink-0 text-slate-400 transition-transform',
                     isOpen && 'rotate-180',
                   )}
                 />
               </button>
               {isOpen && (
-                <div className="space-y-2 border-t border-neutral-200 bg-neutral-50/50 px-4 py-4">
-                  <Label htmlFor={`section-${s.key}`} className="text-sm text-neutral-700">
+                <div className="space-y-2 border-t border-slate-200 bg-slate-50/50 px-4 py-4">
+                  <Label htmlFor={`section-${s.key}`} className="text-sm text-slate-700">
                     {s.description}
                   </Label>
                   <Textarea
@@ -283,7 +283,7 @@ export function SalesKnowledgeTab({ projectId }: { projectId: string }) {
                     onChange={(e) => setField(s.key, e.target.value)}
                     className="font-mono text-xs"
                   />
-                  <p className="text-[11px] text-neutral-500">
+                  <p className="text-[11px] text-slate-500">
                     Tip: free-form — bullets, paragraphs, scripts all work. The
                     AI Mentor reads this as-is.
                   </p>
@@ -295,8 +295,8 @@ export function SalesKnowledgeTab({ projectId }: { projectId: string }) {
       </div>
 
       {/* Save bar — sticky bottom */}
-      <div className="bg-background sticky bottom-0 -mx-4 flex items-center justify-between border-t border-neutral-200 px-4 py-3">
-        <span className="text-xs text-neutral-500">
+      <div className="bg-background sticky bottom-0 -mx-4 flex items-center justify-between border-t border-slate-200 px-4 py-3">
+        <span className="text-xs text-slate-500">
           {dirty ? 'Unsaved changes' : 'All changes saved'}
         </span>
         <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>

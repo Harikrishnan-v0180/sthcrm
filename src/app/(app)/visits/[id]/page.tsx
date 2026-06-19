@@ -50,7 +50,7 @@ export default function VisitDetailPage() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -58,7 +58,7 @@ export default function VisitDetailPage() {
   if (!visit) {
     return (
       <div className="flex h-64 flex-col items-center justify-center text-center">
-        <p className="text-sm text-neutral-600">Visit not found.</p>
+        <p className="text-sm text-slate-600">Visit not found.</p>
       </div>
     );
   }
@@ -80,10 +80,10 @@ export default function VisitDetailPage() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-neutral-900">
+          <h1 className="font-display text-2xl font-semibold text-slate-900">
             Visit: {visit.leadName}
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">{visit.projectName}</p>
+          <p className="mt-1 text-sm text-slate-600">{visit.projectName}</p>
         </div>
         <Badge variant="outline" className={`text-sm ${statusCfg.className}`}>
           {statusCfg.label}
@@ -119,36 +119,36 @@ export default function VisitDetailPage() {
       {/* Info Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <InfoCard
-          icon={<Calendar className="size-4 text-neutral-500" />}
+          icon={<Calendar className="size-4 text-slate-500" />}
           label="Scheduled"
           value={formatVisitTime(visit.scheduledAt)}
         />
         <InfoCard
-          icon={<Clock className="size-4 text-neutral-500" />}
+          icon={<Clock className="size-4 text-slate-500" />}
           label="Duration"
           value={`${visit.durationMinutes} minutes`}
         />
         <InfoCard
-          icon={<User className="size-4 text-neutral-500" />}
+          icon={<User className="size-4 text-slate-500" />}
           label="Executive"
           value={visit.executiveName}
         />
         <InfoCard
-          icon={<Users className="size-4 text-neutral-500" />}
+          icon={<Users className="size-4 text-slate-500" />}
           label="Attendees Expected"
           value={visit.attendeesExpected?.toString() ?? '\u2014'}
         />
         {visit.transportRequired && (
           <InfoCard
-            icon={<MapPin className="size-4 text-neutral-500" />}
+            icon={<MapPin className="size-4 text-slate-500" />}
             label="Pickup Location"
             value={visit.pickupLocation ?? 'Transport required'}
           />
         )}
         {visit.internalNotes && (
-          <div className="col-span-full rounded-lg border border-neutral-200 bg-white p-4">
-            <p className="text-xs font-medium text-neutral-500 uppercase">Internal Notes</p>
-            <p className="mt-1 text-sm text-neutral-700">{visit.internalNotes}</p>
+          <div className="col-span-full rounded-lg border border-slate-200 bg-white p-4">
+            <p className="text-xs font-medium text-slate-500 uppercase">Internal Notes</p>
+            <p className="mt-1 text-sm text-slate-700">{visit.internalNotes}</p>
           </div>
         )}
       </div>
@@ -156,25 +156,25 @@ export default function VisitDetailPage() {
       {/* Completed info */}
       {visit.status === 'done' && (
         <div className="space-y-4">
-          <h2 className="text-lg font-medium text-neutral-900">Visit Outcome</h2>
+          <h2 className="text-lg font-medium text-slate-900">Visit Outcome</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {outcomeCfg && (
-              <div className="rounded-lg border border-neutral-200 bg-white p-4">
-                <p className="text-xs font-medium text-neutral-500 uppercase">Outcome</p>
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <p className="text-xs font-medium text-slate-500 uppercase">Outcome</p>
                 <Badge variant="outline" className={`mt-1 ${outcomeCfg.className}`}>
                   {outcomeCfg.label}
                 </Badge>
               </div>
             )}
-            <div className="rounded-lg border border-neutral-200 bg-white p-4">
-              <p className="text-xs font-medium text-neutral-500 uppercase">Attendees Actual</p>
-              <p className="mt-1 text-sm font-medium text-neutral-900">
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <p className="text-xs font-medium text-slate-500 uppercase">Attendees Actual</p>
+              <p className="mt-1 text-sm font-medium text-slate-900">
                 {visit.attendeesActual ?? '\u2014'}
               </p>
             </div>
             {visit.customerRating && (
-              <div className="rounded-lg border border-neutral-200 bg-white p-4">
-                <p className="text-xs font-medium text-neutral-500 uppercase">Customer Rating</p>
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <p className="text-xs font-medium text-slate-500 uppercase">Customer Rating</p>
                 <div className="mt-1 flex gap-0.5">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star
@@ -182,7 +182,7 @@ export default function VisitDetailPage() {
                       className={`size-4 ${
                         s <= visit.customerRating!
                           ? 'fill-brand-yellow-400 text-brand-yellow-400'
-                          : 'text-neutral-300'
+                          : 'text-slate-300'
                       }`}
                     />
                   ))}
@@ -190,14 +190,14 @@ export default function VisitDetailPage() {
               </div>
             )}
             {visit.customerFeedbackText && (
-              <div className="col-span-full rounded-lg border border-neutral-200 bg-white p-4">
-                <p className="text-xs font-medium text-neutral-500 uppercase">Customer Feedback</p>
-                <p className="mt-1 text-sm text-neutral-700">{visit.customerFeedbackText}</p>
+              <div className="col-span-full rounded-lg border border-slate-200 bg-white p-4">
+                <p className="text-xs font-medium text-slate-500 uppercase">Customer Feedback</p>
+                <p className="mt-1 text-sm text-slate-700">{visit.customerFeedbackText}</p>
               </div>
             )}
             {visit.nextAction && (
               <InfoCard
-                icon={<Calendar className="size-4 text-neutral-500" />}
+                icon={<Calendar className="size-4 text-slate-500" />}
                 label="Next Action"
                 value={`${visit.nextAction}${visit.nextActionDate ? ` (by ${visit.nextActionDate})` : ''}`}
               />
@@ -220,12 +220,12 @@ export default function VisitDetailPage() {
 
 function InfoCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4">
+    <div className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex items-center gap-2">
         {icon}
-        <p className="text-xs font-medium text-neutral-500 uppercase">{label}</p>
+        <p className="text-xs font-medium text-slate-500 uppercase">{label}</p>
       </div>
-      <p className="mt-1 text-sm font-medium text-neutral-900">{value}</p>
+      <p className="mt-1 text-sm font-medium text-slate-900">{value}</p>
     </div>
   );
 }

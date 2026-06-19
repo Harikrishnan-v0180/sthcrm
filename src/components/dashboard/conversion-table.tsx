@@ -41,20 +41,20 @@ export function ConversionTable({ data }: ConversionTableProps) {
   }
 
   if (data.length === 0) {
-    return <p className="py-6 text-center text-sm text-neutral-500">No data available</p>;
+    return <p className="py-6 text-center text-sm text-slate-500">No data available</p>;
   }
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="cursor-pointer select-none hover:bg-neutral-50 transition-colors duration-150" onClick={() => toggleSort('userName')}>
+          <TableHead className="cursor-pointer select-none hover:bg-slate-50 transition-colors duration-150" onClick={() => toggleSort('userName')}>
             <span className="inline-flex items-center gap-1">
               Executive <ArrowUpDown className="size-3" />
             </span>
           </TableHead>
           <TableHead
-            className="cursor-pointer text-right select-none hover:bg-neutral-50 transition-colors duration-150"
+            className="cursor-pointer text-right select-none hover:bg-slate-50 transition-colors duration-150"
             onClick={() => toggleSort('totalLeads')}
           >
             <span className="inline-flex items-center gap-1">
@@ -63,7 +63,7 @@ export function ConversionTable({ data }: ConversionTableProps) {
           </TableHead>
           <TableHead className="text-right">Booked</TableHead>
           <TableHead
-            className="cursor-pointer text-right select-none hover:bg-neutral-50 transition-colors duration-150"
+            className="cursor-pointer text-right select-none hover:bg-slate-50 transition-colors duration-150"
             onClick={() => toggleSort('conversionRate')}
           >
             <span className="inline-flex items-center gap-1">

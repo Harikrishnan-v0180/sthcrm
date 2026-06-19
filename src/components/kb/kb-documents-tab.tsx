@@ -55,7 +55,7 @@ export function KbDocumentsTab({ projectId, canManage }: KbDocumentsTabProps) {
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -63,7 +63,7 @@ export function KbDocumentsTab({ projectId, canManage }: KbDocumentsTabProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">
+        <h3 className="text-sm font-medium text-slate-700">
           Documents ({documents.length})
         </h3>
         {canManage && (
@@ -75,27 +75,27 @@ export function KbDocumentsTab({ projectId, canManage }: KbDocumentsTabProps) {
       </div>
 
       {documents.length === 0 ? (
-        <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <FileText className="mb-3 size-10 text-neutral-400" />
-          <p className="text-sm text-neutral-600">No documents uploaded yet.</p>
+        <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <FileText className="mb-3 size-10 text-slate-400" />
+          <p className="text-sm text-slate-600">No documents uploaded yet.</p>
           {canManage && (
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-slate-400">
               Upload brochures, pricing sheets, or FAQ documents.
             </p>
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-neutral-200">
+        <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 bg-neutral-50">
-                <th className="px-4 py-2.5 text-left font-medium text-neutral-600">File</th>
-                <th className="px-4 py-2.5 text-left font-medium text-neutral-600">Type</th>
-                <th className="px-4 py-2.5 text-left font-medium text-neutral-600">Size</th>
-                <th className="px-4 py-2.5 text-left font-medium text-neutral-600">Status</th>
-                <th className="px-4 py-2.5 text-left font-medium text-neutral-600">Chunks</th>
+              <tr className="border-b border-slate-200 bg-slate-50">
+                <th className="px-4 py-2.5 text-left font-medium text-slate-600">File</th>
+                <th className="px-4 py-2.5 text-left font-medium text-slate-600">Type</th>
+                <th className="px-4 py-2.5 text-left font-medium text-slate-600">Size</th>
+                <th className="px-4 py-2.5 text-left font-medium text-slate-600">Status</th>
+                <th className="px-4 py-2.5 text-left font-medium text-slate-600">Chunks</th>
                 {canManage && (
-                  <th className="px-4 py-2.5 text-right font-medium text-neutral-600">Actions</th>
+                  <th className="px-4 py-2.5 text-right font-medium text-slate-600">Actions</th>
                 )}
               </tr>
             </thead>
@@ -103,12 +103,12 @@ export function KbDocumentsTab({ projectId, canManage }: KbDocumentsTabProps) {
               {documents.map((doc: KbDocumentResponse) => {
                 const statusCfg = STATUS_CONFIG[doc.status];
                 return (
-                  <tr key={doc.id} className="border-b border-neutral-100 last:border-0">
-                    <td className="max-w-[200px] truncate px-4 py-3 font-medium text-neutral-900">
+                  <tr key={doc.id} className="border-b border-slate-100 last:border-0">
+                    <td className="max-w-[200px] truncate px-4 py-3 font-medium text-slate-900">
                       {doc.fileName}
                     </td>
-                    <td className="px-4 py-3 uppercase text-neutral-500">{doc.fileType}</td>
-                    <td className="px-4 py-3 text-neutral-500">{formatFileSize(doc.fileSizeBytes)}</td>
+                    <td className="px-4 py-3 uppercase text-slate-500">{doc.fileType}</td>
+                    <td className="px-4 py-3 text-slate-500">{formatFileSize(doc.fileSizeBytes)}</td>
                     <td className="px-4 py-3">
                       <Badge variant="outline" className={statusCfg.className}>
                         {statusCfg.label}
@@ -119,7 +119,7 @@ export function KbDocumentsTab({ projectId, canManage }: KbDocumentsTabProps) {
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-neutral-500">{doc.totalChunks ?? '-'}</td>
+                    <td className="px-4 py-3 text-slate-500">{doc.totalChunks ?? '-'}</td>
                     {canManage && (
                       <td className="px-4 py-3 text-right">
                         <Button

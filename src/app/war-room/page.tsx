@@ -71,7 +71,7 @@ export default function WarRoomPage() {
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="size-10 animate-spin rounded-full border-4 border-neutral-700 border-t-white" />
-          <p className="text-sm text-neutral-500">Loading War Room...</p>
+          <p className="text-sm text-slate-500">Loading War Room...</p>
         </div>
       </div>
     );

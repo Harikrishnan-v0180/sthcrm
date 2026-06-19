@@ -48,13 +48,13 @@ export default function ForgotPasswordPage() {
   if (submitted) {
     return (
       <>
-        <div className="bg-brand-red-50 mb-6 flex size-12 items-center justify-center rounded-full">
-          <Mail className="text-brand-red-600 size-6" />
+        <div className="bg-rose-50 mb-6 flex size-12 items-center justify-center rounded-full">
+          <Mail className="text-rose-600 size-6" />
         </div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           Check your email
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           If an account with that email exists, we&apos;ve sent a password reset link.
         </p>
         <Link href="/login" className="text-primary mt-6 inline-block text-sm font-medium">
@@ -69,22 +69,22 @@ export default function ForgotPasswordPage() {
       <div className="mb-8">
         <Link
           href="/login"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900"
+          className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="size-4" />
           Back to login
         </Link>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-900">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900">
           Forgot password?
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-2 text-sm text-slate-600">
           Enter your email and we&apos;ll send you a reset link
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email" className="text-[13px] font-medium text-neutral-700">
+          <Label htmlFor="email" className="text-[13px] font-medium text-slate-700">
             Email address
           </Label>
           <Input

@@ -27,6 +27,7 @@ import {
   Pencil,
   Archive,
   ArchiveRestore,
+  Mic,
 } from 'lucide-react';
 import {
   leadsApi,
@@ -72,6 +73,7 @@ import { LeadFormDrawer } from '@/components/leads/lead-form-drawer';
 import { ReassignDialog } from '@/components/leads/reassign-dialog';
 import { Breadcrumbs } from '@/components/shared/breadcrumbs';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { MeetingRecorder } from '@/components/leads/meeting-recorder';
 import { ScheduleVisitDrawer } from '@/components/visits/schedule-visit-drawer';
 import { VisitCard } from '@/components/visits/visit-card';
 import { VISIT_STATUS_CONFIG } from '@/components/visits/visit-config';
@@ -112,6 +114,7 @@ export default function LeadDetailPage() {
   const [kbChatOpen, setKbChatOpen] = useState(false);
   const [editDrawerOpen, setEditDrawerOpen] = useState(false);
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false);
+  const [meetingRecorderOpen, setMeetingRecorderOpen] = useState(false);
 
   // Fetch lead
   const { data: lead, isLoading } = useQuery({
@@ -252,7 +255,7 @@ export default function LeadDetailPage() {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -260,8 +263,8 @@ export default function LeadDetailPage() {
   if (!lead) {
     return (
       <div className="flex h-64 flex-col items-center justify-center text-center">
-        <Users className="mb-3 size-12 text-neutral-400" />
-        <h3 className="text-lg font-medium text-neutral-800">Lead not found</h3>
+        <Users className="mb-3 size-12 text-slate-400" />
+        <h3 className="text-lg font-medium text-slate-800">Lead not found</h3>
         <Button variant="secondary" className="mt-4" onClick={() => router.push('/leads')}>
           <ArrowLeft className="mr-2 size-4" />
           Back to Leads
@@ -288,10 +291,10 @@ export default function LeadDetailPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-semibold text-neutral-900">
+              <h1 className="font-display text-2xl font-semibold text-slate-900">
                 {lead.fullName}
               </h1>
-              <Badge variant="outline" className="bg-neutral-50 font-mono text-xs text-neutral-500">
+              <Badge variant="outline" className="bg-slate-50 font-mono text-xs text-slate-500">
                 {lead.displayId}
               </Badge>
               <Select value={lead.currentStage} onValueChange={handleStageChange}>
@@ -314,27 +317,27 @@ export default function LeadDetailPage() {
                 </Badge>
               )}
               {lead.score !== null && (
-                <Badge variant="outline" className="bg-neutral-50 text-neutral-600">
+                <Badge variant="outline" className="bg-slate-50 text-slate-600">
                   Score: {lead.score}
                 </Badge>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-neutral-600">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
               <button
                 onClick={() => copyToClipboard(lead.phone, 'Phone')}
-                className="flex items-center gap-1 hover:text-neutral-900"
+                className="flex items-center gap-1 hover:text-slate-900"
               >
                 <Phone className="size-3.5" />
                 {lead.phone}
-                <Copy className="size-3 text-neutral-400" />
+                <Copy className="size-3 text-slate-400" />
               </button>
               {lead.email && (
                 <button
                   onClick={() => copyToClipboard(lead.email!, 'Email')}
-                  className="flex items-center gap-1 hover:text-neutral-900"
+                  className="flex items-center gap-1 hover:text-slate-900"
                 >
                   {lead.email}
-                  <Copy className="size-3 text-neutral-400" />
+                  <Copy className="size-3 text-slate-400" />
                 </button>
               )}
               <span>Assigned to: {getUserName(lead.assignedToUserId)}</span>
@@ -350,7 +353,7 @@ export default function LeadDetailPage() {
             <Button
               variant="outline"
               size="sm"
-              className={lead.archivedAt ? '' : 'text-brand-red-600 hover:bg-brand-red-50'}
+              className={lead.archivedAt ? '' : 'text-rose-600 hover:bg-rose-50'}
               onClick={() => setArchiveConfirmOpen(true)}
             >
               {lead.archivedAt ? (
@@ -412,6 +415,10 @@ export default function LeadDetailPage() {
         <Button size="sm" onClick={() => setNoteDialogOpen(true)}>
           <StickyNote className="mr-1.5 size-4" />
           Add Note
+        </Button>
+        <Button size="sm" variant="outline" className="text-rose-600 hover:text-rose-700 hover:bg-rose-50" onClick={() => setMeetingRecorderOpen(true)}>
+          <Mic className="mr-1.5 size-4" />
+          Record MOM
         </Button>
       </div>
 
@@ -521,6 +528,12 @@ export default function LeadDetailPage() {
           projectId={lead.projectId}
         />
       )}
+      
+      <MeetingRecorder 
+        open={meetingRecorderOpen}
+        onOpenChange={setMeetingRecorderOpen}
+        leadId={leadId}
+      />
 
       <LeadFormDrawer
         open={editDrawerOpen}
@@ -568,7 +581,7 @@ function OverviewTab({
 
   return (
     <div className="space-y-4">
-      <div className="grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 rounded-lg border border-neutral-200 bg-white p-6">
+      <div className="grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 rounded-lg border border-slate-200 bg-white p-6">
         <OverviewField label="Project" value={getProjectName(lead.projectId)} />
         <OverviewField label="Source" value={lead.source ?? '\u2014'} />
         <OverviewField label="Budget Range" value={budgetRange} />
@@ -594,10 +607,10 @@ function OverviewTab({
 
       {lead.tags.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-neutral-500">Tags</p>
+          <p className="text-xs font-medium text-slate-500">Tags</p>
           <div className="flex flex-wrap gap-1.5">
             {lead.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="bg-neutral-50 text-neutral-600">
+              <Badge key={tag} variant="outline" className="bg-slate-50 text-slate-600">
                 {tag}
               </Badge>
             ))}
@@ -611,8 +624,8 @@ function OverviewTab({
 function OverviewField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-medium text-neutral-500">{label}</p>
-      <p className="mt-0.5 text-sm text-neutral-900">{value}</p>
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-0.5 text-sm text-slate-900">{value}</p>
     </div>
   );
 }
@@ -684,11 +697,11 @@ function TimelineEntryDetails({
       const from = getUserName(d.fromUserId as string | null);
       const to = getUserName(d.toUserId as string | null);
       return (
-        <div className="mt-1.5 rounded-md bg-blue-50/50 px-3 py-2 text-xs text-neutral-600">
+        <div className="mt-1.5 rounded-md bg-blue-50/50 px-3 py-2 text-xs text-slate-600">
           <span className="font-medium">{from}</span>
           <ArrowRightLeft className="mx-1.5 inline size-3 text-blue-500" />
           <span className="font-medium">{to}</span>
-          {d.reason != null && <p className="mt-1 text-neutral-500">Reason: {String(d.reason)}</p>}
+          {d.reason != null && <p className="mt-1 text-slate-500">Reason: {String(d.reason)}</p>}
         </div>
       );
     }
@@ -700,7 +713,7 @@ function TimelineEntryDetails({
       return (
         <div className="mt-1.5 flex items-center gap-2 text-xs">
           {prev && (
-            <Badge variant="outline" className="bg-neutral-50 text-neutral-500">
+            <Badge variant="outline" className="bg-slate-50 text-slate-500">
               {prev.replace(/_/g, ' ')}
             </Badge>
           )}
@@ -720,7 +733,7 @@ function TimelineEntryDetails({
       const disposition = d.disposition != null ? String(d.disposition) : null;
       if (!customerPhone && !durationSeconds && !disposition) return null;
       return (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
           {customerPhone && (
             <span className="flex items-center gap-1">
               <Phone className="size-3" />
@@ -747,7 +760,7 @@ function TimelineEntryDetails({
       const messageType = d.messageType != null ? String(d.messageType) : null;
       const waStatus = d.status != null ? String(d.status) : null;
       return (
-        <div className="mt-1.5 space-y-1 text-xs text-neutral-500">
+        <div className="mt-1.5 space-y-1 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             {messageType && (
               <Badge variant="outline" className="text-[10px]">
@@ -761,7 +774,7 @@ function TimelineEntryDetails({
             )}
           </div>
           {content && (
-            <p className="rounded-md bg-green-50/50 px-3 py-1.5 text-neutral-600">{content}</p>
+            <p className="rounded-md bg-green-50/50 px-3 py-1.5 text-slate-600">{content}</p>
           )}
         </div>
       );
@@ -771,7 +784,7 @@ function TimelineEntryDetails({
       const emailStatus = d.status != null ? String(d.status) : null;
       const toEmail = d.toEmail != null ? String(d.toEmail) : null;
       return (
-        <div className="mt-1.5 space-y-1 text-xs text-neutral-500">
+        <div className="mt-1.5 space-y-1 text-xs text-slate-500">
           {toEmail && <span>To: {toEmail}</span>}
           <div className="flex items-center gap-2">
             {emailStatus && (
@@ -814,8 +827,8 @@ function TimelineTab({
 
   if (timeline.length === 0) {
     return (
-      <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-        <p className="text-sm text-neutral-600">No timeline entries yet.</p>
+      <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+        <p className="text-sm text-slate-600">No timeline entries yet.</p>
       </div>
     );
   }
@@ -843,10 +856,10 @@ function TimelineTab({
     <div className="space-y-3">
       {/* Filter bar */}
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-neutral-700">
+        <p className="text-sm font-medium text-slate-700">
           {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}
           {activeFilters.size > 0 && (
-            <span className="ml-1 text-neutral-400">
+            <span className="ml-1 text-slate-400">
               (filtered from {timeline.length})
             </span>
           )}
@@ -873,8 +886,8 @@ function TimelineTab({
                 onClick={() => toggleFilter(type)}
                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? `${cfg?.bgColor ?? 'bg-neutral-100'} ${cfg?.textColor ?? 'text-neutral-700'} border-current`
-                    : 'border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50'
+                    ? `${cfg?.bgColor ?? 'bg-slate-100'} ${cfg?.textColor ?? 'text-slate-700'} border-current`
+                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                 }`}
               >
                 <Icon className="size-3" />
@@ -885,7 +898,7 @@ function TimelineTab({
           {activeFilters.size > 0 && (
             <button
               onClick={() => setActiveFilters(new Set())}
-              className="text-xs text-neutral-400 hover:text-neutral-600 px-2"
+              className="text-xs text-slate-400 hover:text-slate-600 px-2"
             >
               Clear
             </button>
@@ -894,7 +907,7 @@ function TimelineTab({
       )}
 
       {/* Timeline entries */}
-      <div className="relative ml-4 border-l-2 border-neutral-200 pl-6">
+      <div className="relative ml-4 border-l-2 border-slate-200 pl-6">
         {filtered.map((entry, idx) => {
           const cfg = TIMELINE_TYPE_CONFIG[entry.type];
           const Icon = cfg?.icon ?? ClipboardList;
@@ -910,7 +923,7 @@ function TimelineTab({
             <div key={idx} className="relative pb-5 last:pb-0">
               {/* Icon dot */}
               <div
-                className={`absolute top-0.5 -left-[33px] flex size-4 items-center justify-center rounded-full border-2 ${cfg?.dotColor ?? 'border-neutral-300 bg-white'}`}
+                className={`absolute top-0.5 -left-[33px] flex size-4 items-center justify-center rounded-full border-2 ${cfg?.dotColor ?? 'border-slate-300 bg-white'}`}
               >
                 <Icon className="size-2.5" />
               </div>
@@ -921,17 +934,17 @@ function TimelineTab({
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="outline"
-                        className={`text-[10px] px-1.5 py-0 ${cfg?.bgColor ?? 'bg-neutral-50'} ${cfg?.textColor ?? 'text-neutral-600'}`}
+                        className={`text-[10px] px-1.5 py-0 ${cfg?.bgColor ?? 'bg-slate-50'} ${cfg?.textColor ?? 'text-slate-600'}`}
                       >
                         {cfg?.label ?? entry.type}
                       </Badge>
-                      <span className="text-xs text-neutral-400">
+                      <span className="text-xs text-slate-400">
                         {formatDateTime(entry.timestamp)}
                       </span>
                     </div>
-                    <p className="text-sm text-neutral-800">{entry.description}</p>
+                    <p className="text-sm text-slate-800">{entry.description}</p>
                     {entry.actorUserId && (
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-slate-500">
                         by {getUserName(entry.actorUserId)}
                       </p>
                     )}
@@ -939,7 +952,7 @@ function TimelineTab({
                   {hasDetails && (
                     <button
                       onClick={() => setExpandedIdx(isExpanded ? null : idx)}
-                      className="shrink-0 rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
+                      className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                     >
                       {isExpanded ? (
                         <ChevronUp className="size-4" />
@@ -976,7 +989,7 @@ function NotesTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">Notes ({notes.length})</h3>
+        <h3 className="text-sm font-medium text-slate-700">Notes ({notes.length})</h3>
         <Button size="sm" variant="secondary" onClick={onAddNote}>
           <Plus className="mr-1.5 size-4" />
           Add Note
@@ -984,17 +997,17 @@ function NotesTab({
       </div>
 
       {notes.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <StickyNote className="mb-2 size-8 text-neutral-400" />
-          <p className="text-sm text-neutral-600">No notes yet. Add the first note.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <StickyNote className="mb-2 size-8 text-slate-400" />
+          <p className="text-sm text-slate-600">No notes yet. Add the first note.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {notes.map((note) => (
             <Card key={note.id} size="sm">
               <CardContent>
-                <p className="text-sm whitespace-pre-wrap text-neutral-800">{note.noteText}</p>
-                <div className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
+                <p className="text-sm whitespace-pre-wrap text-slate-800">{note.noteText}</p>
+                <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
                   <span>{getUserName(note.userId)}</span>
                   <span>&middot;</span>
                   <span>{formatDateTime(note.createdAt)}</span>
@@ -1055,7 +1068,7 @@ function RightRail({
           <div className="space-y-3">
             <MetaField label="Source" value={lead.source ?? '\u2014'} />
             <div>
-              <p className="text-xs font-medium text-neutral-500">Channel Partner</p>
+              <p className="text-xs font-medium text-slate-500">Channel Partner</p>
               <Select
                 value={lead.channelPartnerId ?? ''}
                 onValueChange={(val) => {
@@ -1102,8 +1115,8 @@ function RightRail({
 function MetaField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs text-neutral-500">{label}</p>
-      <p className="text-sm text-neutral-800">{value}</p>
+      <p className="text-xs text-slate-500">{label}</p>
+      <p className="text-sm text-slate-800">{value}</p>
     </div>
   );
 }
@@ -1127,7 +1140,7 @@ function VisitsTab({
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -1135,7 +1148,7 @@ function VisitsTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">Visits ({visits.length})</h3>
+        <h3 className="text-sm font-medium text-slate-700">Visits ({visits.length})</h3>
         <Button size="sm" variant="secondary" onClick={onSchedule}>
           <Plus className="mr-1.5 size-4" />
           Schedule Visit
@@ -1143,9 +1156,9 @@ function VisitsTab({
       </div>
 
       {visits.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <MapPin className="mb-2 size-8 text-neutral-400" />
-          <p className="text-sm text-neutral-600">No site visits yet.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <MapPin className="mb-2 size-8 text-slate-400" />
+          <p className="text-sm text-slate-600">No site visits yet.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1171,7 +1184,7 @@ function TasksTab({ leadId, onCreateTask }: { leadId: string; onCreateTask: () =
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -1179,7 +1192,7 @@ function TasksTab({ leadId, onCreateTask }: { leadId: string; onCreateTask: () =
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">Tasks ({tasks.length})</h3>
+        <h3 className="text-sm font-medium text-slate-700">Tasks ({tasks.length})</h3>
         <Button size="sm" variant="secondary" onClick={onCreateTask}>
           <Plus className="mr-1.5 size-4" />
           Create Task
@@ -1187,9 +1200,9 @@ function TasksTab({ leadId, onCreateTask }: { leadId: string; onCreateTask: () =
       </div>
 
       {tasks.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <ClipboardList className="mb-2 size-8 text-neutral-400" />
-          <p className="text-sm text-neutral-600">No tasks yet. Create the first task.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <ClipboardList className="mb-2 size-8 text-slate-400" />
+          <p className="text-sm text-slate-600">No tasks yet. Create the first task.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1228,7 +1241,7 @@ function CallsTab({ leadId, customerPhone }: { leadId: string; customerPhone: st
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -1236,7 +1249,7 @@ function CallsTab({ leadId, customerPhone }: { leadId: string; customerPhone: st
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">Calls ({calls.length})</h3>
+        <h3 className="text-sm font-medium text-slate-700">Calls ({calls.length})</h3>
         <Button variant="secondary" size="sm" onClick={() => setUploadDialogOpen(true)}>
           <Plus className="mr-1 size-4" />
           Upload Recording
@@ -1244,9 +1257,9 @@ function CallsTab({ leadId, customerPhone }: { leadId: string; customerPhone: st
       </div>
 
       {calls.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <Phone className="mb-2 size-8 text-neutral-400" />
-          <p className="text-sm text-neutral-600">No calls yet. Upload a recording or use the Call button.</p>
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <Phone className="mb-2 size-8 text-slate-400" />
+          <p className="text-sm text-slate-600">No calls yet. Upload a recording or use the Call button.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -1337,7 +1350,7 @@ function WhatsAppTab({
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -1345,7 +1358,7 @@ function WhatsAppTab({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">
+        <h3 className="text-sm font-medium text-slate-700">
           Messages ({messages.length})
         </h3>
         <Button size="sm" variant="ghost" onClick={() => setSendDialogOpen(true)}>
@@ -1354,13 +1367,13 @@ function WhatsAppTab({
         </Button>
       </div>
 
-      <div className="flex h-[420px] flex-col overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+      <div className="flex h-[420px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
         {/* Scrollable chat history */}
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <MessageCircle className="mb-2 size-8 text-neutral-400" />
-              <p className="text-sm text-neutral-600">
+              <MessageCircle className="mb-2 size-8 text-slate-400" />
+              <p className="text-sm text-slate-600">
                 No WhatsApp messages yet. Type below to start the conversation.
               </p>
             </div>
@@ -1374,7 +1387,7 @@ function WhatsAppTab({
         </div>
 
         {/* Inline composer */}
-        <div className="border-t border-neutral-200 bg-white p-2">
+        <div className="border-t border-slate-200 bg-white p-2">
           <div className="flex items-end gap-2">
             <textarea
               rows={1}
@@ -1382,7 +1395,7 @@ function WhatsAppTab({
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Type a message... (Enter to send, Shift+Enter for newline)"
-              className="focus:border-brand-red-500 focus:ring-brand-red-500/20 max-h-32 min-h-9 flex-1 resize-none rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+              className="focus:border-indigo-400 focus:ring-indigo-500/20 max-h-32 min-h-9 flex-1 resize-none rounded-md border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
             />
             <Button
               type="button"
@@ -1393,7 +1406,7 @@ function WhatsAppTab({
               <MessageCircle className="size-4" />
             </Button>
           </div>
-          <p className="mt-1 px-1 text-[10px] text-neutral-400">
+          <p className="mt-1 px-1 text-[10px] text-slate-400">
             Free-form messages require the customer to have messaged us in the last 24 hours.
             For cold outreach, use &ldquo;Send template&rdquo;.
           </p>
@@ -1429,7 +1442,7 @@ function EmailTab({
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
@@ -1437,7 +1450,7 @@ function EmailTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-neutral-700">
+        <h3 className="text-sm font-medium text-slate-700">
           Emails ({emails.length})
         </h3>
         <Button size="sm" variant="secondary" onClick={onSendEmail}>
@@ -1447,9 +1460,9 @@ function EmailTab({
       </div>
 
       {emails.length === 0 ? (
-        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-          <Mail className="mb-2 size-8 text-neutral-400" />
-          <p className="text-sm text-neutral-600">
+        <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+          <Mail className="mb-2 size-8 text-slate-400" />
+          <p className="text-sm text-slate-600">
             No emails sent yet. Send the first one.
           </p>
         </div>
@@ -1483,7 +1496,7 @@ function ScoreGauge({ score }: { score: number }) {
           fill="none"
           stroke="currentColor"
           strokeWidth="8"
-          className="text-neutral-100"
+          className="text-slate-100"
         />
         {/* Progress circle */}
         <circle
@@ -1496,12 +1509,12 @@ function ScoreGauge({ score }: { score: number }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          className="text-brand-red-600"
+          className="text-rose-600"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-lg font-semibold text-neutral-900">{score}</span>
-        <span className="text-[10px] text-neutral-500">/ 100</span>
+        <span className="text-lg font-semibold text-slate-900">{score}</span>
+        <span className="text-[10px] text-slate-500">/ 100</span>
       </div>
     </div>
   );

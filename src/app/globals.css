@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-bricolage);
+  --font-display: var(--font-outfit);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -62,7 +62,7 @@
   --color-brand-red-300: #f49ba2;
   --color-brand-red-400: #ec6470;
   --color-brand-red-500: #e22f3e;
-  --color-brand-red-600: #d51f2b;   /* ← brand */
+  --color-brand-red-600: #d51f2b; /* ← brand */
   --color-brand-red-700: #b21822;
   --color-brand-red-800: #93151c;
   --color-brand-red-900: #7a141b;
@@ -71,7 +71,7 @@
   --color-brand-yellow-100: #fdf9bb;
   --color-brand-yellow-200: #fcf38c;
   --color-brand-yellow-300: #f8eb52;
-  --color-brand-yellow-400: #f1e71a;  /* ← brand */
+  --color-brand-yellow-400: #f1e71a; /* ← brand */
   --color-brand-yellow-500: #d9cf18;
   --color-brand-yellow-600: #b8b016;
   --color-brand-yellow-700: #978f13;
@@ -84,7 +84,7 @@
   --color-brand-navy-300: #828aae;
   --color-brand-navy-400: #555e8b;
   --color-brand-navy-500: #353d6e;
-  --color-brand-navy-600: #252a57;   /* ← brand */
+  --color-brand-navy-600: #252a57; /* ← brand */
   --color-brand-navy-700: #1d2247;
   --color-brand-navy-800: #161a35;
   --color-brand-navy-900: #0f1226;
@@ -101,6 +101,7 @@
   --color-neutral-900: #1c1917;
 
   --color-success-50: #f0fdf4;
+  --color-100: #dcfce7;
   --color-success-600: #16a34a;
   --color-success-700: #15803d;
 
@@ -109,51 +110,108 @@
 
   --color-info-50: #eff6ff;
   --color-info-600: #2563eb;
+
+  /* ── Indigo scale (AI primary) ──────────────────────────── */
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-300: #a5b4fc;
+  --color-indigo-400: #818cf8;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-indigo-800: #3730a3;
+  --color-indigo-900: #312e81;
+
+  /* ── Violet scale (AI secondary) ───────────────────────── */
+  --color-violet-50: #f5f3ff;
+  --color-violet-100: #ede9fe;
+  --color-violet-200: #ddd6fe;
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
+  --color-violet-700: #6d28d9;
+
+  /* ── Slate scale (surfaces) ─────────────────────────────── */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  /* ── Emerald scale (success/positive) ───────────────────── */
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+
+  /* ── Amber scale (warm accent / achievement) ────────────── */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+
+  /* ── Rose scale (alert / hot) ───────────────────────────── */
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
 }
 
 :root {
   --radius: 0.5rem;
 
-  /* shadcn semantic tokens → STH-CRM design system
-   * Primary = brand red (#D51F2B). Destructive uses a darker shade so it
-   * reads as "danger" not "brand". Accent uses navy-50 so hover states feel
-   * premium rather than red-shaded. Ring lightens to red-200 for focus.
+  /* ── STH-CRM v2 Design System ────────────────────────────────────────
+   * AI-enterprise palette: indigo primary + clean slate surfaces.
+   * Brand red is preserved for destructive/danger only.
+   * Charts use a rich multi-color scale.
    */
-  --background: #fafaf9;
-  --foreground: #1c1917;
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #1c1917;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #d51f2b;
+  --popover-foreground: #0f172a;
+  --primary: #6366f1;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f4;
-  --secondary-foreground: #1c1917;
-  --muted: #f5f5f4;
-  --muted-foreground: #57534e;
-  --accent: #fdf2f3;
-  --accent-foreground: #93151c;
-  --destructive: #b21822;
-  --border: #e7e5e4;
-  --input: #d6d3d1;
-  --ring: #f9c8cc;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eef2ff;
+  --accent-foreground: #4338ca;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #818cf8;
 
-  /* Charts — primary red + premium navy + neutral + supporting accents */
-  --chart-1: #d51f2b;   /* brand red */
-  --chart-2: #252a57;   /* brand navy */
-  --chart-3: #57534e;   /* neutral grey */
-  --chart-4: #16a34a;   /* success green */
-  --chart-5: #f1e71a;   /* brand yellow */
+  /* Charts — indigo + violet + emerald + amber + rose */
+  --chart-1: #6366f1; /* indigo */
+  --chart-2: #8b5cf6; /* violet */
+  --chart-3: #10b981; /* emerald */
+  --chart-4: #f59e0b; /* amber */
+  --chart-5: #f43f5e; /* rose */
 
-  /* Sidebar — white with red active state (unchanged structurally) */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1c1917;
-  --sidebar-primary: #d51f2b;
+  /* Sidebar — premium deep navy (dark chrome) */
+  --sidebar: #0b1120;
+  --sidebar-foreground: #94a3b8;
+  --sidebar-primary: #6366f1;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fdf2f3;
-  --sidebar-accent-foreground: #93151c;
-  --sidebar-border: #e7e5e4;
-  --sidebar-ring: #f9c8cc;
+  --sidebar-accent: #1e2d4a;
+  --sidebar-accent-foreground: #e2e8f0;
+  --sidebar-border: #1e293b;
+  --sidebar-ring: #6366f1;
 }
 
 @layer base {
@@ -168,14 +226,24 @@
     scroll-behavior: smooth;
   }
 
-  /* Typography — Bricolage Grotesque for headings */
+  /* Typography — Outfit for display headings */
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-bricolage), serif;
-    letter-spacing: -0.02em;
+    font-family: var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    font-weight: 700;
   }
+}
+
+/* Hide scrollbar cross-browser */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 /* Respect reduced-motion preference */
@@ -200,7 +268,7 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #f5f5f4 25%, #e7e5e4 50%, #f5f5f4 75%);
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
 }
@@ -242,18 +310,19 @@
   left: 100%;
   top: 50%;
   transform: translateY(-50%);
-  margin-left: 8px;
-  padding: 4px 10px;
-  background: #292524;
-  color: #fff;
+  margin-left: 10px;
+  padding: 5px 10px;
+  background: #1e293b;
+  color: #e2e8f0;
   font-size: 12px;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: 8px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease;
   z-index: 50;
+  border: 1px solid #334155;
 }
 
 .css-tooltip:hover::after {
@@ -272,7 +341,9 @@
 
 /* Mentor chat — three-dot thinking indicator + blinking caret while text streams */
 @keyframes mentor-bounce {
-  0%, 60%, 100% {
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.4;
   }
@@ -292,10 +363,18 @@
 
 /* Aurora background — drifting color clouds for hero sections. */
 @keyframes aurora {
-  0%   { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(-10%, 10%) scale(1.15); }
-  66%  { transform: translate(10%, -8%) scale(0.95); }
-  100% { transform: translate(0, 0) scale(1); }
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-10%, 10%) scale(1.15);
+  }
+  66% {
+    transform: translate(10%, -8%) scale(0.95);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
 }
 
 .aurora-blob {
@@ -305,8 +384,12 @@
 
 /* Shiny text — metallic gradient sweep used on display headlines. */
 @keyframes shine {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .shiny-text {
@@ -315,7 +398,9 @@
 
 /* Border beam — glowing rim-light that travels around a card's perimeter. */
 @keyframes border-beam {
-  100% { offset-distance: 100%; }
+  100% {
+    offset-distance: 100%;
+  }
 }
 
 .animate-border-beam {
@@ -326,4 +411,3 @@
 .bg-gradient-radial {
   background-image: radial-gradient(circle, var(--tw-gradient-stops));
 }
-

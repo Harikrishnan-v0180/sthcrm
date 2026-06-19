@@ -9,10 +9,12 @@ import in.thebotcompany.sthcrm.auth.dto.UpdateProfileRequest;
 import in.thebotcompany.sthcrm.auth.dto.UpdateTeamRequest;
 import in.thebotcompany.sthcrm.auth.dto.UpdateUserRequest;
 import in.thebotcompany.sthcrm.auth.dto.UserResponse;
+import in.thebotcompany.sthcrm.auth.entity.SpeedAiConsentLog;
 import in.thebotcompany.sthcrm.auth.entity.Team;
 import in.thebotcompany.sthcrm.auth.entity.User;
 import in.thebotcompany.sthcrm.auth.entity.UserRole;
 import in.thebotcompany.sthcrm.auth.entity.UserStatus;
+import in.thebotcompany.sthcrm.auth.repo.SpeedAiConsentLogRepository;
 import in.thebotcompany.sthcrm.auth.repo.TeamRepository;
 import in.thebotcompany.sthcrm.auth.repo.UserRepository;
 import in.thebotcompany.sthcrm.common.tenant.TenantContextHolder;
@@ -22,7 +24,9 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -37,15 +41,21 @@ public class UserService {
   private final UserRepository userRepository;
   private final TeamRepository teamRepository;
   private final PasswordService passwordService;
+  private final SpeedAiConsentLogRepository consentLogRepository;
+  private final JwtService jwtService;
   private final SecureRandom random = new SecureRandom();
 
   public UserService(
       UserRepository userRepository,
       TeamRepository teamRepository,
-      PasswordService passwordService) {
+      PasswordService passwordService,
+      SpeedAiConsentLogRepository consentLogRepository,
+      JwtService jwtService) {
     this.userRepository = userRepository;
     this.teamRepository = teamRepository;
     this.passwordService = passwordService;
+    this.consentLogRepository = consentLogRepository;
+    this.jwtService = jwtService;
   }
 
   @Transactional(readOnly = true)
@@ -308,6 +318,46 @@ public class UserService {
     // this team_id stay intact; the team is just hidden from new assignments.
     team.setDeletedAt(java.time.Instant.now());
     teamRepository.save(team);
+  }
+
+  /**
+   * Records that the current user accepted the Speed AI data-processing
+   * disclosure notice (DPDPA 2023 §6). Fire-and-forget from the frontend;
+   * each acceptance creates one immutable row.
+   */
+  @Transactional
+  public void recordSpeedAiConsent(UUID userId, String ipAddress, String userAgent) {
+    UUID tenantId = TenantContextHolder.getTenantId();
+    User user =
+        userRepository
+            .findByIdAndTenantId(userId, tenantId)
+            .orElseThrow(() -> new AuthException("User not found"));
+
+    SpeedAiConsentLog log = new SpeedAiConsentLog();
+    log.setTenantId(tenantId);
+    log.setUserId(user.getId());
+    log.setIpAddress(ipAddress);
+    log.setUserAgent(userAgent);
+    consentLogRepository.save(log);
+  }
+
+  /**
+   * Generates a 365-day service JWT for the given PORTAL_SERVICE user.
+   * Only SUPER_ADMIN can call this. Put the returned token in
+   * CRM_SERVICE_TOKEN env var of the Next.js portal proxy.
+   */
+  @Transactional(readOnly = true)
+  public String generatePortalServiceToken(UUID userId) {
+    UUID tenantId = TenantContextHolder.getTenantId();
+    User user =
+        userRepository
+            .findByIdAndTenantId(userId, tenantId)
+            .orElseThrow(() -> new AuthException("User not found"));
+    if (user.getRole() != UserRole.PORTAL_SERVICE) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "User must have role PORTAL_SERVICE");
+    }
+    return jwtService.generatePortalServiceToken(user);
   }
 
   private String generateTemporaryPassword() {

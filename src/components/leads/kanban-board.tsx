@@ -129,15 +129,15 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
   if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+        <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
       </div>
     );
   }
 
   if (!kanban || kanban.columns.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-neutral-300 text-center">
-        <p className="text-sm text-neutral-600">No pipeline stages configured.</p>
+      <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 text-center">
+        <p className="text-sm text-slate-600">No pipeline stages configured.</p>
       </div>
     );
   }
@@ -153,7 +153,7 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
 
         <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}>
           {activeLead ? (
-            <div className="w-64 rotate-1 scale-[1.03] shadow-xl ring-1 ring-brand-red-300">
+            <div className="w-64 rotate-1 scale-[1.03] shadow-xl ring-1 ring-indigo-300">
               <KanbanLeadCardComponent lead={activeLead} />
             </div>
           ) : null}
@@ -207,16 +207,16 @@ function KanbanColumn({ column }: { column: KanbanColumnResponse }) {
     <div
       ref={setNodeRef}
       data-stage={column.stage}
-      className={`flex w-60 min-w-[240px] sm:w-64 sm:min-w-[256px] flex-shrink-0 flex-col rounded-lg border bg-neutral-50 transition-all duration-200 ${
+      className={`flex w-60 min-w-[240px] sm:w-64 sm:min-w-[256px] flex-shrink-0 flex-col rounded-lg border bg-slate-50 transition-all duration-200 ${
         isOver
-          ? 'border-brand-red-300 border-dashed bg-brand-red-50/40 scale-[1.01]'
-          : 'border-neutral-200'
+          ? 'border-rose-300 border-dashed bg-rose-50/40 scale-[1.01]'
+          : 'border-slate-200'
       }`}
     >
-      <div className="border-brand-red-600 border-b-2 px-3 py-2.5">
+      <div className="border-rose-600 border-b-2 px-3 py-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-neutral-900">{column.displayName}</h3>
-          <Badge variant="outline" className="bg-neutral-100 text-xs text-neutral-600">
+          <h3 className="text-sm font-medium text-slate-900">{column.displayName}</h3>
+          <Badge variant="outline" className="bg-slate-100 text-xs text-slate-600">
             {column.count}
           </Badge>
         </div>
@@ -224,7 +224,7 @@ function KanbanColumn({ column }: { column: KanbanColumnResponse }) {
 
       <div className="flex flex-1 flex-col gap-2 p-2">
         {column.leads.length === 0 ? (
-          <p className="py-8 text-center text-xs text-neutral-400">Drop leads here</p>
+          <p className="py-8 text-center text-xs text-slate-400">Drop leads here</p>
         ) : (
           column.leads.map((lead) => <KanbanLeadCardComponent key={lead.id} lead={lead} />)
         )}

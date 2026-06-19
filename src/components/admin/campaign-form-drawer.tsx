@@ -209,7 +209,7 @@ export function CampaignFormDrawer({
               </SelectContent>
             </Select>
             {isEdit && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-slate-500">
                 Source can't change — it would orphan already-routed lead attribution.
               </p>
             )}

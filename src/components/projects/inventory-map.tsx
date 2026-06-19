@@ -61,12 +61,12 @@ const STATUS_STYLE: Record<UnitStatus, { fill: string; ring: string; label: stri
     label: 'Registered',
   },
   blocked: {
-    fill: 'bg-neutral-200 text-neutral-700 border-neutral-300',
+    fill: 'bg-slate-200 text-slate-700 border-slate-300',
     ring: 'ring-neutral-500',
     label: 'Blocked',
   },
   cancelled: {
-    fill: 'bg-neutral-100 text-neutral-400 border-neutral-200 line-through',
+    fill: 'bg-slate-100 text-slate-400 border-slate-200 line-through',
     ring: 'ring-neutral-400',
     label: 'Cancelled',
   },
@@ -148,7 +148,7 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-600">
+      <div className="rounded-lg border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">
         Loading inventory…
       </div>
     );
@@ -156,10 +156,10 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
 
   if (!allUnits.length) {
     return (
-      <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-10 text-center">
-        <Grid3x3 className="mx-auto mb-2 size-6 text-neutral-400" />
-        <p className="text-sm font-medium text-neutral-900">No units yet</p>
-        <p className="mt-1 text-xs text-neutral-500">
+      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
+        <Grid3x3 className="mx-auto mb-2 size-6 text-slate-400" />
+        <p className="text-sm font-medium text-slate-900">No units yet</p>
+        <p className="mt-1 text-xs text-slate-500">
           Seed units on project creation, or upload a CSV.
         </p>
       </div>
@@ -169,16 +169,16 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
   return (
     <div className="flex flex-col gap-4">
       {/* Legend + live status counts */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs">
-        <span className="font-medium text-neutral-700">Legend:</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs">
+        <span className="font-medium text-slate-700">Legend:</span>
         {(Object.keys(STATUS_STYLE) as UnitStatus[]).map((k) => {
           const cfg = STATUS_STYLE[k];
           return (
             <span key={k} className="inline-flex items-center gap-1.5">
               <span className={cn('inline-block size-3 rounded border', cfg.fill)} />
-              <span className="text-neutral-600">
+              <span className="text-slate-600">
                 {cfg.label}
-                <span className="ml-1 font-mono text-neutral-400">{counts[k]}</span>
+                <span className="ml-1 font-mono text-slate-400">{counts[k]}</span>
               </span>
             </span>
           );
@@ -187,7 +187,7 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
 
       {/* Filter row */}
       <div className="flex flex-wrap items-center gap-2">
-        <FilterIcon className="size-3.5 text-neutral-400" />
+        <FilterIcon className="size-3.5 text-slate-400" />
         <Select
           value={typeFilter}
           onValueChange={(v) => setTypeFilter(!v || v === 'all' ? '' : v)}
@@ -239,17 +239,17 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
           </SelectContent>
         </Select>
 
-        <p className="ml-2 text-xs text-neutral-500">
+        <p className="ml-2 text-xs text-slate-500">
           Showing {ordered.length} of {allUnits.length}
         </p>
 
         {selection && selection.selectedIds.size > 0 && (
-          <p className="ml-auto text-xs font-medium text-neutral-900">
+          <p className="ml-auto text-xs font-medium text-slate-900">
             {selection.selectedIds.size} selected
             <button
               type="button"
               onClick={selection.onClear}
-              className="ml-2 text-neutral-500 underline-offset-2 hover:underline"
+              className="ml-2 text-slate-500 underline-offset-2 hover:underline"
             >
               Clear
             </button>
@@ -259,7 +259,7 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
 
       {/* Grid */}
       <div
-        className="grid gap-1.5 rounded-lg border border-neutral-200 bg-white p-3"
+        className="grid gap-1.5 rounded-lg border border-slate-200 bg-white p-3"
         style={{
           gridTemplateColumns: `repeat(${layoutCols}, minmax(0, 1fr))`,
         }}
@@ -292,7 +292,7 @@ export function InventoryMap({ project, onSelect, selection }: InventoryMapProps
       </div>
 
       {selection && (
-        <p className="text-[11px] text-neutral-500">
+        <p className="text-[11px] text-slate-500">
           Tip: ⇧/⌘-click a tile to multi-select for bulk actions.
         </p>
       )}

@@ -130,7 +130,7 @@ export function getNotificationConfig(type: string): NotificationTypeConfig {
       label: type,
       description: '',
       icon: ClipboardCheck,
-      color: 'text-neutral-600',
+      color: 'text-slate-600',
       getEntityUrl: () => '/notifications',
     }
   );

@@ -34,14 +34,14 @@ export function SkipTaskDialog({ task, isPending, onClose, onConfirm }: SkipTask
     <Dialog open={!!task} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <div className="bg-neutral-100 text-neutral-600 mx-auto mb-2 flex size-10 items-center justify-center rounded-full">
+          <div className="bg-slate-100 text-slate-600 mx-auto mb-2 flex size-10 items-center justify-center rounded-full">
             <SkipForward className="size-5" />
           </div>
           <DialogTitle className="text-center">Skip task</DialogTitle>
           <DialogDescription className="text-center">
             {task ? (
               <>
-                Skipping <span className="font-medium text-neutral-700">{task.title}</span>. A
+                Skipping <span className="font-medium text-slate-700">{task.title}</span>. A
                 short reason is required so the lead&rsquo;s timeline stays accurate.
               </>
             ) : null}
@@ -124,7 +124,7 @@ export function RescheduleTaskDialog({
             {task ? (
               <>
                 Pick a new time for{' '}
-                <span className="font-medium text-neutral-700">{task.title}</span>.
+                <span className="font-medium text-slate-700">{task.title}</span>.
               </>
             ) : null}
           </DialogDescription>

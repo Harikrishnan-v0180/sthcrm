@@ -39,11 +39,11 @@ import { AxiosError } from 'axios';
 const PAGE_SIZE = 50;
 
 const STATUS_CONFIG: Record<ProjectStatus, { label: string; className: string }> = {
-  planning: { label: 'Planning', className: 'bg-neutral-100 text-neutral-600' },
+  planning: { label: 'Planning', className: 'bg-slate-100 text-slate-600' },
   launched: { label: 'Launched', className: 'bg-info-50 text-info-600' },
   construction: { label: 'Construction', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
   ready_to_move: { label: 'Ready to Move', className: 'bg-success-50 text-success-700' },
-  completed: { label: 'Completed', className: 'bg-neutral-100 text-neutral-500' },
+  completed: { label: 'Completed', className: 'bg-slate-100 text-slate-500' },
 };
 
 function formatDate(dateStr: string | null): string {
@@ -160,8 +160,8 @@ export default function ProjectsPage() {
       {/* Page header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Projects</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">Manage real estate projects and inventory</p>
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Projects</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">Manage real estate projects and inventory</p>
         </div>
         <Button onClick={() => setFormOpen(true)} className="self-start sm:self-auto">
           <Plus className="mr-2 size-4" />
@@ -172,7 +172,7 @@ export default function ProjectsPage() {
       {/* Filters bar */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
           <Input
             type="search"
             placeholder="Search by name, code, or city"
@@ -218,13 +218,13 @@ export default function ProjectsPage() {
       {/* Projects table */}
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : projects.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center text-center">
-          <Building2 className="mb-3 size-12 text-neutral-400" />
-          <h3 className="text-lg font-medium text-neutral-800">No projects found</h3>
-          <p className="mt-1 max-w-xs text-sm text-neutral-600">
+          <Building2 className="mb-3 size-12 text-slate-400" />
+          <h3 className="text-lg font-medium text-slate-800">No projects found</h3>
+          <p className="mt-1 max-w-xs text-sm text-slate-600">
             {statusFilter
               ? 'Try adjusting your filters to find what you are looking for.'
               : 'Get started by adding your first project.'}
@@ -238,26 +238,26 @@ export default function ProjectsPage() {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border border-neutral-200 bg-white">
+          <div className="rounded-lg border border-slate-200 bg-white">
             <Table>
               <TableHeader>
-                <TableRow className="bg-neutral-50">
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableRow className="bg-slate-50">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Name
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Code
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     RERA
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     City
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Status
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Created
                   </TableHead>
                 </TableRow>
@@ -268,23 +268,23 @@ export default function ProjectsPage() {
                   return (
                     <TableRow
                       key={project.id}
-                      className="cursor-pointer border-b border-neutral-100 hover:bg-neutral-50"
+                      className="cursor-pointer border-b border-slate-100 hover:bg-slate-50"
                       onClick={() => router.push(`/admin/projects/${project.id}`)}
                     >
-                      <TableCell className="py-3 font-medium text-neutral-900">
+                      <TableCell className="py-3 font-medium text-slate-900">
                         {project.name}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">{project.code}</TableCell>
-                      <TableCell className="py-3 text-neutral-700">
+                      <TableCell className="py-3 text-slate-700">{project.code}</TableCell>
+                      <TableCell className="py-3 text-slate-700">
                         {project.reraNumber ?? '—'}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">{project.city ?? '—'}</TableCell>
+                      <TableCell className="py-3 text-slate-700">{project.city ?? '—'}</TableCell>
                       <TableCell className="py-3">
                         <Badge variant="outline" className={statusCfg?.className}>
                           {statusCfg?.label ?? project.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDate(project.createdAt)}
                       </TableCell>
                     </TableRow>
@@ -296,7 +296,7 @@ export default function ProjectsPage() {
 
           {/* Pagination */}
           <div className="flex items-center justify-between">
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-slate-600">
               Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalElements)} of{' '}
               {totalElements} projects
             </p>
@@ -310,7 +310,7 @@ export default function ProjectsPage() {
                 <ChevronLeft className="mr-1 size-4" />
                 Previous
               </Button>
-              <span className="text-sm text-neutral-600">
+              <span className="text-sm text-slate-600">
                 Page {page + 1} of {totalPages}
               </span>
               <Button
@@ -334,9 +334,9 @@ export default function ProjectsPage() {
         items={archivedProjects}
         renderItem={(p) => (
           <>
-            <p className="truncate text-sm font-medium text-neutral-900">{p.name}</p>
-            <p className="mt-0.5 truncate text-xs text-neutral-500">{p.code}</p>
-            {p.city && <p className="mt-1 text-xs text-neutral-400">{p.city}</p>}
+            <p className="truncate text-sm font-medium text-slate-900">{p.name}</p>
+            <p className="mt-0.5 truncate text-xs text-slate-500">{p.code}</p>
+            {p.city && <p className="mt-1 text-xs text-slate-400">{p.city}</p>}
           </>
         )}
         onItemClick={(p) => router.push(`/admin/projects/${p.id}`)}

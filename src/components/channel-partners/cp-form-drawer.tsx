@@ -274,7 +274,7 @@ export function CPFormDrawer({ open, onOpenChange, editData }: CPFormDrawerProps
               <Label htmlFor="notes">Notes</Label>
               <textarea
                 id="notes"
-                className="focus:border-brand-red-500 focus:ring-brand-red-500/20 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:ring-2 focus:outline-none"
+                className="focus:border-indigo-400 focus:ring-indigo-500/20 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:ring-2 focus:outline-none"
                 rows={2}
                 placeholder="Internal notes..."
                 {...form.register('notes')}

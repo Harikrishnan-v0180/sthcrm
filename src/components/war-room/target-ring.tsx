@@ -18,7 +18,7 @@ export function TargetRing({ monthlyBookings, monthlyTarget, targetProgress }: T
           : 'text-red-500';
 
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-neutral-800 bg-neutral-900 px-6 py-8">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-neutral-800 bg-slate-900 px-6 py-8">
       <svg width="160" height="160" viewBox="0 0 160 160">
         {/* Background circle */}
         <circle
@@ -28,7 +28,7 @@ export function TargetRing({ monthlyBookings, monthlyTarget, targetProgress }: T
           fill="none"
           stroke="currentColor"
           strokeWidth="10"
-          className="text-neutral-800"
+          className="text-slate-800"
         />
         {/* Progress arc */}
         <circle
@@ -64,7 +64,7 @@ export function TargetRing({ monthlyBookings, monthlyTarget, targetProgress }: T
           {monthlyBookings}/{monthlyTarget}
         </text>
       </svg>
-      <span className="text-sm font-medium text-neutral-400">Monthly Target</span>
+      <span className="text-sm font-medium text-slate-400">Monthly Target</span>
     </div>
   );
 }

@@ -400,7 +400,7 @@ public class MentorTools {
       case "get_leaderboard" -> getLeaderboard(input);
       case "get_pipeline_summary" -> getPipelineSummary();
       case "get_pipeline_velocity" -> getPipelineVelocity();
-      case "get_team_dashboard" -> dashboardService.manager();
+      case "get_team_dashboard" -> dashboardService.manager(null, null);
       case "get_executive_dashboard" -> getExecutiveDashboard(input, currentUserId);
       case "search_users" -> searchUsers(input);
       case "search_kb" -> searchKb(input, currentUserId);

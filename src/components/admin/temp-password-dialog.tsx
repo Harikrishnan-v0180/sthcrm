@@ -54,10 +54,10 @@ export function TempPasswordDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-4">
-          <div className="text-xs uppercase tracking-wide text-neutral-500">Temporary password</div>
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <div className="text-xs uppercase tracking-wide text-slate-500">Temporary password</div>
           <div className="mt-2 flex items-center justify-between gap-3">
-            <code className="font-mono text-lg font-semibold text-neutral-900 select-all">
+            <code className="font-mono text-lg font-semibold text-slate-900 select-all">
               {reveal ? temporaryPassword : '•'.repeat(temporaryPassword.length)}
             </code>
             <div className="flex items-center gap-1">
@@ -85,7 +85,7 @@ export function TempPasswordDialog({
           </div>
         </div>
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-slate-500">
           For security, this password is shown only once and is not stored in plain text. If lost,
           you can issue a new one by resetting the user.
         </p>

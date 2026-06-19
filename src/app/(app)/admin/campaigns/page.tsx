@@ -44,7 +44,7 @@ const PAGE_SIZE = 50;
 const CAMPAIGN_STATUS_CONFIG: Record<CampaignStatus, { label: string; className: string }> = {
   active: { label: 'Active', className: 'bg-success-50 text-success-700' },
   paused: { label: 'Paused', className: 'bg-brand-yellow-100 text-brand-yellow-700' },
-  completed: { label: 'Completed', className: 'bg-neutral-100 text-neutral-500' },
+  completed: { label: 'Completed', className: 'bg-slate-100 text-slate-500' },
 };
 
 function formatDate(dateStr: string | null): string {
@@ -146,8 +146,8 @@ export default function CampaignsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold text-neutral-900 sm:text-2xl">Campaigns</h1>
-          <p className="mt-1 hidden text-sm text-neutral-600 sm:block">
+          <h1 className="font-display text-xl font-semibold text-slate-900 sm:text-2xl">Campaigns</h1>
+          <p className="mt-1 hidden text-sm text-slate-600 sm:block">
             Manage marketing campaigns and track performance
           </p>
         </div>
@@ -208,13 +208,13 @@ export default function CampaignsPage() {
 
       {isLoading ? (
         <div className="flex h-64 items-center justify-center">
-          <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
+          <div className="size-6 animate-spin rounded-full border-2 border-slate-300 border-t-neutral-900" />
         </div>
       ) : campaigns.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center text-center">
-          <Megaphone className="mb-3 size-12 text-neutral-400" />
-          <h3 className="text-lg font-medium text-neutral-800">No campaigns found</h3>
-          <p className="mt-1 max-w-xs text-sm text-neutral-600">
+          <Megaphone className="mb-3 size-12 text-slate-400" />
+          <h3 className="text-lg font-medium text-slate-800">No campaigns found</h3>
+          <p className="mt-1 max-w-xs text-sm text-slate-600">
             {hasAnyFilter
               ? 'Try adjusting your filters to find what you are looking for.'
               : 'Get started by creating your first campaign.'}
@@ -228,29 +228,29 @@ export default function CampaignsPage() {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border border-neutral-200 bg-white">
+          <div className="rounded-lg border border-slate-200 bg-white">
             <Table>
               <TableHeader>
-                <TableRow className="bg-neutral-50">
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                <TableRow className="bg-slate-50">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Name
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Source
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Status
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Start Date
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     End Date
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Budget
                   </TableHead>
-                  <TableHead className="text-xs font-medium tracking-wide text-neutral-600 uppercase">
+                  <TableHead className="text-xs font-medium tracking-wide text-slate-600 uppercase">
                     Target Leads
                   </TableHead>
                   <TableHead className="w-12" />
@@ -260,30 +260,30 @@ export default function CampaignsPage() {
                 {campaigns.map((c: CampaignResponse) => {
                   const statusCfg = CAMPAIGN_STATUS_CONFIG[c.status];
                   return (
-                    <TableRow key={c.id} className="border-b border-neutral-100">
-                      <TableCell className="py-3 font-medium text-neutral-900">{c.name}</TableCell>
-                      <TableCell className="py-3 text-neutral-700">{c.sourceName}</TableCell>
+                    <TableRow key={c.id} className="border-b border-slate-100">
+                      <TableCell className="py-3 font-medium text-slate-900">{c.name}</TableCell>
+                      <TableCell className="py-3 text-slate-700">{c.sourceName}</TableCell>
                       <TableCell className="py-3">
                         <Badge variant="outline" className={statusCfg?.className}>
                           {statusCfg?.label ?? c.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDate(c.startDate)}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-500">
+                      <TableCell className="py-3 text-slate-500">
                         {formatDate(c.endDate)}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">
+                      <TableCell className="py-3 text-slate-700">
                         {formatBudget(c.budget)}
                       </TableCell>
-                      <TableCell className="py-3 text-neutral-700">
+                      <TableCell className="py-3 text-slate-700">
                         {c.targetLeadCount ?? '\u2014'}
                       </TableCell>
                       <TableCell className="py-3">
                         <DropdownMenu>
-                          <DropdownMenuTrigger className="flex size-8 items-center justify-center rounded-md hover:bg-neutral-100">
-                            <MoreHorizontal className="size-4 text-neutral-500" />
+                          <DropdownMenuTrigger className="flex size-8 items-center justify-center rounded-md hover:bg-slate-100">
+                            <MoreHorizontal className="size-4 text-slate-500" />
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => setEditingCampaign(c)}>
@@ -302,7 +302,7 @@ export default function CampaignsPage() {
 
           {totalPages > 1 && (
             <div className="flex items-center justify-between">
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-slate-600">
                 Showing {page * PAGE_SIZE + 1}
                 {'\u2013'}
                 {Math.min((page + 1) * PAGE_SIZE, totalElements)} of {totalElements} campaigns
@@ -317,7 +317,7 @@ export default function CampaignsPage() {
                   <ChevronLeft className="mr-1 size-4" />
                   Previous
                 </Button>
-                <span className="text-sm text-neutral-600">
+                <span className="text-sm text-slate-600">
                   Page {page + 1} of {totalPages}
                 </span>
                 <Button

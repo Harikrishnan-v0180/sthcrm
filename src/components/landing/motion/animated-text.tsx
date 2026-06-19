@@ -9,51 +9,15 @@ interface AnimatedTextProps {
   delay?: number;
 }
 
-const container = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0,
-    },
-  },
-};
-
-const child = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: 'spring' as const,
-      damping: 12,
-      stiffness: 100,
-    },
-  },
-};
-
 export function AnimatedText({ text, className, delay = 0 }: AnimatedTextProps) {
-  const words = text.split(' ');
-
   return (
     <motion.h1
-      className={cn('flex flex-wrap justify-center gap-x-2', className)}
-      variants={{
-        hidden: { opacity: 0 },
-        visible: {
-          opacity: 1,
-          transition: { staggerChildren: 0.08, delayChildren: delay },
-        },
-      }}
-      initial="hidden"
-      animate="visible"
+      className={cn(className)}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
-      {words.map((word, index) => (
-        <motion.span key={index} variants={child} className="inline-block">
-          {word}
-        </motion.span>
-      ))}
+      {text}
     </motion.h1>
   );
 }

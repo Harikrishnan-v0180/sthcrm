@@ -218,4 +218,18 @@ public class LeadController {
       @PathVariable UUID id, @AuthenticationPrincipal UUID currentUserId) {
     return ResponseEntity.ok(leadService.getScoreHistory(id, currentUserId));
   }
+
+  @org.springframework.web.bind.annotation.DeleteMapping("/{id}/erase")
+  @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'SALES_HEAD')")
+  @Operation(
+      summary = "Right to erasure — zero out PII (DPDPA 2023 §17)",
+      description =
+          "Irreversible. Replaces full_name, phone, email, alt_phone with placeholder"
+              + " values and sets erased_at. The lead row is retained for pipeline"
+              + " history and stage analytics. Cannot be undone.")
+  public ResponseEntity<Void> eraseLead(
+      @PathVariable UUID id, @AuthenticationPrincipal UUID currentUserId) {
+    leadService.eraseLead(id, currentUserId);
+    return ResponseEntity.noContent().build();
+  }
 }

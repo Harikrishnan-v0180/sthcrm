@@ -87,8 +87,8 @@ export function DispositionDialog({
                   onClick={() => setSelected(opt.value)}
                   className={`rounded-md border px-3 py-2 text-sm transition-colors ${
                     selected === opt.value
-                      ? 'border-neutral-900 bg-neutral-900 text-white'
-                      : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
+                      ? 'border-neutral-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                   }`}
                 >
                   {opt.label}

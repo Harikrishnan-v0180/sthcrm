@@ -206,11 +206,11 @@ export default function CallsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-2xl font-semibold text-neutral-900">
-            <Phone className="text-brand-red-600 size-6" />
+          <h1 className="font-display flex items-center gap-2 text-2xl font-semibold text-slate-900">
+            <Phone className="text-rose-600 size-6" />
             Calls
           </h1>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-slate-600">
             Dial any contact — leads, channel partners, or team. Every call is
             logged and recorded.
           </p>
@@ -245,11 +245,11 @@ export default function CallsPage() {
       {/* Body: two-column */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         {/* ── Left: contact list ─────────────────────────────────── */}
-        <section className="flex h-[640px] flex-col rounded-lg border border-neutral-200 bg-white lg:col-span-3">
+        <section className="flex h-[640px] flex-col rounded-lg border border-slate-200 bg-white lg:col-span-3">
           {/* Filter strip */}
-          <div className="border-b border-neutral-200 p-3">
+          <div className="border-b border-slate-200 p-3">
             <div className="relative mb-3">
-              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
               <Input
                 type="search"
                 placeholder="Search by name, phone, or company…"
@@ -273,12 +273,12 @@ export default function CallsPage() {
           <div className="min-h-0 flex-1 overflow-y-auto">
             {isInitialLoading ? (
               <div className="flex h-64 items-center justify-center">
-                <Loader2 className="size-6 animate-spin text-neutral-400" />
+                <Loader2 className="size-6 animate-spin text-slate-400" />
               </div>
             ) : contacts.length === 0 ? (
               <div className="flex h-64 flex-col items-center justify-center text-center">
-                <UsersIcon className="mb-3 size-10 text-neutral-300" />
-                <p className="text-sm font-medium text-neutral-700">
+                <UsersIcon className="mb-3 size-10 text-slate-300" />
+                <p className="text-sm font-medium text-slate-700">
                   No contacts match this search.
                 </p>
                 {search && (
@@ -305,11 +305,11 @@ export default function CallsPage() {
                   return (
                     <li
                       key={contact.id}
-                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-neutral-50"
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50"
                     >
                       <div
                         className={cn(
-                          'flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100',
+                          'flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100',
                           contact.type === 'lead' && 'bg-blue-50',
                           contact.type === 'channel_partner' && 'bg-amber-50',
                           contact.type === 'user' && 'bg-emerald-50',
@@ -334,14 +334,14 @@ export default function CallsPage() {
                         }}
                       >
                         <div className="flex items-center gap-2">
-                          <p className="truncate text-sm font-medium text-neutral-900">
+                          <p className="truncate text-sm font-medium text-slate-900">
                             {contact.name}
                           </p>
                           <Badge variant="outline" className={cn('text-[10px]', badge.className)}>
                             {badge.label}
                           </Badge>
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-neutral-500">
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
                           {formatPhone(contact.phone)} &middot; {contact.subtitle}
                         </p>
                       </button>
@@ -364,29 +364,29 @@ export default function CallsPage() {
             )}
           </div>
 
-          <div className="border-t border-neutral-200 px-4 py-2 text-xs text-neutral-500">
+          <div className="border-t border-slate-200 px-4 py-2 text-xs text-slate-500">
             {contacts.length} contact{contacts.length === 1 ? '' : 's'}
           </div>
         </section>
 
         {/* ── Right: recent calls ─────────────────────────────────── */}
-        <section className="flex h-[640px] flex-col rounded-lg border border-neutral-200 bg-white lg:col-span-2">
-          <div className="border-b border-neutral-200 px-4 py-3">
-            <h2 className="text-sm font-semibold text-neutral-900">Recent calls</h2>
-            <p className="mt-0.5 text-xs text-neutral-500">
+        <section className="flex h-[640px] flex-col rounded-lg border border-slate-200 bg-white lg:col-span-2">
+          <div className="border-b border-slate-200 px-4 py-3">
+            <h2 className="text-sm font-semibold text-slate-900">Recent calls</h2>
+            <p className="mt-0.5 text-xs text-slate-500">
               Refreshes every 8 seconds. Tap a recording to play.
             </p>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             {callsLoading && recentCalls.length === 0 ? (
               <div className="flex h-32 items-center justify-center">
-                <Loader2 className="size-5 animate-spin text-neutral-400" />
+                <Loader2 className="size-5 animate-spin text-slate-400" />
               </div>
             ) : recentCalls.length === 0 ? (
               <div className="flex h-32 flex-col items-center justify-center text-center">
-                <Phone className="mb-2 size-8 text-neutral-300" />
-                <p className="text-sm font-medium text-neutral-700">No calls yet</p>
-                <p className="mt-1 text-xs text-neutral-500">
+                <Phone className="mb-2 size-8 text-slate-300" />
+                <p className="text-sm font-medium text-slate-700">No calls yet</p>
+                <p className="mt-1 text-xs text-slate-500">
                   Click <span className="font-medium">Call</span> on any contact to start.
                 </p>
               </div>
@@ -409,18 +409,18 @@ function RecentCallRow({ call }: { call: CallLogResponse }) {
   const badge = call.contactType ? CONTACT_TYPE_BADGE[call.contactType] : null;
 
   return (
-    <div className="rounded-md border border-neutral-200 bg-white">
+    <div className="rounded-md border border-slate-200 bg-white">
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-medium text-neutral-900">{displayName}</p>
+            <p className="truncate text-sm font-medium text-slate-900">{displayName}</p>
             {badge && (
               <Badge variant="outline" className={cn('text-[10px]', badge.className)}>
                 {badge.label}
               </Badge>
             )}
           </div>
-          <p className="mt-0.5 truncate text-xs text-neutral-500">
+          <p className="mt-0.5 truncate text-xs text-slate-500">
             {formatPhone(call.customerPhone)} &middot; {formatRelative(call.initiatedAt)}
           </p>
         </div>
@@ -434,12 +434,12 @@ function RecentCallRow({ call }: { call: CallLogResponse }) {
 
 function CallStatusBadge({ status }: { status: CallLogResponse['status'] }) {
   const config: Record<string, string> = {
-    initiated: 'border-neutral-300 bg-neutral-50 text-neutral-600',
+    initiated: 'border-slate-300 bg-slate-50 text-slate-600',
     ringing: 'border-amber-300 bg-amber-50 text-amber-700',
     connected: 'border-green-300 bg-green-50 text-green-700',
     completed: 'border-emerald-300 bg-emerald-50 text-emerald-700',
     busy: 'border-orange-300 bg-orange-50 text-orange-700',
-    no_answer: 'border-neutral-300 bg-neutral-50 text-neutral-600',
+    no_answer: 'border-slate-300 bg-slate-50 text-slate-600',
     failed: 'border-red-300 bg-red-50 text-red-700',
     not_connected: 'border-red-300 bg-red-50 text-red-700',
   };

@@ -17,7 +17,7 @@ export function StreakDisplay({ streaks }: StreakDisplayProps) {
   if (streaks.length === 0) {
     return (
       <Card>
-        <CardContent className="py-8 text-center text-sm text-neutral-500">
+        <CardContent className="py-8 text-center text-sm text-slate-500">
           No streak data yet. Start meeting your daily quotas!
         </CardContent>
       </Card>
@@ -37,9 +37,9 @@ export function StreakDisplay({ streaks }: StreakDisplayProps) {
         return (
           <Card key={streak.streakType}>
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-sm font-medium text-neutral-700">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium text-slate-700">
                 <Icon
-                  className={`size-4 ${isActive ? 'text-orange-500' : 'text-neutral-400'}`}
+                  className={`size-4 ${isActive ? 'text-orange-500' : 'text-slate-400'}`}
                 />
                 {config.label}
               </CardTitle>
@@ -48,17 +48,17 @@ export function StreakDisplay({ streaks }: StreakDisplayProps) {
               <div className="flex items-baseline gap-2">
                 <span
                   className={`text-3xl font-bold ${
-                    isActive ? 'text-orange-600' : 'text-neutral-400'
+                    isActive ? 'text-orange-600' : 'text-slate-400'
                   }`}
                 >
                   {streak.currentCount}
                 </span>
-                <span className="text-sm text-neutral-500">
+                <span className="text-sm text-slate-500">
                   day{streak.currentCount !== 1 ? 's' : ''}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-neutral-500">
+              <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Best: {streak.longestCount} days</span>
                 <span>Quota: {streak.dailyQuota}/day</span>
               </div>
@@ -71,7 +71,7 @@ export function StreakDisplay({ streaks }: StreakDisplayProps) {
                     className={`size-3 rounded-full ${
                       i < streak.currentCount
                         ? 'bg-orange-500'
-                        : 'bg-neutral-200'
+                        : 'bg-slate-200'
                     }`}
                   />
                 ))}

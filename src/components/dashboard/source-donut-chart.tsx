@@ -13,11 +13,11 @@ interface SourceDonutChartProps {
 
 export function SourceDonutChart({ data }: SourceDonutChartProps) {
   if (data.length === 0) {
-    return <p className="py-12 text-center text-sm text-neutral-500">No source data available</p>;
+    return <p className="py-12 text-center text-sm text-slate-500">No source data available</p>;
   }
 
   return (
-    <ResponsiveContainer width="100%" height={300}>
+    <ResponsiveContainer minHeight={1} width="99%" height={300}>
       <PieChart>
         <Pie
           data={data}
@@ -46,7 +46,7 @@ export function SourceDonutChart({ data }: SourceDonutChartProps) {
           verticalAlign="bottom"
           iconType="circle"
           iconSize={8}
-          formatter={(value) => <span className="text-xs text-neutral-600">{value}</span>}
+          formatter={(value) => <span className="text-xs text-slate-600">{value}</span>}
         />
       </PieChart>
     </ResponsiveContainer>
