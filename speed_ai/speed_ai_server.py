@@ -38,6 +38,10 @@ from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, WebS
 from fastapi.middleware.cors import CORSMiddleware
 from jose import JWTError
 from jose import jwt as jose_jwt
+import fastrtc
+import pydub
+import numpy as np
+from scipy.io import wavfile
 from openai import AsyncOpenAI
 
 load_dotenv()
@@ -74,6 +78,8 @@ JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
 WRITE_RATE_LIMIT: int = int(os.getenv("WRITE_RATE_LIMIT", "30"))  # max writes per user per minute
 WRITE_RATE_WINDOW: int = 60  # seconds
 AUDIT_LOG_PATH: Path = Path(os.getenv("AUDIT_LOG_PATH", "./speed_ai_audit.jsonl"))
+SARVAM_API_KEY: str | None = os.getenv("SARVAM_API_KEY")
+SARVAM_STT_URL: str = "https://api.sarvam.ai/speech-to-text"
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -81,10 +87,16 @@ AUDIT_LOG_PATH: Path = Path(os.getenv("AUDIT_LOG_PATH", "./speed_ai_audit.jsonl"
 _ws_lock: asyncio.Lock
 _active_websockets: set[WebSocket] = set()
 _jwt_store: dict[WebSocket, tuple[str, str]] = {}  # ws → (token, user_id)
+_webrtc_sessions: dict[str, dict] = {}  # webrtc_id → {"jwt": str, "ws": WebSocket, "messages": list}
 _write_rate: dict[str, deque] = defaultdict(deque)  # user_id → timestamps
 llm: AsyncOpenAI
 ollama_llm: AsyncOpenAI
 OLLAMA_MODEL = "llama3.1:8b"
+
+# OpenWakeWord — loaded once at startup, shared across all WebSocket sessions
+_oww_model = None
+OWW_THRESHOLD: float = float(os.getenv("OWW_THRESHOLD", "0.5"))
+OWW_MODEL_PATH: str = os.getenv("OWW_MODEL_PATH", "")  # path to custom hey_speed.onnx; empty → built-in
 
 async def _chat_completion_with_fallback(**kwargs):
     try:
@@ -96,14 +108,31 @@ async def _chat_completion_with_fallback(**kwargs):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global _ws_lock, llm, ollama_llm
+    global _ws_lock, llm, ollama_llm, _oww_model
     _ws_lock = asyncio.Lock()
     llm = AsyncOpenAI(api_key=LLM_API_KEY, base_url=LLM_BASE_URL, max_retries=2, timeout=120.0)
     ollama_llm = AsyncOpenAI(api_key="ollama", base_url="http://localhost:11434/v1", max_retries=0)
     anthropic_status = "configured" if ANTHROPIC_API_KEY else "NOT SET — write/analysis fall back to Groq 70b"
+
+    # Load OpenWakeWord model — custom hey_speed.onnx if provided, else built-in hey_jarvis
+    try:
+        import openwakeword
+        from openwakeword.model import Model as OWWModel
+        if OWW_MODEL_PATH and Path(OWW_MODEL_PATH).exists():
+            _oww_model = OWWModel(wakeword_models=[OWW_MODEL_PATH], inference_framework="onnx")
+            log.info("OpenWakeWord: loaded custom model from %s", OWW_MODEL_PATH)
+        else:
+            openwakeword.utils.download_models()
+            _oww_model = OWWModel(wakeword_models=["hey_jarvis"], inference_framework="onnx")
+            log.info("OpenWakeWord: loaded built-in hey_jarvis model (swap OWW_MODEL_PATH for hey_speed.onnx)")
+    except Exception as e:
+        log.warning("OpenWakeWord not available — wake word detection disabled: %s", e)
+        _oww_model = None
+
     log.info(
-        "Speed AI v3.2 — supervisor=%s  read=%s  write=%s  analysis=%s  anthropic=%s",
+        "Speed AI v3.2 — supervisor=%s  read=%s  write=%s  analysis=%s  anthropic=%s  oww=%s",
         FAST_MODEL, SMART_MODEL, WRITE_MODEL, ANALYSIS_MODEL, anthropic_status,
+        "loaded" if _oww_model else "disabled",
     )
     yield
     log.info("Speed AI shutting down.")
@@ -123,6 +152,40 @@ app.add_middleware(
 # that coroutine automatically get the correct user's JWT and ID.
 _ctx_jwt: ContextVar[str] = ContextVar("_ctx_jwt", default="")
 _ctx_user_id: ContextVar[str] = ContextVar("_ctx_user_id", default="unknown")
+
+
+async def _transcribe_audio(audio_bytes: bytes, filename: str = "audio.wav", mime: str = "audio/wav") -> str:
+    """Transcribe audio via Sarvam AI (en-IN + Hinglish), falling back to Groq Whisper."""
+    # Try Sarvam AI first — best for Indian English / Hinglish
+    if SARVAM_API_KEY:
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.post(
+                    SARVAM_STT_URL,
+                    headers={"api-subscription-key": SARVAM_API_KEY},
+                    files={"file": (filename, audio_bytes, mime)},
+                    data={"language_code": "en-IN", "model": "saarika:v2"},
+                )
+                if resp.status_code == 200:
+                    result = resp.json()
+                    transcript = result.get("transcript") or result.get("text") or ""
+                    if transcript.strip():
+                        log.info("[STT] Sarvam: %d chars", len(transcript))
+                        return transcript
+                else:
+                    log.warning("[STT] Sarvam %d: %s", resp.status_code, resp.text[:200])
+        except Exception as e:
+            log.warning("[STT] Sarvam failed, falling back to Whisper: %s", e)
+
+    # Fallback: Groq Whisper
+    result = await llm.audio.transcriptions.create(
+        model="whisper-large-v3-turbo",
+        file=(filename, audio_bytes, mime),
+        response_format="text",
+    )
+    transcript = result if isinstance(result, str) else getattr(result, "text", "")
+    log.info("[STT] Whisper fallback: %d chars", len(transcript))
+    return transcript
 
 
 def _first_jwt() -> str | None:
@@ -1043,15 +1106,9 @@ async def process_meeting(
     log.info(f"Processing meeting audio: {file.filename} ({len(file_bytes)} bytes)")
     
     try:
-        # 1. Transcribe via Groq Whisper
-        transcription = await llm.audio.transcriptions.create(
-            file=(file.filename, file_bytes),
-            model="whisper-large-v3-turbo",
-            response_format="json"
-        )
-        transcript = transcription.text
+        transcript = await _transcribe_audio(file_bytes, file.filename or "meeting.webm", "audio/webm")
     except Exception as e:
-        log.error(f"Whisper Transcription Failed: {e}")
+        log.error(f"Transcription Failed: {e}")
         raise HTTPException(status_code=500, detail="Transcription failed")
 
     # 2. Extract MOM — Haiku for reliable structured JSON output
@@ -1100,39 +1157,94 @@ async def websocket_endpoint(websocket: WebSocket):
     async with _ws_lock:
         _active_websockets.add(websocket)
 
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-    
+    # Session state
+    messages = [SystemMessage(content=SYSTEM_PROMPT)]
+    _ws_token = None
+    _user_id = None
+    webrtc_mode = False
     last_command = ""
     import time
     last_command_time = 0
 
+    # Per-connection OWW buffer: accumulate PCM chunks until we have 1280 samples (80ms @16kHz)
+    _oww_pcm_buf = bytearray()
+    OWW_CHUNK_SAMPLES = 1280  # 80ms @ 16kHz int16 = 2560 bytes
+
     try:
         while True:
-            data = await websocket.receive_text()
+            raw = await websocket.receive()
+
+            # ── Binary frame: PCM audio from browser for OWW wake-word detection ──
+            if raw.get("bytes"):
+                pcm_chunk = raw["bytes"]
+                if _oww_model is not None and _ws_token:
+                    _oww_pcm_buf.extend(pcm_chunk)
+                    while len(_oww_pcm_buf) >= OWW_CHUNK_SAMPLES * 2:
+                        frame = bytes(_oww_pcm_buf[:OWW_CHUNK_SAMPLES * 2])
+                        _oww_pcm_buf = _oww_pcm_buf[OWW_CHUNK_SAMPLES * 2:]
+                        samples = np.frombuffer(frame, dtype=np.int16).astype(np.float32) / 32768.0
+                        try:
+                            prediction = _oww_model.predict(samples)
+                            scores = prediction if isinstance(prediction, dict) else {}
+                            if any(v >= OWW_THRESHOLD for v in scores.values()):
+                                log.info("[OWW] Wake word detected — scores: %s", scores)
+                                await websocket.send_json({"type": "wake_detected"})
+                                _oww_pcm_buf.clear()
+                        except Exception as oww_err:
+                            log.debug("[OWW] predict error: %s", oww_err)
+                continue
+
+            if not raw.get("text"):
+                continue
             try:
-                msg = json.loads(data)
+                data = json.loads(raw["text"])
             except Exception:
                 continue
 
-            if msg.get("type") == "auth":
-                raw_token = msg.get("token", "")
+            if data.get("type") == "init":
+                _ws_token = data.get("token", "")
                 try:
-                    uid = _verify_jwt(f"Bearer {raw_token}")
-                    _jwt_store[websocket] = (raw_token, uid)
-                    log.info("Client authenticated: userId=%s", uid)
-                except HTTPException:
-                    await websocket.send_json({"type": "status", "status": "offline"})
-                    await websocket.close(code=4001)
+                    _user_id = _verify_jwt(f"Bearer {_ws_token}")
+                except Exception as e:
+                    await websocket.send_json({"type": "error", "message": "Invalid token."})
+                    await websocket.close()
                     return
+                _jwt_store[websocket] = (_ws_token, _user_id)
+                await websocket.send_json({"type": "status", "status": "asleep"})
+                continue
+                
+            elif data.get("type") == "init_webrtc":
+                _ws_token = data.get("token", "")
+                try:
+                    _user_id = _verify_jwt(f"Bearer {_ws_token}")
+                except Exception as e:
+                    await websocket.send_json({"type": "error", "message": "Invalid token."})
+                    await websocket.close()
+                    return
+                _jwt_store[websocket] = (_ws_token, _user_id)
+                webrtc_mode = True
+                _webrtc_sessions[data.get("webrtc_id", "")] = {
+                    "jwt": _ws_token,
+                    "ws": websocket,
+                    "messages": messages
+                }
+                await websocket.send_json({"type": "status", "status": "asleep"})
                 continue
 
-            if msg.get("type") == "morning_brief":
+            if not _ws_token:
+                continue
+
+            if webrtc_mode:
+                continue
+
+            if data["type"] == "audio":
+                # Handle direct audio payloads if necessary, otherwise treat as voice_command
+                pass
+
+            if data.get("type") == "morning_brief":
                 # Bypass LLM — directly call morning brief tool and speak result
-                if websocket not in _jwt_store:
-                    continue
-                _ws_token, _ws_user = _jwt_store[websocket]
                 _ctx_jwt.set(_ws_token)
-                _ctx_user_id.set(_ws_user)
+                _ctx_user_id.set(_user_id)
                 try:
                     brief_data = json.loads(await tool_get_morning_brief())
                     overdue = brief_data.get("tasksDueToday", 0)
@@ -1145,13 +1257,14 @@ async def websocket_endpoint(websocket: WebSocket):
                     if hot: parts.append(f"{hot} hot leads need follow-up")
                     if visits: parts.append(f"{visits} site visits scheduled")
                     brief_text = greeting + (" " + ", and ".join(parts) + "." if parts else " Have a great day.")
-                    import urllib.parse
-                    url = f"http://translate.google.com/translate_tts?ie=UTF-8&client=dict-chrome-ex&tl=en&q={urllib.parse.quote(brief_text)}"
                     await websocket.send_json({"type": "status", "status": "speaking"})
-                    async with httpx.AsyncClient() as client:
-                        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True)
-                        if resp.status_code == 200:
-                            await websocket.send_json({"type": "audio", "data": base64.b64encode(resp.content).decode()})
+                    communicate = edge_tts.Communicate(brief_text, "en-IN-NeerjaNeural")
+                    audio_chunks: list[bytes] = []
+                    async for chunk in communicate.stream():
+                        if chunk["type"] == "audio":
+                            audio_chunks.append(chunk["data"])
+                    if audio_chunks:
+                        await websocket.send_json({"type": "audio", "data": base64.b64encode(b"".join(audio_chunks)).decode()})
                     await websocket.send_json({"type": "audio_end"})
                     await websocket.send_json({"type": "status", "status": "asleep"})
                 except Exception as e:
@@ -1159,20 +1272,14 @@ async def websocket_endpoint(websocket: WebSocket):
                     await websocket.send_json({"type": "status", "status": "asleep"})
                 continue
 
-            if msg.get("type") != "voice_command":
-                continue
-
-            # Guard: require auth before processing any command
-            if websocket not in _jwt_store:
-                await websocket.send_json({"type": "status", "status": "offline"})
+            if data.get("type") != "voice_command":
                 continue
 
             # Bind this WebSocket's credentials to the current coroutine context
-            _ws_token, _ws_user = _jwt_store[websocket]
             _ctx_jwt.set(_ws_token)
-            _ctx_user_id.set(_ws_user)
+            _ctx_user_id.set(_user_id)
 
-            user_text = msg.get("text", "").strip()
+            user_text = data.get("text", "").strip()
             if not user_text:
                 continue
                 
@@ -1224,29 +1331,29 @@ async def websocket_endpoint(websocket: WebSocket):
 
                 await websocket.send_json({"type": "status", "status": "speaking"})
 
-                import urllib.parse
-                url = f"http://translate.google.com/translate_tts?ie=UTF-8&client=dict-chrome-ex&tl=en&q={urllib.parse.quote(spoken_text)}"
-
-                async with httpx.AsyncClient() as client:
-                    resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True)
-                    if resp.status_code == 200:
-                        await websocket.send_json({"type": "audio", "data": base64.b64encode(resp.content).decode()})
-                    else:
-                        raise Exception(f"Google TTS Failed: {resp.status_code}")
+                communicate = edge_tts.Communicate(spoken_text, "en-IN-NeerjaNeural")
+                audio_chunks: list[bytes] = []
+                async for chunk in communicate.stream():
+                    if chunk["type"] == "audio":
+                        audio_chunks.append(chunk["data"])
+                if not audio_chunks:
+                    raise Exception("edge-tts produced no audio")
+                audio_bytes = b"".join(audio_chunks)
+                await websocket.send_json({"type": "audio", "data": base64.b64encode(audio_bytes).decode()})
 
                 await websocket.send_json({"type": "audio_end"})
                 await websocket.send_json({"type": "status", "status": "asleep"})
 
             except Exception as e:
                 log.error("LLM/TTS error: %s", e)
-                # Fallback error audio
                 try:
-                    import urllib.parse
-                    url = f"http://translate.google.com/translate_tts?ie=UTF-8&client=dict-chrome-ex&tl=en&q={urllib.parse.quote('Sorry, I am having trouble connecting to the audio server.')}"
-                    async with httpx.AsyncClient() as client:
-                        resp = await client.get(url, headers={"User-Agent": "Mozilla/5.0"}, follow_redirects=True)
-                        if resp.status_code == 200:
-                            await websocket.send_json({"type": "audio", "data": base64.b64encode(resp.content).decode()})
+                    communicate = edge_tts.Communicate("Sorry, I am having trouble right now. Please try again.", "en-IN-NeerjaNeural")
+                    audio_chunks = []
+                    async for chunk in communicate.stream():
+                        if chunk["type"] == "audio":
+                            audio_chunks.append(chunk["data"])
+                    if audio_chunks:
+                        await websocket.send_json({"type": "audio", "data": base64.b64encode(b"".join(audio_chunks)).decode()})
                 except Exception:
                     pass
                 finally:
@@ -1259,6 +1366,97 @@ async def websocket_endpoint(websocket: WebSocket):
         entry = _jwt_store.pop(websocket, None)
         if entry:
             _write_rate.pop(entry[1], None)  # evict rate bucket on disconnect
+            
+        for wid, session in list(_webrtc_sessions.items()):
+            if session.get("ws") == websocket:
+                _webrtc_sessions.pop(wid, None)
+
+# ── FastRTC WebRTC Handler ────────────────────────────────────────────────────
+async def rtc_audio_handler(audio: tuple[int, np.ndarray], rtc: fastrtc.utils.WebRTCData):
+    webrtc_id = rtc.webrtc_id
+    session = _webrtc_sessions.get(webrtc_id)
+    if not session:
+        return
+
+    jwt_token = session["jwt"]
+    ws = session["ws"]
+    messages = session["messages"]
+
+    sample_rate, audio_data = audio
+    import io
+    buf = io.BytesIO()
+    wavfile.write(buf, sample_rate, audio_data)
+    buf.seek(0)
+    audio_bytes = buf.read()
+    
+    try:
+        user_text = await _transcribe_audio(audio_bytes, "audio.wav", "audio/wav")
+    except Exception as e:
+        log.error("Transcription failed in FastRTC: %s", e)
+        return
+
+    if not user_text.strip():
+        return
+
+    try:
+        await ws.send_json({"type": "text", "content": f"**You:** {user_text}\n\n"})
+    except Exception:
+        pass
+    
+    messages.append(HumanMessage(content=user_text))
+    _ctx_jwt.set(jwt_token)
+
+    try:
+        final_state = await speed_graph.ainvoke({"messages": messages, "canvas_actions": [], "jwt_token": jwt_token})
+        session["messages"] = final_state["messages"]
+        
+        for action in final_state.get("canvas_actions", []):
+            try:
+                await ws.send_json(action)
+            except Exception:
+                pass
+                
+        full_response = session["messages"][-1].content.strip()
+        spoken_text = _extract_spoken(full_response)
+        
+        try:
+            await ws.send_json({"type": "text", "content": full_response})
+        except Exception:
+            pass
+
+        if spoken_text:
+            try:
+                await ws.send_json({"type": "status", "status": "speaking"})
+            except Exception:
+                pass
+                
+            communicate = edge_tts.Communicate(spoken_text, "en-IN-NeerjaNeural")
+            mp3_chunks: list[bytes] = []
+            async for chunk in communicate.stream():
+                if chunk["type"] == "audio":
+                    mp3_chunks.append(chunk["data"])
+            if mp3_chunks:
+                segment = pydub.AudioSegment.from_file(io.BytesIO(b"".join(mp3_chunks)), format="mp3")
+                samples = np.array(segment.get_array_of_samples())
+                if segment.channels == 2:
+                    samples = samples.reshape((-1, 2))
+                yield (segment.frame_rate, samples)
+                
+            try:
+                await ws.send_json({"type": "status", "status": "asleep"})
+            except Exception:
+                pass
+                
+    except Exception as e:
+        log.error("LLM Error in FastRTC: %s", e)
+        try:
+            await ws.send_json({"type": "status", "status": "asleep"})
+        except Exception:
+            pass
+
+fastrtc_stream = fastrtc.Stream(fastrtc.ReplyOnPause(rtc_audio_handler), modality="audio", mode="send-receive")
+fastrtc_stream.mount(app)
+
 
 
 # ── MOM (Minutes of Meeting) ──────────────────────────────────────────────────
@@ -1365,15 +1563,8 @@ async def generate_mom(
         if len(audio_bytes) > MAX_UPLOAD_BYTES:
             raise HTTPException(status_code=413, detail="Audio file exceeds 25 MB limit.")
         try:
-            # Strip codec params from content-type — Groq uses only the base type for format detection
             raw_ct = (audio.content_type or "audio/webm").split(";")[0].strip()
-            result = await llm.audio.transcriptions.create(
-                model="whisper-large-v3",
-                file=(audio.filename or "recording.webm", audio_bytes, raw_ct),
-                response_format="text",
-                language=lang_code,
-            )
-            transcript = result if isinstance(result, str) else getattr(result, "text", "")
+            transcript = await _transcribe_audio(audio_bytes, audio.filename or "recording.webm", raw_ct)
             log.info("Transcribed %d chars in lang=%s", len(transcript or ""), lang_code)
         except Exception as e:
             log.error("Whisper transcription error: %s", e)
@@ -1787,14 +1978,11 @@ async def mentor_websocket_endpoint(websocket: WebSocket):
                         tmp_path = tmp.name
                         
                     with open(tmp_path, "rb") as audio_file:
-                        transcription = await llm.audio.transcriptions.create(
-                            file=audio_file,
-                            model="whisper-large-v3-turbo",
-                            response_format="json"
-                        )
+                        webm_bytes = audio_file.read()
                     os.unlink(tmp_path)
-                    
-                    user_text = transcription.text
+                    transcription_text = await _transcribe_audio(webm_bytes, "audio.webm", "audio/webm")
+
+                    user_text = transcription_text
                     log.info(f"Mentor heard: {user_text}")
                     
                     if not user_text.strip():

@@ -60,3 +60,59 @@ services:
         condition: service_started
       rabbitmq:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      # Relative URL — nginx routes /api/* to backend, so no host needed
+      - NEXT_PUBLIC_API_URL=
+      - NEXT_PUBLIC_APP_NAME=STH-CRM
+      - NEXT_PUBLIC_APP_URL=http://localhost
+      - NEXT_PUBLIC_SPEED_AI_WS_URL=ws://localhost/speed-ws/ws
+      # Server-side only — resolved inside Docker network
+      - CRM_API_URL=http://backend:8080/api/v1
+      - CRM_SERVICE_TOKEN=${CRM_SERVICE_TOKEN:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  speed_ai:
+    build:
+      context: ./speed_ai
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - CRM_API_URL=http://backend:8080/api/v1
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - JWT_SECRET=${JWT_SECRET:-local-development-secret-key-that-is-at-least-256-bits-long-change-me}
+      - ALLOWED_ORIGIN=http://localhost
+      - SPEED_PORT=8000
+      - MAX_HISTORY_TURNS=20
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+      - speed_ai

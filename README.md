@@ -57,26 +57,17 @@ You'll need credentials provisioned by an admin — ask Tharun. Phone-number + p
 
 ## What's in this folder
 
-```
-src/
-├── app/                    # Next.js 16 App Router pages
-│   ├── (auth)/            # login, OTP, forgot-password, change-password
-│   ├── (app)/             # post-login app: dashboard, leads, pipeline, visits,
-│   │                       #   tasks, calls, whatsapp, mentor, leaderboard,
-│   │                       #   reports, war-room, profile, notifications, admin
-│   ├── (landing)/         # public marketing landing
-│   └── layout.tsx
-├── components/
-│   ├── ui/                # shadcn/ui primitives (Button, Badge, Input, etc.)
-│   ├── shared/            # sidebar, app shell, common widgets
-│   ├── leads/, visits/, dashboard/, mentor/, whatsapp/, ...
-│   └── landing/           # landing-page-specific (motion primitives, etc.)
-├── lib/
-│   ├── api/client.ts      # axios client with auth interceptor + token refresh
-│   ├── api/types.ts       # hand-maintained TypeScript types (mirrors backend DTOs)
-│   ├── store/auth-store.ts # Zustand auth state
-│   └── utils.ts           # cn() + genId() helpers
-└── test/setup.ts          # Vitest + jest-dom config
+```text
+sth-crm-web/
+├── frontend/               # Next.js 16 App Router web client
+│   ├── src/                # React components, pages, hooks
+│   ├── public/             # Static assets
+│   └── package.json        # Frontend dependencies
+├── backend/                # Spring Boot Java backend
+├── speed_ai/               # Python FastAPI AI service
+├── docker/                 # Infrastructure and Nginx configs
+├── docs/                   # Project documentation
+└── scripts/                # Standalone utilities (e.g. seed.mjs)
 ```
 
 ## Tech stack
