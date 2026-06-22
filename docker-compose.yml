@@ -71,8 +71,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
     environment:
       - NODE_ENV=production
       # Relative URL — nginx routes /api/* to backend, so no host needed
@@ -99,9 +97,12 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
       - JWT_SECRET=${JWT_SECRET:-local-development-secret-key-that-is-at-least-256-bits-long-change-me}
+      # JJWT auto-selects HS512 for keys >= 64 bytes; must match here
+      - JWT_ALGORITHM=HS512
       - ALLOWED_ORIGIN=http://localhost
       - SPEED_PORT=8000
       - MAX_HISTORY_TURNS=20
+      - OWW_MODEL_PATH=/app/hey_speed.onnx
     depends_on:
       backend:
         condition: service_healthy

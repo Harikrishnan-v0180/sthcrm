@@ -921,7 +921,6 @@ function LeadsReportCard() {
 
 function SimpleReportCard({
   title,
-  description: _description,
   icon: Icon,
   filename,
   fetchFn,
@@ -970,7 +969,6 @@ function SimpleReportCard({
 
 function DateRangeReportCard({
   title,
-  description: _description,
   icon: Icon,
   filename,
   fetchFn,

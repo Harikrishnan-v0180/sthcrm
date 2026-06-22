@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
-  ArrowLeft,
   Radio,
   Copy,
   RefreshCw,
@@ -89,7 +88,6 @@ function extractErrorMessage(error: unknown): string {
 
 export default function SourceDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const sourceId = params.id as string;
 

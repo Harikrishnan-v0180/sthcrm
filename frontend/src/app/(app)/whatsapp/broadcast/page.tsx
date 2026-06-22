@@ -280,13 +280,13 @@ function Composer() {
     selectedTemplate.bodyText.trim().endsWith('(synced from AiSensy)');
 
   // Minimum schedulable time = 1 minute from now, formatted for datetime-local
-  const minScheduleAt = useMemo(() => {
+  const [minScheduleAt] = useState(() => {
     const d = new Date(Date.now() + 60_000);
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
       d.getHours(),
     )}:${pad(d.getMinutes())}`;
-  }, []);
+  });
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr,420px]">
@@ -531,7 +531,7 @@ function Composer() {
             />
             <p className="text-[11px] text-slate-500">
               Leave empty for text-only templates. AiSensy rejects the send with
-              "Media URL Missing" if the template was approved with a media header
+              &quot;Media URL Missing&quot; if the template was approved with a media header
               and this is blank.
             </p>
           </div>
@@ -655,7 +655,7 @@ function Composer() {
               {sendMode === 'schedule' && scheduleAt
                 ? ` at ${new Date(scheduleAt).toLocaleString('en-IN')}`
                 : ' immediately'}
-              . Opted-out leads skip automatically. There's no undo.
+               . Opted-out leads skip automatically. There&apos;s no undo.
             </DialogDescription>
           </DialogHeader>
           <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">

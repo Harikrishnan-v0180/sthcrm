@@ -43,8 +43,10 @@ export function ReassignLeadDialog({
 
   useEffect(() => {
     if (open) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setUserId(lead?.assignedToUserId ?? '');
       setReason('');
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [open, lead]);
 

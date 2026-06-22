@@ -55,7 +55,6 @@ import type {
   CallDisposition,
   WhatsAppMessageResponse,
   EmailResponse,
-  LeadScoreResponse,
 } from '@/lib/api/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -76,7 +75,6 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { MeetingRecorder } from '@/components/leads/meeting-recorder';
 import { ScheduleVisitDrawer } from '@/components/visits/schedule-visit-drawer';
 import { VisitCard } from '@/components/visits/visit-card';
-import { VISIT_STATUS_CONFIG } from '@/components/visits/visit-config';
 import { TaskCard } from '@/components/tasks/task-card';
 import { CreateTaskDrawer } from '@/components/tasks/create-task-drawer';
 import { CompleteTaskDrawer } from '@/components/tasks/complete-task-drawer';
@@ -1125,11 +1123,9 @@ function MetaField({ label, value }: { label: string; value: string }) {
 
 function VisitsTab({
   leadId,
-  projectId,
   onSchedule,
 }: {
   leadId: string;
-  projectId: string | null;
   onSchedule: () => void;
 }) {
   const { data: visits = [], isLoading } = useQuery({
@@ -1427,11 +1423,9 @@ function WhatsAppTab({
 
 function EmailTab({
   leadId,
-  leadEmail,
   onSendEmail,
 }: {
   leadId: string;
-  leadEmail: string;
   onSendEmail: () => void;
 }) {
   const { data: emails = [], isLoading } = useQuery({

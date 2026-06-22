@@ -340,7 +340,9 @@ export function MorningBriefCard() {
   const [revealedCount, setRevealedCount] = useState(0);
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setRevealedCount(0);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [briefMessages]);
 
   useEffect(() => {

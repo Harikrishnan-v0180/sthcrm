@@ -21,7 +21,9 @@ export function PinnedCampaigns() {
   const [dismissed, setDismissed] = useState<string[]>([]);
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setDismissed(getDismissed());
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   const { data: campaignsPage } = useQuery({

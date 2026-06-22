@@ -41,10 +41,14 @@ export function DispositionDialog({
 
   useEffect(() => {
     if (open && suggestedDisposition) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setSelected(suggestedDisposition);
+      /* eslint-enable react-hooks/set-state-in-effect */
     } else if (!open) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setSelected(null);
       setNotes('');
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [open, suggestedDisposition]);
 

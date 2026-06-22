@@ -210,7 +210,7 @@ export function CampaignFormDrawer({
             </Select>
             {isEdit && (
               <p className="text-xs text-slate-500">
-                Source can't change — it would orphan already-routed lead attribution.
+                Source can&apos;t change — it would orphan already-routed lead attribution.
               </p>
             )}
             {form.formState.errors.sourceId && !isEdit && (

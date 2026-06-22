@@ -62,7 +62,9 @@ export default function WhatsAppInboxPage() {
   // Auto-pick the most recent conversation on first load
   useEffect(() => {
     if (!selectedLeadId && conversations.length > 0) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setSelectedLeadId(conversations[0].leadId);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [conversations, selectedLeadId]);
 

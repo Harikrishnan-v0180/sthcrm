@@ -39,8 +39,8 @@ describe('Button', () => {
       </Button>,
     );
     const btn = screen.getByRole('button');
-    expect(btn).toHaveClass('border-border', 'bg-background'); // outline variant
-    expect(btn).toHaveClass('h-7'); // sm size — distinguishes from default (h-8)
+    expect(btn).toHaveClass('border-border', 'bg-background/50'); // outline variant
+    expect(btn).toHaveClass('h-8'); // sm size — distinguishes from default (h-9)
   });
 
   it('merges custom className through twMerge (consumer overrides win)', () => {

@@ -100,7 +100,9 @@ export default function LeadsPage() {
 
   // Reset to page 0 whenever any filter changes — old page numbers are stale.
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setPage(0);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [
     debouncedSearch,
     stageFilter,

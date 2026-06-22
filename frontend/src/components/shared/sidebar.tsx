@@ -152,8 +152,8 @@ export function Sidebar({ mobile, onNavigate }: SidebarProps = {}) {
   return (
     <aside
       className={cn(
-        'relative flex flex-col border-r transition-all duration-200',
-        'border-sidebar-border bg-sidebar',
+        'relative flex flex-col border-r transition-all duration-300',
+        'border-sidebar-border bg-sidebar/70 backdrop-blur-2xl shadow-[4px_0_24px_rgba(0,0,0,0.4)] z-40',
         !mobile && 'hidden lg:flex',
         mobile && 'h-full',
         isCollapsed ? 'w-16' : 'w-64',

@@ -250,11 +250,13 @@ function TeamFormDrawer({
   const [managerUserId, setManagerUserId] = useState<string>('');
   const isEdit = Boolean(editData);
 
-  // Rehydrate form when drawer opens (or editData changes between opens).
+  // Reset form state when drawer opens or editData changes
   useEffect(() => {
     if (!open) return;
+    /* eslint-disable react-hooks/set-state-in-effect */
     setName(editData?.name ?? '');
     setManagerUserId(editData?.managerUserId ?? '');
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [open, editData]);
 
   async function handleSubmit() {

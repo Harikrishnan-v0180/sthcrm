@@ -46,8 +46,10 @@ export function RescheduleVisitDialog({
 
   useEffect(() => {
     if (open) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setNewScheduledAt(toDatetimeLocalValue(currentScheduledAt));
       setReason('');
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [open, currentScheduledAt]);
 

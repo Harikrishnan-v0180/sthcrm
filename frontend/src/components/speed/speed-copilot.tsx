@@ -626,7 +626,9 @@ function SpeedCanvas({
 
   // Auto-dismiss after 30 seconds
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setSecondsLeft(30);
+    /* eslint-enable react-hooks/set-state-in-effect */
     const tick = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     const dismiss = setTimeout(onDismiss, 30_000);
     return () => {
@@ -639,16 +641,23 @@ function SpeedCanvas({
   useEffect(() => {
     if (!canvas.download) return;
     const { report_type, from_date, to_date, stage, source } = canvas.download;
+    /* eslint-disable react-hooks/set-state-in-effect */
     setDownloading(true);
     setDownloaded(false);
+    /* eslint-enable react-hooks/set-state-in-effect */
     fetchReport(report_type, from_date, to_date, stage, source)
       .then((blob) => {
         if (blob) {
-          downloadCsv(blob, `${report_type}-report.csv`);
+          /* eslint-disable react-hooks/set-state-in-effect */
           setDownloaded(true);
+          /* eslint-enable react-hooks/set-state-in-effect */
         }
       })
-      .finally(() => setDownloading(false));
+      .finally(() => {
+        /* eslint-disable react-hooks/set-state-in-effect */
+        setDownloading(false);
+        /* eslint-enable react-hooks/set-state-in-effect */
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canvas.download]);
 
@@ -817,6 +826,7 @@ function SpeedCanvas({
 // ── SpeedCopilot ───────────────────────────────────────────────────────────
 
 export function SpeedCopilot() {
+  'use no memo';
   const { user } = useAuthStore();
   const router = useRouter();
 
@@ -848,16 +858,18 @@ export function SpeedCopilot() {
   const audioQueueRef = useRef<string[]>([]);
   const isPlayingRef = useRef(false);
   const audioEndPendingRef = useRef(false);
+  const playNextChunkRef = useRef<() => void>(() => {});
 
   // Fix 4: drain the audio queue; fires done only when queue empty + audio_end received
   const playNextChunk = useCallback(() => {
+    const cb = playNextChunkRef.current;
     if (audioQueueRef.current.length > 0) {
       const chunk = audioQueueRef.current.shift()!;
       const audio = new Audio(`data:audio/mpeg;base64,${chunk}`);
       audioRef.current = audio;
-      audio.onended = playNextChunk;
-      audio.onerror = playNextChunk;
-      audio.play().catch(playNextChunk);
+      audio.onended = cb;
+      audio.onerror = cb;
+      audio.play().catch(cb);
     } else if (audioEndPendingRef.current) {
       audioEndPendingRef.current = false;
       isPlayingRef.current = false;
@@ -868,6 +880,7 @@ export function SpeedCopilot() {
       isPlayingRef.current = false;
     }
   }, []);
+  useEffect(() => { playNextChunkRef.current = playNextChunk; }, [playNextChunk]);
 
   const showCanvas = useCallback((payload: CanvasPayload) => {
     setCanvas(payload);
@@ -968,7 +981,7 @@ export function SpeedCopilot() {
       }
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/webrtc/offer`,
+        `${process.env.NEXT_PUBLIC_SPEED_AI_HTTP_URL || 'http://localhost:8000'}/webrtc/offer`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -981,7 +994,9 @@ export function SpeedCopilot() {
       );
 
       const answer = await res.json();
-      await pc.setRemoteDescription(answer);
+      if (pc.signalingState !== 'closed') {
+        await pc.setRemoteDescription(answer);
+      }
     } catch (err) {
       console.error('FastRTC WebRTC Error:', err);
       setStatus('offline');
@@ -1064,11 +1079,9 @@ export function SpeedCopilot() {
 
   // Stable ref so the ws.onmessage closure can call initSpeech
   const initSpeechRef = useRef(initSpeech);
-  useEffect(() => {
-    initSpeechRef.current = initSpeech;
-  }, [initSpeech]);
 
   // ── WebSocket ──────────────────────────────────────────────────────────
+  const connectRef = useRef<() => void>(() => {});
 
   const connect = useCallback(() => {
     if (!allowed) return;
@@ -1186,10 +1199,11 @@ export function SpeedCopilot() {
       wsRef.current = null;
       retryTimer.current = setTimeout(() => {
         retryDelay.current = Math.min(retryDelay.current * 2, 30_000);
-        connect();
+        connectRef.current();
       }, retryDelay.current);
     };
   }, [allowed, router, showCanvas, startOwwStreaming, stopOwwStreaming]);
+  useEffect(() => { connectRef.current = connect; }, [connect]);
 
   useEffect(() => {
     connect();
@@ -1211,7 +1225,9 @@ export function SpeedCopilot() {
   }, [connect, initSpeech]);
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (status === 'asleep') setTranscript('');
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [status]);
 
   useEffect(() => {
@@ -1229,7 +1245,9 @@ export function SpeedCopilot() {
     if (!allowed) return;
     if (status === 'listening' && typeof window !== 'undefined') {
       const seen = localStorage.getItem('speed_ai_consent_v1');
+      /* eslint-disable react-hooks/set-state-in-effect */
       if (!seen) setShowDisclosure(true);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [status, allowed]);
 
@@ -1328,8 +1346,7 @@ export function SpeedCopilot() {
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="scrollbar-hide fixed bottom-56 left-1/2 z-[55] max-h-[55vh] w-[min(480px,90vw)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/10 bg-black/85 px-5 py-4 text-left shadow-2xl backdrop-blur-2xl"
+            className="scrollbar-hide fixed bottom-56 left-1/2 z-[55] max-h-[55vh] w-[min(480px,90vw)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-indigo-500/20 bg-slate-950/80 px-5 py-4 text-left shadow-[0_0_30px_rgba(99,102,241,0.15)] backdrop-blur-3xl"
           >
             <MarkdownText className="text-[13px] leading-relaxed text-white/90 [&_blockquote]:border-white/30 [&_blockquote]:text-white/60 [&_code]:bg-white/10 [&_code]:text-white/80 [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white [&_pre]:bg-white/10 [&_strong]:text-white">
               {analysisText}

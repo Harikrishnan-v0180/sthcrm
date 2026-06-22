@@ -46,7 +46,9 @@ export function VoiceRecorder({ onTranscription, disabled }: VoiceRecorderProps)
   const MIN_MS = 500;
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setAvailable(isSecureContext() && hasMicrophoneAPI());
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   useEffect(

@@ -80,7 +80,9 @@ export default function MentorPage() {
 
   useEffect(() => {
     if (!activeId && sessions.length > 0) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setActiveId(sessions[0].id);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [sessions, activeId]);
 

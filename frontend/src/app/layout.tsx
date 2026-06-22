@@ -103,9 +103,9 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${geistMono.variable} ${outfit.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} ${outfit.variable} dark h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="bg-background text-foreground flex min-h-full flex-col">
         <Providers>{children}</Providers>
       </body>
     </html>

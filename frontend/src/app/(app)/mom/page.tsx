@@ -111,7 +111,7 @@ function useAudioRecorder() {
         resolve(null);
         return;
       }
-      timerRef.current && clearInterval(timerRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
       setRecording(false);
       mr.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
@@ -130,7 +130,7 @@ function useAudioRecorder() {
 
   useEffect(
     () => () => {
-      timerRef.current && clearInterval(timerRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
     },
     [],
   );

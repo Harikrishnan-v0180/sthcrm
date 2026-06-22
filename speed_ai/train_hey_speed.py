@@ -111,6 +111,20 @@ OUTPUT_PATH = Path(__file__).parent / "hey_speed.onnx"
 TEMP_DIR = Path(__file__).parent / "_training_audio"
 
 
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _silence_wav(duration_ms: int = 2000) -> bytes:
+    """Generate a silent WAV (16 kHz, mono, int16)."""
+    n = int(16000 * duration_ms / 1000)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(np.zeros(n, dtype=np.int16).tobytes())
+    return buf.getvalue()
+
+
 # ── TTS Generation ────────────────────────────────────────────────────────────
 
 _TTS_SEM = asyncio.Semaphore(4)  # max 4 concurrent edge-tts connections
@@ -266,13 +280,18 @@ def build_dataset(
         if (i + 1) % 50 == 0:
             log.info("  processed %d/%d positive clips", i + 1, len(pos_wavs))
 
-    log.info("Extracting embeddings from %d negative clips…", len(neg_wavs))
-    for i, wav in enumerate(neg_wavs):
+    # Add silence clips so the model learns to reject silence / background noise
+    silence_wavs = [_silence_wav(d) for d in [500, 1000, 1500, 2000, 3000] * 6]
+    all_neg = list(neg_wavs) + silence_wavs
+
+    log.info("Extracting embeddings from %d negative clips (incl. %d silence)…",
+             len(all_neg), len(silence_wavs))
+    for i, wav in enumerate(all_neg):
         embs = extract_embeddings(oww_model, wav, augment=False)
         if embs is not None:
             examples.extend(extract_windows(embs, 0))
         if (i + 1) % 50 == 0:
-            log.info("  processed %d/%d negative clips", i + 1, len(neg_wavs))
+            log.info("  processed %d/%d negative clips", i + 1, len(all_neg))
 
     random.shuffle(examples)
     X = np.stack([e[0] for e in examples])   # (N, 16, 96)
@@ -383,7 +402,7 @@ async def verify(output_path: Path) -> None:
     log.info("Silence score    : %.4f (expect ~0.0)", max_score(silence))
 
     # "Hey Speed" TTS → should be >0.3
-    wav = await _tts_to_wav("hey speed", "en-IN-NeerjaNeural")
+    wav = await _tts_to_wav("hey speed", "en-IN-NeerjaNeural", "+0%", TEMP_DIR / "verify_hey_speed.wav")
     if wav:
         audio = _wav_to_int16(wav)
         min_s = (WINDOW_SIZE + 4) * 1280

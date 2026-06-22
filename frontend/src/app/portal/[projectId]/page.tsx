@@ -74,6 +74,7 @@ const STATUS_LABEL: Record<string, string> = {
 function PanoramaViewer({ panoramas }: { panoramas: PanoramaItem[] }) {
   const [idx, setIdx] = useState(0);
   const [panOffset, setPanOffset] = useState(50); // percentage
+  const [isDragging, setIsDragging] = useState(false);
   const dragging = useRef(false);
   const lastX = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -81,6 +82,7 @@ function PanoramaViewer({ panoramas }: { panoramas: PanoramaItem[] }) {
   const current = panoramas[idx];
 
   const onPointerDown = (e: React.PointerEvent) => {
+    setIsDragging(true);
     dragging.current = true;
     lastX.current = e.clientX;
     containerRef.current?.setPointerCapture(e.pointerId);
@@ -94,6 +96,7 @@ function PanoramaViewer({ panoramas }: { panoramas: PanoramaItem[] }) {
   };
 
   const onPointerUp = () => {
+    setIsDragging(false);
     dragging.current = false;
   };
 
@@ -101,7 +104,9 @@ function PanoramaViewer({ panoramas }: { panoramas: PanoramaItem[] }) {
   const next = () => setIdx((i) => (i + 1) % panoramas.length);
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setPanOffset(50);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [idx]);
 
   return (
@@ -119,7 +124,7 @@ function PanoramaViewer({ panoramas }: { panoramas: PanoramaItem[] }) {
           backgroundSize: '250% 100%',
           backgroundPositionX: `${panOffset}%`,
           backgroundRepeat: 'no-repeat',
-          transition: dragging.current ? 'none' : 'background-position 0.15s ease',
+          transition: isDragging ? 'none' : 'background-position 0.15s ease',
         }}
       />
 

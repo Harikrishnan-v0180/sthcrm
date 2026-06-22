@@ -50,18 +50,23 @@ export function LiveVoiceMentor({ scenarioPrompt, scenarioTitle, onClose }: Live
   const chunksRef = useRef<Blob[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    connectWs();
-    return () => {
-      disconnect();
-    };
-  }, []);
+  // ── Hoisted helper: stable across renders; eslint-disable needed because
+  //    React Compiler sees `const` before usage, but here it is deliberately
+  //    kept as an arrow for ref-based patterns.
 
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  const disconnect = () => {
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
     }
-  }, [messages]);
+    if (mediaRecorderRef.current && isRecording) {
+      if (mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+        mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
+      }
+      setIsRecording(false);
+    }
+  };
 
   const connectWs = () => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
@@ -117,6 +122,20 @@ export function LiveVoiceMentor({ scenarioPrompt, scenarioTitle, onClose }: Live
     wsRef.current = ws;
   };
 
+  useEffect(() => {
+    connectWs();
+    return () => {
+      disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
   const startRecording = async () => {
     if (wsStatus !== 'connected') connectWs();
 
@@ -163,16 +182,6 @@ export function LiveVoiceMentor({ scenarioPrompt, scenarioTitle, onClose }: Live
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       setIsAiThinking(true);
       wsRef.current.send(JSON.stringify({ type: 'analyze' }));
-    }
-  };
-
-  const disconnect = () => {
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
-    }
-    if (mediaRecorderRef.current && isRecording) {
-      stopRecording();
     }
   };
 
@@ -383,7 +392,7 @@ export function LiveVoiceMentor({ scenarioPrompt, scenarioTitle, onClose }: Live
                 <div className="bg-brand-50 border-brand-100 rounded-xl border p-5">
                   <p className="text-brand-900 text-sm leading-relaxed">
                     <span className="text-brand-700 mb-2 block text-xs font-semibold tracking-wider uppercase">
-                      Coach's Feedback
+                      Coach&apos;s Feedback
                     </span>
                     {analysis.feedback}
                   </p>

@@ -6,10 +6,8 @@ import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
-  ArrowLeft,
   Phone,
   Mail,
-  Building2,
   Pencil,
   Archive,
   ArchiveRestore,
@@ -21,7 +19,6 @@ import {
 } from 'lucide-react';
 import { channelPartnersApi } from '@/lib/api/client';
 import type {
-  ChannelPartnerResponse,
   CommissionStructureResponse,
   CommissionResponse,
   LeadResponse,

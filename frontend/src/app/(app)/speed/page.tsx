@@ -282,7 +282,7 @@ export default function SpeedPage() {
                 </div>
 
                 <p className="mt-4 text-[11px] text-white/25">
-                  Or say <span className="font-medium text-white/40">"Hey Speed"</span> to trigger
+                  Or say <span className="font-medium text-white/40">&ldquo;Hey Speed&rdquo;</span> to trigger
                   with voice
                 </p>
               </div>

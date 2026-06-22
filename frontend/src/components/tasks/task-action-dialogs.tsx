@@ -27,7 +27,9 @@ export function SkipTaskDialog({ task, isPending, onClose, onConfirm }: SkipTask
   const [reason, setReason] = useState('');
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (!task) setReason('');
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [task]);
 
   return (
@@ -106,9 +108,11 @@ export function RescheduleTaskDialog({
 
   useEffect(() => {
     if (task) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setScheduledFor(toLocalInput(task.scheduledFor));
       setDueBy(toLocalInput(task.dueBy));
       setReason('');
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [task]);
 

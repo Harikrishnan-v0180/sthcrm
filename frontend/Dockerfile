@@ -18,6 +18,11 @@ COPY . .
 ARG NEXT_PUBLIC_API_URL=/api/v1
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
+# Speed AI HTTP base — port 8000 is published, so the browser can reach it directly.
+# For production behind a reverse proxy, override this build arg with the full URL.
+ARG NEXT_PUBLIC_SPEED_AI_HTTP_URL=http://localhost:8000
+ENV NEXT_PUBLIC_SPEED_AI_HTTP_URL=$NEXT_PUBLIC_SPEED_AI_HTTP_URL
+
 RUN npm run build
 
 # ---- Runtime stage: minimal image running the standalone server.js -----------

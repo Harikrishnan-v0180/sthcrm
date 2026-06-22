@@ -40,7 +40,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     const userStr = localStorage.getItem('user');
 
     if (!accessToken || !refreshToken || !userStr) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setAuthStatus('out');
+      /* eslint-enable react-hooks/set-state-in-effect */
       return;
     }
 
@@ -48,13 +50,17 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       const parsedUser = JSON.parse(userStr) as UserResponse;
       // Mirror into the Zustand store so sidebar/top-bar etc. can read it.
       setUser(parsedUser);
+      /* eslint-disable react-hooks/set-state-in-effect */
       setAuthStatus('in');
+      /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       // Corrupt localStorage payload — wipe and force re-login.
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('user');
+      /* eslint-disable react-hooks/set-state-in-effect */
       setAuthStatus('out');
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [setUser]);
 

@@ -23,14 +23,14 @@ describe('Badge', () => {
   it('applies secondary variant classes when variant="secondary"', () => {
     render(<Badge variant="secondary">x</Badge>);
     const el = screen.getByText('x');
-    expect(el).toHaveClass('bg-secondary', 'text-secondary-foreground');
+    expect(el).toHaveClass('bg-secondary/50', 'text-secondary-foreground');
     expect(el).not.toHaveClass('bg-primary');
   });
 
   it('applies destructive variant when variant="destructive"', () => {
     render(<Badge variant="destructive">Lost</Badge>);
     const el = screen.getByText('Lost');
-    expect(el).toHaveClass('bg-destructive/10', 'text-destructive');
+    expect(el).toHaveClass('bg-destructive/20', 'text-destructive');
   });
 
   it('applies outline variant when variant="outline"', () => {

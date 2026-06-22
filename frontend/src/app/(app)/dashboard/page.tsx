@@ -139,8 +139,6 @@ function ExecutiveDashboard() {
 
   if (isLoading || !dashboard) return <DashboardSkeleton variant="executive" />;
 
-  const totalActiveLeads = dashboard.activeLeadsByStage.reduce((sum, s) => sum + s.count, 0);
-
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* ── Left main column (col-span-8) ─────────────────────────── */}

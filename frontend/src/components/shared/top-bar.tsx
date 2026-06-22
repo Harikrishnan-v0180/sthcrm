@@ -60,7 +60,7 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
     : '??';
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-background px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-4 border-b border-border/50 bg-background/70 backdrop-blur-xl px-4 shadow-sm transition-all duration-300">
       {/* Mobile hamburger */}
       <button
         onClick={onMenuToggle}

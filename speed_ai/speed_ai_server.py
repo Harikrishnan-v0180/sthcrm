@@ -118,11 +118,12 @@ async def lifespan(app: FastAPI):
     try:
         import openwakeword
         from openwakeword.model import Model as OWWModel
+        # Base models (melspectrogram, embedding) are required for both custom and built-in models
+        openwakeword.utils.download_models()
         if OWW_MODEL_PATH and Path(OWW_MODEL_PATH).exists():
             _oww_model = OWWModel(wakeword_models=[OWW_MODEL_PATH], inference_framework="onnx")
             log.info("OpenWakeWord: loaded custom model from %s", OWW_MODEL_PATH)
         else:
-            openwakeword.utils.download_models()
             _oww_model = OWWModel(wakeword_models=["hey_jarvis"], inference_framework="onnx")
             log.info("OpenWakeWord: loaded built-in hey_jarvis model (swap OWW_MODEL_PATH for hey_speed.onnx)")
     except Exception as e:
@@ -139,6 +140,13 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[ALLOWED_ORIGIN, "http://localhost:3000"],
@@ -1183,6 +1191,9 @@ async def websocket_endpoint(websocket: WebSocket):
                         frame = bytes(_oww_pcm_buf[:OWW_CHUNK_SAMPLES * 2])
                         _oww_pcm_buf = _oww_pcm_buf[OWW_CHUNK_SAMPLES * 2:]
                         samples = np.frombuffer(frame, dtype=np.int16).astype(np.float32) / 32768.0
+                        # Skip silent frames — OWW scores silence as high due to embedding space artifact
+                        if float(np.sqrt(np.mean(samples ** 2))) < 0.005:
+                            continue
                         try:
                             prediction = _oww_model.predict(samples)
                             scores = prediction if isinstance(prediction, dict) else {}

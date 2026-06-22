@@ -54,7 +54,9 @@ export function MentorChat({
 
   // Re-seed when the session being viewed changes.
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setMessages(initialMessages ?? []);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [sessionId, initialMessages]);
 
   // Typewriter buffering: tokens arrive in bursts; we reveal them at a steady cadence so

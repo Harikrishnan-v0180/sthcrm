@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
-  ArrowLeft,
   Plus,
   Upload,
   Building2,
@@ -22,7 +21,6 @@ import { projectsApi, unitsApi } from '@/lib/api/client';
 import { UnitHeatmap } from '@/components/projects/unit-heatmap';
 import { InventoryMap } from '@/components/projects/inventory-map';
 import type {
-  CreateProjectRequest,
   ProjectResponse,
   ProjectStatus,
   TowerResponse,

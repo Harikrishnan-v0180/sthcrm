@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, Calendar, Clock, MapPin, Star, User, Users } from 'lucide-react';
 import { Breadcrumbs } from '@/components/shared/breadcrumbs';
 import { visitsApi } from '@/lib/api/client';
-import type { SiteVisitResponse, ProblemDetail } from '@/lib/api/types';
+import type { ProblemDetail } from '@/lib/api/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {

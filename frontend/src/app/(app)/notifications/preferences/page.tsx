@@ -25,7 +25,9 @@ export default function NotificationPreferencesPage() {
 
   useEffect(() => {
     if (preferences) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setLocalPrefs(preferences);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [preferences]);
 

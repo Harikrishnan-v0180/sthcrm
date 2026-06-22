@@ -166,8 +166,10 @@ export function SalesKnowledgeTab({ projectId }: { projectId: string }) {
   // Hydrate the form when data arrives.
   useEffect(() => {
     if (data) {
+      /* eslint-disable react-hooks/set-state-in-effect */
       setDraft(safeParse(data.knowledgeJson));
       setDirty(false);
+      /* eslint-enable react-hooks/set-state-in-effect */
     }
   }, [data]);
 

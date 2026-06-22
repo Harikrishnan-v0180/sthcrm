@@ -10,7 +10,7 @@ export default function HeatMapWidget({ metric, title, rawData }) {
     ? projects.flatMap((p, i) => [
         [0, i, Math.min(Math.round((p.risk || 0) / 10), 10)],
         [1, i, Math.min(Math.round((p.revenue || 0) / 10000000), 10)],
-        [2, i, Math.min(Math.round(Math.random() * 10), 10)],
+        [2, i, Math.min(Math.round(((p.units ?? i) % 10) * 1), 10)],
       ])
     : [[0, 0, 5], [0, 1, 1], [0, 2, 0], [1, 0, 8], [1, 1, 3], [1, 2, 0]];
 
