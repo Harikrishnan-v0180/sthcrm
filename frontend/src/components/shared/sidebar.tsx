@@ -24,6 +24,7 @@ import {
   ChevronRight,
   FileAudio,
   Zap,
+  MessagesSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store/auth-store';
@@ -86,6 +87,7 @@ const navItems: NavItem[] = [
   { label: 'Speed', href: '/speed', icon: Zap, group: 'ai' },
   { label: 'Mentor', href: '/mentor', icon: Sparkles, group: 'ai' },
   { label: 'Meeting Notes', href: '/mom', icon: FileAudio, group: 'ai' },
+  { label: 'Role-Play', href: '/roleplay', icon: MessagesSquare, group: 'ai' },
   {
     label: 'War Room',
     href: '/war-room',

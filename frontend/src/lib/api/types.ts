@@ -1816,3 +1816,201 @@ export interface WarRoomResponse {
   topPerformer: WarRoomTopPerformer | null;
   recentActivity: WarRoomActivityItem[];
 }
+
+// ── Role-Play Mentor ──────────────────────────────────────────────────────
+
+export type RolePlayStatus =
+  | 'CREATED'
+  | 'CONNECTING'
+  | 'READY'
+  | 'AI_PREPARING'
+  | 'AI_SPEAKING'
+  | 'LISTENING'
+  | 'EMPLOYEE_SPEAKING'
+  | 'FINALIZING_TRANSCRIPT'
+  | 'PROCESSING'
+  | 'PAUSED'
+  | 'RECONNECTING'
+  | 'COMPLETING'
+  | 'EVALUATING'
+  | 'COMPLETED'
+  | 'FAILED';
+
+export type RolePlayDifficulty = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
+export type AvatarGender = 'MALE' | 'FEMALE';
+export type ConversationStartMode = 'AI_STARTS' | 'EMPLOYEE_STARTS';
+export type EvaluationStatus =
+  | 'QUEUED' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
+export type Speaker = 'EMPLOYEE' | 'CUSTOMER';
+export type CustomerEmotion =
+  | 'NEUTRAL' | 'CURIOUS' | 'INTERESTED' | 'EXCITED' | 'SKEPTICAL'
+  | 'FRUSTRATED' | 'HESITANT' | 'CONVINCED' | 'IMPATIENT' | 'SATISFIED';
+export type IntentLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'VERY_HIGH';
+export type ObjectionType =
+  | 'NONE' | 'BUDGET' | 'LOCATION' | 'POSSESSION_DELAY' | 'COMPETITOR'
+  | 'TRUST' | 'PRICE' | 'AMENITIES' | 'PAYMENT_PLAN' | 'LEGAL_COMPLIANCE' | 'FAMILY_APPROVAL';
+export type PerformanceBand =
+  | 'CRITICAL_COACHING_REQUIRED' | 'NEEDS_IMPROVEMENT' | 'DEVELOPING'
+  | 'GOOD' | 'VERY_GOOD' | 'EXCELLENT'
+  | 'POOR' | 'AVERAGE';
+export type EvaluationCategory =
+  | 'OPENING_AND_PROFESSIONALISM'
+  | 'LEAD_QUALIFICATION'
+  | 'ACTIVE_LISTENING'
+  | 'PROJECT_KNOWLEDGE'
+  | 'OBJECTION_HANDLING'
+  | 'COMMUNICATION_CLARITY'
+  | 'COMPLIANCE_AND_ACCURACY'
+  | 'CLOSING_AND_NEXT_ACTION';
+
+export interface RolePlayScenario {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
+export interface RolePlayPersona {
+  id: string;
+  name: string;
+  description: string | null;
+  traits: string | null;
+}
+
+export interface RolePlayTurnItem {
+  id: string;
+  sequenceNumber: number;
+  speaker: Speaker;
+  text: string;
+  languageCode: string | null;
+  customerEmotion: CustomerEmotion | null;
+  intentLevel: IntentLevel | null;
+  objectionType: ObjectionType | null;
+  createdAt: string;
+}
+
+export interface RolePlaySession {
+  id: string;
+  projectId: string;
+  scenarioId: string;
+  personaId: string;
+  scenarioName: string;
+  personaName: string;
+  difficulty: RolePlayDifficulty;
+  languageCode: string;
+  avatarGender: AvatarGender;
+  conversationStartMode: ConversationStartMode;
+  maximumDurationSeconds: number;
+  status: RolePlayStatus;
+  evaluationStatus: EvaluationStatus;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  turns: RolePlayTurnItem[];
+  openingTurn: RolePlayTurnItem | null;
+}
+
+export interface CreateRolePlaySessionRequest {
+  projectId: string;
+  scenarioId: string;
+  personaId: string;
+  difficulty?: RolePlayDifficulty;
+  languageCode?: string;
+  avatarGender?: AvatarGender;
+  conversationStartMode?: ConversationStartMode;
+  maximumDurationSeconds?: number;
+}
+
+export interface RolePlaySubmitTurnRequest {
+  text: string;
+  language?: string;
+  source?: 'BROWSER_SPEECH_RECOGNITION' | 'TYPED_FALLBACK' | 'MEDIA_RECORDER_STT';
+  idempotencyKey: string;
+}
+
+export interface TurnPairResponse {
+  employeeTurn: RolePlayTurnItem;
+  customerTurn: RolePlayTurnItem | null;
+}
+
+export interface EvaluationEvidenceItem {
+  id: string;
+  turnId: string | null;
+  sequenceNumber: number | null;
+  speaker: string | null;
+  excerpt: string | null;
+  observation: string;
+}
+
+export interface ComplianceWarningResponse {
+  id: string;
+  severity: 'CRITICAL' | 'WARNING';
+  description: string;
+  turnId: string | null;
+  sequenceNumber: number | null;
+}
+
+export interface RecommendedResponseItem {
+  id: string;
+  turnSequence: number;
+  employeeResponse: string | null;
+  recommendedResponse: string;
+  reason: string | null;
+}
+
+export interface CategoryScore {
+  category: EvaluationCategory;
+  score: number;
+  maximumScore: number;
+  label: string;
+  feedback: string;
+  evidence: EvaluationEvidenceItem[];
+  strengths: string[];
+  improvements: string[];
+}
+
+export interface QualificationAnalysis {
+  captured: string[];
+  missing: string[];
+}
+
+export interface ObjectionAnalysisItem {
+  objectionType: string;
+  customerTurnSequence: number;
+  employeeTurnSequence: number;
+  responseQuality: 'FULLY_HANDLED' | 'PARTIALLY_HANDLED' | 'NOT_HANDLED';
+  analysis: string;
+  recommendedResponse: string;
+}
+
+export interface NextPracticeRecommendation {
+  scenario: string;
+  difficulty: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
+  focus: string;
+}
+
+export interface RolePlayEvaluation {
+  id: string;
+  sessionId: string;
+  overallScore: number | null;
+  rubricScore: number | null;
+  performanceBand: PerformanceBand | null;
+  overallSummary: string | null;
+  primaryStrength: string | null;
+  primaryImprovement: string | null;
+  complianceStatus: string | null;
+  failureCode: string | null;
+  strengths: string[];
+  improvementAreas: string[];
+  categoryScores: CategoryScore[];
+  complianceWarnings: ComplianceWarningResponse[];
+  recommendedResponses: RecommendedResponseItem[];
+  qualificationAnalysis: QualificationAnalysis | null;
+  objectionAnalysis: ObjectionAnalysisItem[] | null;
+  nextPracticeRecommendation: NextPracticeRecommendation | null;
+  createdAt: string;
+}
+
+export interface RolePlayAnalyticsOverview {
+  totalCompleted: number;
+  averageScore: number;
+}
