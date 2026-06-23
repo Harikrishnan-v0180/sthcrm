@@ -5,6 +5,7 @@ import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
@@ -57,6 +58,10 @@ public class RabbitMQConfig {
   public static final String KB_INDEXING_QUEUE = "kb.indexing.queue";
   public static final String KB_INDEXING_EXCHANGE = "kb.indexing.exchange";
   public static final String KB_INDEXING_ROUTING_KEY = "kb.indexing";
+
+  public static final String ROLEPLAY_EVALUATION_QUEUE = "roleplay.evaluation.queue";
+  public static final String ROLEPLAY_EVALUATION_EXCHANGE = "roleplay.evaluation.exchange";
+  public static final String ROLEPLAY_EVALUATION_ROUTING_KEY = "roleplay.evaluation";
 
   @Bean
   public Queue leadIntakeQueue() {
@@ -250,6 +255,24 @@ public class RabbitMQConfig {
   }
 
   @Bean
+  public Queue roleplayEvaluationQueue() {
+    return new Queue(ROLEPLAY_EVALUATION_QUEUE, true);
+  }
+
+  @Bean
+  public DirectExchange roleplayEvaluationExchange() {
+    return new DirectExchange(ROLEPLAY_EVALUATION_EXCHANGE);
+  }
+
+  @Bean
+  public Binding roleplayEvaluationBinding(
+      Queue roleplayEvaluationQueue, DirectExchange roleplayEvaluationExchange) {
+    return BindingBuilder.bind(roleplayEvaluationQueue)
+        .to(roleplayEvaluationExchange)
+        .with(ROLEPLAY_EVALUATION_ROUTING_KEY);
+  }
+
+  @Bean
   public Jackson2JsonMessageConverter jackson2JsonMessageConverter(ObjectMapper objectMapper) {
     return new Jackson2JsonMessageConverter(objectMapper);
   }
@@ -260,5 +283,16 @@ public class RabbitMQConfig {
     RabbitTemplate template = new RabbitTemplate(connectionFactory);
     template.setMessageConverter(converter);
     return template;
+  }
+
+  @Bean
+  public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
+      ConnectionFactory connectionFactory, Jackson2JsonMessageConverter converter) {
+    SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+    factory.setConnectionFactory(connectionFactory);
+    factory.setMessageConverter(converter);
+    // Retry every 30 s when RabbitMQ is unavailable (default is 5 s — too noisy in local dev)
+    factory.setRecoveryInterval(30_000L);
+    return factory;
   }
 }

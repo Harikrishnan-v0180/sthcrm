@@ -61,6 +61,11 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    rabbit:
+      enabled: false
+    redis:
+      enabled: false
 
 app:
   jwt:
@@ -122,6 +127,62 @@ app:
       openai:
         api-key: ${OPENAI_API_KEY:}
         model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    tts:
+      provider: ${AI_TTS_PROVIDER:browser}
+      fallback-provider: ${AI_TTS_FALLBACK_PROVIDER:none}
+      telugu-provider: ${AI_TTS_PROVIDER_TE:gemini}
+      google-cloud:
+        api-key: ${GOOGLE_CLOUD_TTS_API_KEY:}
+      sarvam:
+        api-key: ${SARVAM_API_KEY:}
+      azure:
+        api-key: ${AZURE_TTS_API_KEY:}
+        region: ${AZURE_TTS_REGION:eastus}
+    evaluation:
+      provider: ${AI_EVALUATION_PROVIDER:anthropic}
+    roleplay:
+      evaluation-mode: ${ROLEPLAY_EVALUATION_MODE:rabbitmq}
+      voices:
+        male: ${ROLEPLAY_MALE_OPENAI_VOICE:cedar}
+        female: ${ROLEPLAY_FEMALE_OPENAI_VOICE:marin}
+      supported-languages: ${ROLEPLAY_SUPPORTED_LANGUAGES:en-IN,te-IN,hi-IN}
+      evaluation-prompt-version: ${ROLEPLAY_EVALUATION_PROMPT_VERSION:openai-roleplay-evaluation-v1}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:llama3.2}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-2.0-flash}
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      stt:
+        model: ${OPENAI_STT_MODEL:gpt-4o-mini-transcribe}
+        fallback-model: ${OPENAI_STT_FALLBACK_MODEL:gpt-4o-transcribe}
+      tts:
+        model: ${OPENAI_TTS_MODEL:gpt-4o-mini-tts}
+        format: ${OPENAI_TTS_FORMAT:mp3}
+      evaluation:
+        model: ${OPENAI_EVALUATION_MODEL:gpt-4.1-mini-2025-04-14}
+
+ai:
+  gemini:
+    tts:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_TTS_MODEL:gemini-2.5-flash-preview-tts}
+      english-male-voice: ${ROLEPLAY_EN_MALE_GEMINI_VOICE:Charon}
+      english-female-voice: ${ROLEPLAY_EN_FEMALE_GEMINI_VOICE:Kore}
+      telugu-male-voice: ${ROLEPLAY_TE_MALE_GEMINI_VOICE:Charon}
+      telugu-female-voice: ${ROLEPLAY_TE_FEMALE_GEMINI_VOICE:Kore}
+      hindi-male-voice: ${ROLEPLAY_HI_MALE_GEMINI_VOICE:Charon}
+      hindi-female-voice: ${ROLEPLAY_HI_FEMALE_GEMINI_VOICE:Kore}
+      sample-rate: ${GEMINI_TTS_SAMPLE_RATE:24000}
+      channels: ${GEMINI_TTS_CHANNELS:1}
+      sample-size-bits: ${GEMINI_TTS_SAMPLE_SIZE_BITS:16}
+    roleplay:
+      browser-stt-enabled: ${ROLEPLAY_BROWSER_STT_ENABLED:true}
+      browser-tts-enabled: ${ROLEPLAY_BROWSER_TTS_ENABLED:true}
+      evaluation-prompt-version: ${ROLEPLAY_EVALUATION_PROMPT_VERSION:openai-roleplay-evaluation-v1}
+      evaluation-temperature: ${ROLEPLAY_EVAL_TEMPERATURE:0.1}
     kb:
       chunk-size-chars: 2000
       chunk-overlap-chars: 200
@@ -137,6 +198,13 @@ app:
       region: ${AWS_REGION:ap-south-1}
       bucket: ${AWS_S3_BUCKET:sth-crm-uploads}
       recordings-prefix: call-recordings/
+
+logging:
+  level:
+    # Suppress connection-retry spam when RabbitMQ is unavailable in local dev.
+    # Consumers still recover silently (every 30 s via recoveryInterval) — nothing is lost.
+    org.springframework.amqp.rabbit.connection: ERROR
+    org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer: OFF
 
 springdoc:
   api-docs:

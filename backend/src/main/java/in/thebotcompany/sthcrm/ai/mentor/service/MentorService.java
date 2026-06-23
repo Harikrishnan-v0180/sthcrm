@@ -94,6 +94,7 @@ public class MentorService {
   private final MentorTools tools;
   private final String model;
   private final String apiKey;
+  private final String provider;
   private final HttpClient streamingClient;
   private final in.thebotcompany.sthcrm.ai.mentor.repo.AiMentorSessionRepository sessionRepository;
   private final in.thebotcompany.sthcrm.ai.mentor.repo.AiMentorMessageRepository messageRepository;
@@ -102,6 +103,7 @@ public class MentorService {
       @Value("${app.ai.llm.anthropic.api-key:}") String apiKey,
       @Value("${app.ai.mentor.model:${app.ai.llm.anthropic.model:claude-sonnet-4-20250514}}")
           String model,
+      @Value("${app.ai.llm.provider:mock}") String provider,
       ObjectMapper objectMapper,
       MentorTools tools,
       in.thebotcompany.sthcrm.ai.mentor.repo.AiMentorSessionRepository sessionRepository,
@@ -109,6 +111,7 @@ public class MentorService {
     this.sessionRepository = sessionRepository;
     this.messageRepository = messageRepository;
     this.model = model;
+    this.provider = provider;
     this.objectMapper = objectMapper;
     this.tools = tools;
     this.apiKey = apiKey == null ? "" : apiKey;
@@ -120,10 +123,10 @@ public class MentorService {
             .build();
     this.streamingClient =
         HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-    if (apiKey == null || apiKey.isBlank()) {
-      log.warn("MentorService initialised without ANTHROPIC_API_KEY — /mentor/chat will return 503");
+    if (apiKey == null || apiKey.isBlank() || "mock".equalsIgnoreCase(provider)) {
+      log.warn("MentorService initialised in mock mode (provider={}) — /mentor/chat will run simulated interactions", provider);
     } else {
-      log.info("MentorService initialised (model={})", model);
+      log.info("MentorService initialised (model={}, provider={})", model, provider);
     }
   }
 
@@ -234,6 +237,10 @@ public class MentorService {
   }
 
   public MentorChatResponse chat(MentorChatRequest request, UUID currentUserId) {
+    if ("mock".equalsIgnoreCase(provider) || apiKey.isBlank()) {
+      return mockChat(request, currentUserId);
+    }
+
     // Persist the user turn first so the session keeps its full history even
     // if the LLM call fails mid-way.
     if (request.sessionId() != null) {
@@ -348,14 +355,8 @@ public class MentorService {
    * the Servlet container can flush events as they arrive.
    */
   public void chatStream(MentorChatRequest request, UUID currentUserId, SseEmitter emitter) {
-    if (apiKey.isBlank()) {
-      try {
-        emitter.completeWithError(
-            new AiException(
-                "Mentor is not configured (missing ANTHROPIC_API_KEY)",
-                HttpStatus.SERVICE_UNAVAILABLE));
-      } catch (Exception ignored) {
-      }
+    if ("mock".equalsIgnoreCase(provider) || apiKey.isBlank()) {
+      mockChatStream(request, currentUserId, emitter);
       return;
     }
 
@@ -739,5 +740,341 @@ public class MentorService {
     if (m.get("stages") instanceof List<?> l) return l.size() + " stages";
     if (Boolean.TRUE.equals(m.get("ok"))) return "done";
     return "ok";
+  }
+
+  // ── Mock Mentorship implementation ──────────────────────────────
+
+  private static class MockResult {
+    final String reply;
+    final List<MentorToolCall> trace;
+    MockResult(String reply, List<MentorToolCall> trace) {
+      this.reply = reply;
+      this.trace = trace;
+    }
+  }
+
+  private void emitToolStart(SseEmitter emitter, String name) {
+    try {
+      emitter.send(SseEmitter.event().name("tool_start").data(Map.of("name", name)));
+    } catch (IOException ignored) {}
+  }
+
+  private void emitToolDone(SseEmitter emitter, String name, Object toolResult) {
+    try {
+      emitter.send(SseEmitter.event().name("tool_done").data(Map.of("name", name, "summary", summariseResult(toolResult))));
+    } catch (IOException ignored) {}
+  }
+
+  private MentorChatResponse mockChat(MentorChatRequest request, UUID currentUserId) {
+    if (request.sessionId() != null) {
+      persistMessage(request.sessionId(), "user", request.message(), null, null, null);
+    }
+    MockResult result = generateMockResponse(request.message(), currentUserId);
+    if (request.sessionId() != null) {
+      String toolCallsJson = null;
+      try {
+        toolCallsJson = objectMapper.writeValueAsString(result.trace);
+      } catch (Exception ignored) {}
+      persistMessage(request.sessionId(), "assistant", result.reply, toolCallsJson, "mock-model", 1);
+    }
+    return new MentorChatResponse(result.reply, result.trace, "mock-model", 1);
+  }
+
+  private void mockChatStream(MentorChatRequest request, UUID currentUserId, SseEmitter emitter) {
+    if (request.sessionId() != null) {
+      persistMessage(request.sessionId(), "user", request.message(), null, null, null);
+    }
+    try {
+      String prompt = request.message().toLowerCase();
+      List<MentorToolCall> trace = new ArrayList<>();
+      String replyText;
+
+      if (prompt.contains("lead")) {
+        emitToolStart(emitter, "search_leads");
+        Thread.sleep(800);
+        Object toolResult = tools.execute("search_leads", Map.of("limit", 5), currentUserId);
+        emitToolDone(emitter, "search_leads", toolResult);
+        trace.add(new MentorToolCall("search_leads", Map.of("limit", 5), summariseResult(toolResult)));
+        replyText = formatLeadsResult(toolResult);
+      } else if (prompt.contains("day") || prompt.contains("today") || prompt.contains("plate")) {
+        emitToolStart(emitter, "get_my_day");
+        Thread.sleep(800);
+        Object toolResult = tools.execute("get_my_day", Map.of(), currentUserId);
+        emitToolDone(emitter, "get_my_day", toolResult);
+        trace.add(new MentorToolCall("get_my_day", Map.of(), summariseResult(toolResult)));
+        replyText = formatMyDayResult(toolResult);
+      } else if (prompt.contains("leaderboard") || prompt.contains("performer")) {
+        emitToolStart(emitter, "get_leaderboard");
+        Thread.sleep(800);
+        Object toolResult = tools.execute("get_leaderboard", Map.of("metric", "bookings", "cycle", "monthly"), currentUserId);
+        emitToolDone(emitter, "get_leaderboard", toolResult);
+        trace.add(new MentorToolCall("get_leaderboard", Map.of("metric", "bookings", "cycle", "monthly"), summariseResult(toolResult)));
+        replyText = formatLeaderboardResult(toolResult);
+      } else if (prompt.contains("visit")) {
+        emitToolStart(emitter, "search_visits");
+        Thread.sleep(800);
+        Object toolResult = tools.execute("search_visits", Map.of("limit", 5), currentUserId);
+        emitToolDone(emitter, "search_visits", toolResult);
+        trace.add(new MentorToolCall("search_visits", Map.of("limit", 5), summariseResult(toolResult)));
+        replyText = formatVisitsResult(toolResult);
+      } else if (prompt.contains("partner") || prompt.contains("broker")) {
+        emitToolStart(emitter, "search_channel_partners");
+        Thread.sleep(800);
+        Object toolResult = tools.execute("search_channel_partners", Map.of("limit", 5), currentUserId);
+        emitToolDone(emitter, "search_channel_partners", toolResult);
+        trace.add(new MentorToolCall("search_channel_partners", Map.of("limit", 5), summariseResult(toolResult)));
+        replyText = formatPartnersResult(toolResult);
+      } else if (prompt.contains("project") || prompt.contains("tower")) {
+        emitToolStart(emitter, "search_projects");
+        Thread.sleep(800);
+        Object toolResult = tools.execute("search_projects", Map.of("limit", 5), currentUserId);
+        emitToolDone(emitter, "search_projects", toolResult);
+        trace.add(new MentorToolCall("search_projects", Map.of("limit", 5), summariseResult(toolResult)));
+        replyText = formatProjectsResult(toolResult);
+      } else {
+        replyText = getGeneralMockReply(request.message());
+      }
+
+      // Stream the response tokens one by one
+      String[] tokens = replyText.split("(?<=\\s)|(?=\\s)");
+      for (String token : tokens) {
+        if (token.isEmpty()) continue;
+        emitter.send(SseEmitter.event().name("token").data(objectMapper.writeValueAsString(token)));
+        Thread.sleep(15);
+      }
+
+      Map<String, Object> donePayload = new LinkedHashMap<>();
+      donePayload.put("trace", trace);
+      donePayload.put("model", "mock-model");
+      donePayload.put("turns", 1);
+      emitter.send(SseEmitter.event().name("done").data(donePayload));
+      emitter.complete();
+
+      if (request.sessionId() != null) {
+        String toolCallsJson = null;
+        try {
+          toolCallsJson = objectMapper.writeValueAsString(trace);
+        } catch (Exception ignored) {}
+        persistMessage(request.sessionId(), "assistant", replyText, toolCallsJson, "mock-model", 1);
+      }
+
+    } catch (Exception e) {
+      log.warn("Mock stream failed", e);
+      try {
+        emitter.completeWithError(e);
+      } catch (Exception ignored) {}
+    }
+  }
+
+  private MockResult generateMockResponse(String promptText, UUID currentUserId) {
+    String prompt = promptText.toLowerCase();
+    List<MentorToolCall> trace = new ArrayList<>();
+    String reply;
+
+    if (prompt.contains("lead")) {
+      Object toolResult = tools.execute("search_leads", Map.of("limit", 5), currentUserId);
+      trace.add(new MentorToolCall("search_leads", Map.of("limit", 5), summariseResult(toolResult)));
+      reply = formatLeadsResult(toolResult);
+    } else if (prompt.contains("day") || prompt.contains("today") || prompt.contains("plate")) {
+      Object toolResult = tools.execute("get_my_day", Map.of(), currentUserId);
+      trace.add(new MentorToolCall("get_my_day", Map.of(), summariseResult(toolResult)));
+      reply = formatMyDayResult(toolResult);
+    } else if (prompt.contains("leaderboard") || prompt.contains("performer")) {
+      Object toolResult = tools.execute("get_leaderboard", Map.of("metric", "bookings", "cycle", "monthly"), currentUserId);
+      trace.add(new MentorToolCall("get_leaderboard", Map.of("metric", "bookings", "cycle", "monthly"), summariseResult(toolResult)));
+      reply = formatLeaderboardResult(toolResult);
+    } else if (prompt.contains("visit")) {
+      Object toolResult = tools.execute("search_visits", Map.of("limit", 5), currentUserId);
+      trace.add(new MentorToolCall("search_visits", Map.of("limit", 5), summariseResult(toolResult)));
+      reply = formatVisitsResult(toolResult);
+    } else if (prompt.contains("partner") || prompt.contains("broker")) {
+      Object toolResult = tools.execute("search_channel_partners", Map.of("limit", 5), currentUserId);
+      trace.add(new MentorToolCall("search_channel_partners", Map.of("limit", 5), summariseResult(toolResult)));
+      reply = formatPartnersResult(toolResult);
+    } else if (prompt.contains("project") || prompt.contains("tower")) {
+      Object toolResult = tools.execute("search_projects", Map.of("limit", 5), currentUserId);
+      trace.add(new MentorToolCall("search_projects", Map.of("limit", 5), summariseResult(toolResult)));
+      reply = formatProjectsResult(toolResult);
+    } else {
+      reply = getGeneralMockReply(promptText);
+    }
+
+    return new MockResult(reply, trace);
+  }
+
+  @SuppressWarnings("unchecked")
+  private String formatLeadsResult(Object result) {
+    if (!(result instanceof Map<?, ?> m)) return "Error fetching leads.";
+    List<Map<String, Object>> leads = (List<Map<String, Object>>) m.get("leads");
+    Long total = (Long) m.get("total");
+    if (leads == null || leads.isEmpty()) {
+      return "I searched your leads but found **0** matches in the pipeline.";
+    }
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("I searched your leads and found **").append(total).append("** match(es). Here are the top pipeline records:\n\n");
+    sb.append("| Name | Stage | Temp | Source | Score |\n");
+    sb.append("| :--- | :--- | :--- | :--- | :--- |\n");
+    for (Map<String, Object> lead : leads) {
+      sb.append("| ").append(lead.getOrDefault("name", "N/A"))
+        .append(" | ").append(lead.getOrDefault("stage", "N/A"))
+        .append(" | ").append(lead.getOrDefault("temperature", "N/A"))
+        .append(" | ").append(lead.getOrDefault("source", "N/A"))
+        .append(" | ").append(lead.getOrDefault("score", "N/A"))
+        .append(" |\n");
+    }
+    return sb.toString();
+  }
+
+  @SuppressWarnings("unchecked")
+  private String formatMyDayResult(Object result) {
+    if (!(result instanceof Map<?, ?> m)) return "Error fetching tasks.";
+    Integer overdueCount = (Integer) m.get("overdue_count");
+    Integer todayCount = (Integer) m.get("today_count");
+    List<Map<String, Object>> overdue = (List<Map<String, Object>>) m.get("overdue");
+    List<Map<String, Object>> now = (List<Map<String, Object>>) m.get("now");
+    List<Map<String, Object>> later = (List<Map<String, Object>>) m.get("later");
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("Here is your **My Day** tasks overview:\n\n");
+    sb.append("- **Overdue Tasks (").append(overdueCount).append("):**\n");
+    if (overdue == null || overdue.isEmpty()) {
+      sb.append("  *No overdue tasks.*\n");
+    } else {
+      for (Map<String, Object> t : overdue) {
+        sb.append("  * **").append(t.get("title")).append("** for ").append(t.getOrDefault("lead_name", "Unknown")).append("\n");
+      }
+    }
+
+    sb.append("- **Due Now (").append(now == null ? 0 : now.size()).append("):**\n");
+    if (now == null || now.isEmpty()) {
+      sb.append("  *No tasks due right now.*\n");
+    } else {
+      for (Map<String, Object> t : now) {
+        sb.append("  * **").append(t.get("title")).append("** for ").append(t.getOrDefault("lead_name", "Unknown")).append("\n");
+      }
+    }
+
+    sb.append("- **Due Later today (").append(later == null ? 0 : later.size()).append("):**\n");
+    if (later == null || later.isEmpty()) {
+      sb.append("  *No tasks scheduled later today.*\n");
+    } else {
+      for (Map<String, Object> t : later) {
+        sb.append("  * **").append(t.get("title")).append("** for ").append(t.getOrDefault("lead_name", "Unknown")).append("\n");
+      }
+    }
+
+    return sb.toString();
+  }
+
+  @SuppressWarnings("unchecked")
+  private String formatLeaderboardResult(Object result) {
+    if (!(result instanceof Map<?, ?> m)) return "Error fetching leaderboard.";
+    List<Map<String, Object>> rankings = (List<Map<String, Object>>) m.get("rankings");
+    Object cycleObj = m.get("cycle");
+    String cycle = cycleObj != null ? String.valueOf(cycleObj) : "monthly";
+    Object metricObj = m.get("metric");
+    String metric = metricObj != null ? String.valueOf(metricObj) : "bookings";
+
+    if (rankings == null || rankings.isEmpty()) {
+      return "The **" + cycle + "** leaderboard for **" + metric + "** is currently empty.";
+    }
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("Here is the current **").append(cycle).append("** team leaderboard for **").append(metric).append("**:\n\n");
+    sb.append("| Rank | Executive | Bookings / Score | Achievement Tier |\n");
+    sb.append("| :--- | :--- | :--- | :--- |\n");
+    for (Map<String, Object> r : rankings) {
+      sb.append("| ").append(r.get("rank"))
+        .append(" | ").append(r.get("user_name"))
+        .append(" | ").append(r.get("score"))
+        .append(" | ").append(r.getOrDefault("achievement_tier", "N/A"))
+        .append(" |\n");
+    }
+    return sb.toString();
+  }
+
+  @SuppressWarnings("unchecked")
+  private String formatVisitsResult(Object result) {
+    if (!(result instanceof Map<?, ?> m)) return "Error fetching site visits.";
+    List<Map<String, Object>> visits = (List<Map<String, Object>>) m.get("visits");
+    Long total = (Long) m.get("total");
+    if (visits == null || visits.isEmpty()) {
+      return "I searched your site visits and found **0** matches.";
+    }
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("I found **").append(total).append("** scheduled site visit(s):\n\n");
+    sb.append("| Lead | Scheduled At | Status | Project | Executive |\n");
+    sb.append("| :--- | :--- | :--- | :--- | :--- |\n");
+    for (Map<String, Object> v : visits) {
+      sb.append("| ").append(v.getOrDefault("lead_name", "N/A"))
+        .append(" | ").append(v.getOrDefault("scheduled_at", "N/A"))
+        .append(" | ").append(v.getOrDefault("status", "N/A"))
+        .append(" | ").append(v.getOrDefault("project_name", "N/A"))
+        .append(" | ").append(v.getOrDefault("executive_name", "N/A"))
+        .append(" |\n");
+    }
+    return sb.toString();
+  }
+
+  @SuppressWarnings("unchecked")
+  private String formatPartnersResult(Object result) {
+    if (!(result instanceof Map<?, ?> m)) return "Error fetching channel partners.";
+    List<Map<String, Object>> partners = (List<Map<String, Object>>) m.get("channel_partners");
+    Long total = (Long) m.get("total");
+    if (partners == null || partners.isEmpty()) {
+      return "I searched your channel partners and found **0** matches.";
+    }
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("Here are the top channel partners/brokers (Total: ").append(total).append("):\n\n");
+    sb.append("| Partner Name | Company | Phone | Status |\n");
+    sb.append("| :--- | :--- | :--- | :--- |\n");
+    for (Map<String, Object> p : partners) {
+      sb.append("| ").append(p.getOrDefault("name", "N/A"))
+        .append(" | ").append(p.getOrDefault("company", "N/A"))
+        .append(" | ").append(p.getOrDefault("phone", "N/A"))
+        .append(" | ").append(p.getOrDefault("status", "N/A"))
+        .append(" |\n");
+    }
+    return sb.toString();
+  }
+
+  @SuppressWarnings("unchecked")
+  private String formatProjectsResult(Object result) {
+    if (!(result instanceof Map<?, ?> m)) return "Error fetching projects.";
+    List<Map<String, Object>> projects = (List<Map<String, Object>>) m.get("projects");
+    Long total = (Long) m.get("total");
+    if (projects == null || projects.isEmpty()) {
+      return "I searched your projects and found **0** matches.";
+    }
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("Here are the available residential projects (Total: ").append(total).append("):\n\n");
+    sb.append("| Project Name | Code | City | Status | RERA |\n");
+    sb.append("| :--- | :--- | :--- | :--- | :--- |\n");
+    for (Map<String, Object> p : projects) {
+      sb.append("| ").append(p.getOrDefault("name", "N/A"))
+        .append(" | ").append(p.getOrDefault("code", "N/A"))
+        .append(" | ").append(p.getOrDefault("city", "N/A"))
+        .append(" | ").append(p.getOrDefault("status", "N/A"))
+        .append(" | ").append(p.getOrDefault("rera", "N/A"))
+        .append(" |\n");
+    }
+    return sb.toString();
+  }
+
+  private String getGeneralMockReply(String userMessage) {
+    return "Hello! I am **STH Mentor**, your AI assistant for sales at Sri Tirumala Housing.\n\n"
+        + "I am currently running in **mock mode** because no `ANTHROPIC_API_KEY` is configured. However, I can still query real records from the database! Try asking me questions containing these keywords:\n"
+        + "- **leads**: Searches and lists leads in the pipeline.\n"
+        + "- **day / plate**: Displays your tasks for today.\n"
+        + "- **leaderboard / performer**: Shows team rankings.\n"
+        + "- **visit**: Lists scheduled site visits.\n"
+        + "- **partner / broker**: Lists channel partners.\n"
+        + "- **project**: Lists residential projects.\n\n"
+        + "You asked: \"" + userMessage + "\"\n\n"
+        + "How can I help you today?";
   }
 }

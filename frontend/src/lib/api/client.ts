@@ -1065,6 +1065,171 @@ export const workflowApi = {
     api.get<{ supported: string[] }>('/workflow/rules/triggers'),
 };
 
+// ── Role-Play Mentor ──────────────────────────────────────────────────────
+export const rolePlayApi = {
+  listScenarios: () =>
+    api.get<import('./types').RolePlayScenario[]>('/roleplay/scenarios'),
+
+  listPersonas: () =>
+    api.get<import('./types').RolePlayPersona[]>('/roleplay/personas'),
+
+  createSession: (data: import('./types').CreateRolePlaySessionRequest) =>
+    api.post<import('./types').RolePlaySession>('/roleplay/sessions', data),
+
+  startSession: (sessionId: string) =>
+    api.post<import('./types').RolePlaySession>(`/roleplay/sessions/${sessionId}/start`),
+
+  generateOpening: (sessionId: string) =>
+    api.post<import('./types').RolePlayTurnItem>(`/roleplay/sessions/${sessionId}/opening`),
+
+  submitTurn: (sessionId: string, data: import('./types').RolePlaySubmitTurnRequest) =>
+    api.post<import('./types').TurnPairResponse>(`/roleplay/sessions/${sessionId}/turns`, data),
+
+  pauseSession: (sessionId: string) =>
+    api.post<import('./types').RolePlaySession>(`/roleplay/sessions/${sessionId}/pause`),
+
+  resumeSession: (sessionId: string) =>
+    api.post<import('./types').RolePlaySession>(`/roleplay/sessions/${sessionId}/resume`),
+
+  completeSession: (sessionId: string) =>
+    api.post<import('./types').RolePlaySession>(`/roleplay/sessions/${sessionId}/complete`),
+
+  getSession: (sessionId: string) =>
+    api.get<import('./types').RolePlaySession>(`/roleplay/sessions/${sessionId}`),
+
+  listMySessions: (page?: number, size?: number) => {
+    const sp = new URLSearchParams();
+    if (page !== undefined) sp.set('page', String(page));
+    if (size !== undefined) sp.set('size', String(size));
+    return api.get<import('./types').PageResponse<import('./types').RolePlaySession>>(
+      `/roleplay/sessions?${sp.toString()}`
+    );
+  },
+
+  getEvaluation: (sessionId: string) =>
+    api.get<import('./types').RolePlayEvaluation>(`/roleplay/sessions/${sessionId}/evaluation`),
+
+  retryEvaluation: (sessionId: string) =>
+    api.post<{ message: string; evaluationStatus: string }>(
+      `/roleplay/sessions/${sessionId}/evaluation/retry`,
+    ),
+
+  synthesizeSpeech: (text: string, languageCode: string, gender: string) =>
+    api.post<ArrayBuffer>('/roleplay/tts/synthesize', { text, languageCode, gender }, { responseType: 'arraybuffer' }),
+
+  transcribeAudio: (audioBlob: Blob, languageCode: string) => {
+    const form = new FormData();
+    const ext = audioBlob.type.includes('ogg') ? 'ogg'
+               : audioBlob.type.includes('mp4') ? 'mp4'
+               : 'webm';
+    form.append('audio', audioBlob, `recording.${ext}`);
+    form.append('languageCode', languageCode);
+    return api.post<{ text: string }>('/roleplay/stt/transcribe', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+
+  sttStatus: () => api.get<{ available: boolean }>('/roleplay/stt/status'),
+
+  /** Session-scoped STT: sends recorded audio blob, returns { text, model, accepted }. */
+  sessionStt: (
+    sessionId: string,
+    audio: Blob,
+    languageCode: string,
+    idempotencyKey: string,
+  ) => {
+    const form = new FormData();
+    const ext = audio.type.includes('ogg') ? 'ogg' : audio.type.includes('mp4') ? 'mp4' : 'webm';
+    form.append('audio', audio, `recording.${ext}`);
+    form.append('languageCode', languageCode);
+    form.append('idempotencyKey', idempotencyKey);
+    return api.post<{ text: string; model: string; accepted: boolean }>(
+      `/roleplay/sessions/${sessionId}/stt`,
+      form,
+      { headers: { 'Content-Type': 'multipart/form-data' } },
+    );
+  },
+
+  /**
+   * Session-scoped TTS. Supplies only the turn ID — the backend loads the text,
+   * language and voice from the persisted session so the frontend cannot override them.
+   * Returns audio bytes (audio/mpeg for OpenAI, audio/wav for Gemini).
+   */
+  sessionTts: (sessionId: string, turnId: string) =>
+    api.post<ArrayBuffer>(
+      `/roleplay/sessions/${sessionId}/tts`,
+      { turnId },
+      { responseType: 'arraybuffer' },
+    ),
+
+  /**
+   * Fetch-based TTS that returns a raw Response for streaming playback.
+   * Use this instead of sessionTts when you need to stream audio before the full
+   * response has arrived.
+   */
+  sessionTtsFetch: (sessionId: string, turnId: string): Promise<Response> => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    return fetch(`${API_BASE_URL}/roleplay/sessions/${sessionId}/tts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ turnId }),
+    });
+  },
+
+  voiceCapabilities: () =>
+    api.get<{
+      sarvamConfigured: boolean;
+      languages: Record<string, { sttAvailable: boolean; ttsAvailable: boolean }>;
+    }>('/roleplay/voice-capabilities'),
+
+  downloadReport: (sessionId: string) =>
+    api.get<ArrayBuffer>(`/roleplay/sessions/${sessionId}/evaluation/report.pdf`, {
+      responseType: 'arraybuffer',
+    }),
+
+  // Analytics (manager)
+  getAnalyticsOverview: (params?: {
+    employeeId?: string;
+    projectId?: string;
+    from?: string;
+    to?: string;
+  }) => {
+    const sp = new URLSearchParams();
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    return api.get<import('./types').RolePlayAnalyticsOverview>(
+      `/roleplay/analytics/overview?${sp.toString()}`
+    );
+  },
+
+  listAnalyticsSessions: (
+    params?: {
+      employeeId?: string;
+      projectId?: string;
+      from?: string;
+      to?: string;
+      page?: number;
+      size?: number;
+    }
+  ) => {
+    const sp = new URLSearchParams();
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    if (params?.page !== undefined) sp.set('page', String(params.page));
+    if (params?.size !== undefined) sp.set('size', String(params.size));
+    return api.get<import('./types').PageResponse<import('./types').RolePlaySession>>(
+      `/roleplay/analytics/sessions?${sp.toString()}`
+    );
+  },
+};
+
 export function downloadCsv(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

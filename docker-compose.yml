@@ -114,6 +114,18 @@ services:
       AI_LLM_PROVIDER: mock
       AI_EMBEDDING_PROVIDER: mock
 
+      # Gemini TTS — all enabled role-play languages (en-IN, te-IN, hi-IN)
+      # Set GEMINI_API_KEY in a root-level .env file to enable; all others have safe defaults.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_TTS_MODEL: ${GEMINI_TTS_MODEL:-gemini-2.5-flash-preview-tts}
+      ROLEPLAY_EN_MALE_GEMINI_VOICE: ${ROLEPLAY_EN_MALE_GEMINI_VOICE:-Charon}
+      ROLEPLAY_EN_FEMALE_GEMINI_VOICE: ${ROLEPLAY_EN_FEMALE_GEMINI_VOICE:-Kore}
+      ROLEPLAY_TE_MALE_GEMINI_VOICE: ${ROLEPLAY_TE_MALE_GEMINI_VOICE:-Charon}
+      ROLEPLAY_TE_FEMALE_GEMINI_VOICE: ${ROLEPLAY_TE_FEMALE_GEMINI_VOICE:-Kore}
+      ROLEPLAY_HI_MALE_GEMINI_VOICE: ${ROLEPLAY_HI_MALE_GEMINI_VOICE:-Charon}
+      ROLEPLAY_HI_FEMALE_GEMINI_VOICE: ${ROLEPLAY_HI_FEMALE_GEMINI_VOICE:-Kore}
+      GEMINI_TTS_SAMPLE_RATE: ${GEMINI_TTS_SAMPLE_RATE:-24000}
+
       # If you want REAL providers, set these via a .env file alongside this
       # docker-compose.yml — Docker Compose auto-loads it — and override the
       # *_PROVIDER above:

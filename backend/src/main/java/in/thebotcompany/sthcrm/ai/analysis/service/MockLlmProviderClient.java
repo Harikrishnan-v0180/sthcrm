@@ -7,14 +7,12 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
+/** Registers as the LLM provider fallback for any provider value that isn't "anthropic". */
 @Component
-@ConditionalOnProperty(
-    name = "app.ai.llm.provider",
-    havingValue = "mock",
-    matchIfMissing = true)
+@ConditionalOnExpression("!'anthropic'.equals('${app.ai.llm.provider:mock}')")
 public class MockLlmProviderClient implements LlmProviderClient {
 
   private static final Logger log = LoggerFactory.getLogger(MockLlmProviderClient.class);

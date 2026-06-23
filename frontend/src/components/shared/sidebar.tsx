@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Sparkles,
   Megaphone,
+  MessagesSquare,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -70,6 +71,7 @@ const navItems: NavItem[] = [
   },
   { label: 'Performance', href: '/leaderboard', icon: Trophy },
   { label: 'Mentor', href: '/mentor', icon: Sparkles },
+  { label: 'Role-Play', href: '/roleplay', icon: MessagesSquare },
   {
     label: 'War Room',
     href: '/war-room',
