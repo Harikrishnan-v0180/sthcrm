@@ -1,5 +1,6 @@
 'use client';
 
+import { useWakeWordWatchdog } from '@/hooks/useWakeWordWatchdog';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -836,466 +837,157 @@ export function SpeedCopilot() {
   const [transcript, setTranscript] = useState('');
   const [canvas, setCanvas] = useState<CanvasPayload | null>(null);
   const [showDisclosure, setShowDisclosure] = useState(false);
-  const [analysisText, setAnalysisText] = useState<string | null>(null);
-
-  const wsRef = useRef<WebSocket | null>(null);
-  const retryDelay = useRef(1_000);
-  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const canvasTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Auto-return to asleep if no command received within LISTEN_TIMEOUT_MS
-  const listenTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // OpenWakeWord binary audio streaming
-  const owwRef = useRef<{
-    ctx: AudioContext;
-    proc: ScriptProcessorNode;
-    stream: MediaStream;
-  } | null>(null);
-  const LISTEN_TIMEOUT_MS = 15_000;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef = useRef<any>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  // Fix 4: audio queue for streaming chunks
-  const audioQueueRef = useRef<string[]>([]);
-  const isPlayingRef = useRef(false);
-  const audioEndPendingRef = useRef(false);
-  const playNextChunkRef = useRef<() => void>(() => {});
-
-  // Fix 4: drain the audio queue; fires done only when queue empty + audio_end received
-  const playNextChunk = useCallback(() => {
-    const cb = playNextChunkRef.current;
-    if (audioQueueRef.current.length > 0) {
-      const chunk = audioQueueRef.current.shift()!;
-      const audio = new Audio(`data:audio/mpeg;base64,${chunk}`);
-      audioRef.current = audio;
-      audio.onended = cb;
-      audio.onerror = cb;
-      audio.play().catch(cb);
-    } else if (audioEndPendingRef.current) {
-      audioEndPendingRef.current = false;
-      isPlayingRef.current = false;
-      audioRef.current = null;
-      setStatus('asleep');
-      setTimeout(() => initSpeechRef.current(), 600);
-    } else {
-      isPlayingRef.current = false;
-    }
-  }, []);
-  useEffect(() => { playNextChunkRef.current = playNextChunk; }, [playNextChunk]);
-
   const showCanvas = useCallback((payload: CanvasPayload) => {
     setCanvas(payload);
   }, []);
 
   const dismissCanvas = useCallback(() => {
-    canvasTimer.current && clearTimeout(canvasTimer.current);
     setCanvas(null);
   }, []);
 
-  // ── OpenWakeWord binary streaming ──────────────────────────────────────
+  // ── Wake Word → Command capture (100% browser built-in, zero API keys) ───
+  // Refs to avoid closure dependencies on handleWakeWord
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const activeListeningRef = useRef<{
+    accumulated: string;
+    silenceTimer: NodeJS.Timeout | null;
+    recog: any;
+    closed: boolean;
+    setStatus: (s: SpeedStatus) => void;
+    setTranscript: (t: string) => void;
+    startWatching: (() => void) | null;
+  } | null>(null);
 
-  const stopOwwStreaming = useCallback(() => {
-    if (!owwRef.current) return;
-    const { ctx, proc, stream } = owwRef.current;
-    try {
-      proc.disconnect();
-    } catch {
-      /* ignore */
-    }
-    stream.getTracks().forEach((t) => t.stop());
-    ctx.close().catch(() => {
-      /* ignore */
-    });
-    owwRef.current = null;
-  }, []);
+  const startListeningRef = useRef<() => void>(() => {});
+  const stopListeningRef = useRef<() => void>(() => {});
 
-  const startOwwStreaming = useCallback(async (ws: WebSocket) => {
-    if (owwRef.current) return;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-      });
-      // Request 16kHz to match OWW expectation; browser may honour or not
-      const ctx = new AudioContext({ sampleRate: 16000 });
-      const source = ctx.createMediaStreamSource(stream);
-      // eslint-disable-next-line @typescript-eslint/no-deprecated
-      const proc = ctx.createScriptProcessor(2048, 1, 1);
-      proc.onaudioprocess = (e) => {
-        if (ws.readyState !== WebSocket.OPEN) return;
-        const float32 = e.inputBuffer.getChannelData(0);
-        const int16 = new Int16Array(float32.length);
-        for (let i = 0; i < float32.length; i++) {
-          int16[i] = Math.max(-32768, Math.min(32767, Math.round(float32[i] * 32767)));
-        }
-        ws.send(int16.buffer);
-      };
-      source.connect(proc);
-      proc.connect(ctx.destination);
-      owwRef.current = { ctx, proc, stream };
-    } catch {
-      // mic denied or AudioContext unavailable — OWW simply won't fire; Web Speech fallback still active
-    }
-  }, []);
+  const handleWakeWord = useCallback(
+    (detected: string) => {
+      if (statusRef.current !== 'asleep') return;
 
-  // ── Speech Recognition ─────────────────────────────────────────────────
-
-  const webrtcIdRef = useRef<string | null>(null);
-  const pcRef = useRef<RTCPeerConnection | null>(null);
-
-  const startVoiceSession = useCallback(async () => {
-    if (pcRef.current) return;
-    setStatus('listening');
-
-    // Stop OWW binary streaming — mic will be reclaimed by WebRTC
-    stopOwwStreaming();
-
-    // Abort local speech recognition
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.abort();
-      } catch {}
-      recognitionRef.current = null;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const pc = new RTCPeerConnection();
-      pcRef.current = pc;
-
-      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-
-      pc.ontrack = (e) => {
-        const audio = document.createElement('audio');
-        audio.srcObject = e.streams[0];
-        audio.autoplay = true;
-      };
-
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-
-      const webrtc_id = crypto.randomUUID();
-      webrtcIdRef.current = webrtc_id;
-
-      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-        const token = localStorage.getItem('accessToken');
-        wsRef.current.send(JSON.stringify({ type: 'init_webrtc', token, webrtc_id }));
-      }
-
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SPEED_AI_HTTP_URL || 'http://localhost:8000'}/webrtc/offer`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            sdp: pc.localDescription?.sdp,
-            type: pc.localDescription?.type,
-            webrtc_id: webrtc_id,
-          }),
-        },
-      );
-
-      const answer = await res.json();
-      if (pc.signalingState !== 'closed') {
-        await pc.setRemoteDescription(answer);
-      }
-    } catch (err) {
-      console.error('FastRTC WebRTC Error:', err);
-      setStatus('offline');
-    }
-  }, []);
-
-  const stopVoiceSession = useCallback(() => {
-    if (pcRef.current) {
-      pcRef.current.getSenders().forEach((sender) => {
-        if (sender.track) sender.track.stop();
-      });
-      pcRef.current.close();
-      pcRef.current = null;
-    }
-    setStatus('asleep');
-    setTimeout(() => initSpeechRef.current(), 600);
-  }, []);
-
-  const initSpeech = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.abort();
-      } catch {
-        /* ignore */
-      }
-      recognitionRef.current = null;
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const recognition: any = new SR();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'en-IN';
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    recognition.onresult = (event: any) => {
-      let text = '';
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        text += event.results[i][0].transcript;
-      }
-      text = text.toLowerCase();
-
-      setStatus((cur) => {
-        if (cur === 'thinking' || cur === 'speaking') return cur;
-
-        if (cur === 'offline' || cur === 'asleep') {
-          if (WAKE_KEYWORDS.some((kw) => text.includes(kw))) {
-            setTimeout(() => startVoiceSession(), 0);
-            return 'listening';
-          }
-        }
-        return cur;
-      });
-    };
-
-    recognition.onend = () => {
-      setTimeout(() => {
-        if (recognitionRef.current === recognition) {
-          try {
-            recognition.start();
-          } catch {
-            /* ignore */
-          }
-        }
-      }, 800);
-    };
-
-    try {
-      recognition.start();
-    } catch {
-      /* ignore */
-    }
-    recognitionRef.current = recognition;
-  }, [dismissCanvas]);
-
-  // Stable ref so the ws.onmessage closure can call initSpeech
-  const initSpeechRef = useRef(initSpeech);
-
-  // ── WebSocket ──────────────────────────────────────────────────────────
-  const connectRef = useRef<() => void>(() => {});
-
-  const connect = useCallback(() => {
-    if (!allowed) return;
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-    if (!token) return;
-    if (wsRef.current && wsRef.current.readyState <= WebSocket.OPEN) return;
-
-    const ws = new WebSocket(WS_URL);
-    wsRef.current = ws;
-
-    ws.onopen = async () => {
-      retryDelay.current = 1_000;
-      // Server expects type:'init' to set the JWT; 'auth' was a bug
-      ws.send(JSON.stringify({ type: 'init', token }));
-
-      // If webrtc was already active during reconnect
-      if (webrtcIdRef.current) {
-        ws.send(JSON.stringify({ type: 'init_webrtc', token, webrtc_id: webrtcIdRef.current }));
-      }
-
-      // Start OWW binary audio streaming — server detects "Hey Speed"
-      startOwwStreaming(ws);
-    };
-
-    ws.onmessage = (event: MessageEvent<string>) => {
-      let msg: ServerMessage;
-      try {
-        msg = JSON.parse(event.data) as ServerMessage;
-      } catch {
+      // If the user said a command in the same utterance (e.g. "Hey Speed show leads")
+      const cleaned = detected
+        .replace(/^(hey\s+)?(ok|okay|hi)?\s*(speed|jarvis)[\s,]*/i, '')
+        .trim();
+      if (cleaned) {
+        setStatus('thinking');
+        window.dispatchEvent(new CustomEvent('speed:voice-query', { detail: { query: cleaned } }));
         return;
       }
 
-      // ── status ──────────────────────────────────────────────────────────
-      if (msg.type === 'status' && msg.status) {
-        if (msg.status === 'asleep') {
-          setAnalysisText(null);
-          stopVoiceSession();
+      // Stop watchdog to free microphone for active listening
+      stopListeningRef.current();
+
+      // Enter active listening mode: accumulate speech with silence timeout
+      setStatus('listening');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (!SR) {
+        startListeningRef.current();
+        setStatus('asleep');
+        return;
+      }
+
+      const ctx = {
+        accumulated: '',
+        silenceTimer: null as NodeJS.Timeout | null,
+        recog: null as any,
+        closed: false,
+        setStatus,
+        setTranscript: setTranscript as (t: string) => void,
+        startWatching: startListeningRef.current,
+      };
+      activeListeningRef.current = ctx;
+
+      const done = () => {
+        if (ctx.closed) return;
+        ctx.closed = true;
+        if (ctx.silenceTimer) clearTimeout(ctx.silenceTimer);
+        try { ctx.recog?.abort(); } catch {}
+        const q = ctx.accumulated.trim();
+        if (q) {
+          setTranscript(q);
+          setStatus('thinking');
+          window.dispatchEvent(new CustomEvent('speed:voice-query', { detail: { query: q } }));
         } else {
-          setStatus(msg.status);
-        }
-
-        // ── show_widget → auto-navigate ─────────────────────────────────────
-      } else if (msg.type === 'show_widget' && msg.widget) {
-        // Read page from message or fallback to mapping
-        const page = msg.page || WIDGET_PAGE[msg.widget];
-        if (page) setTimeout(() => router.push(page), 300);
-
-        // ── canvas → floating info card ─────────────────────────────────────
-      } else if (msg.type === 'canvas' && msg.title) {
-        showCanvas({
-          title: msg.title,
-          subtitle: msg.subtitle,
-          href: msg.href,
-          action_label: msg.action_label,
-          chart_type: msg.chart_type,
-          chart_data: msg.chart_data,
-          columns: msg.columns,
-          download: msg.download,
-        });
-
-        // ── audio → streaming chunk (Fix 4) ────────────────────────────────
-      } else if (msg.type === 'audio' && msg.data) {
-        audioQueueRef.current.push(msg.data);
-        if (!isPlayingRef.current) {
-          isPlayingRef.current = true;
-          if (audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current = null;
-          }
-          setStatus('speaking');
-          playNextChunk();
-        }
-
-        // ── text → full rich markdown response for display ──────────────────
-      } else if (msg.type === 'text' && msg.content) {
-        setAnalysisText(msg.content);
-
-        // ── audio_end → all chunks sent; fire done when queue drains ────────
-      } else if (msg.type === 'audio_end') {
-        audioEndPendingRef.current = true;
-        if (!isPlayingRef.current) {
-          audioEndPendingRef.current = false;
           setStatus('asleep');
-          setTimeout(() => initSpeechRef.current(), 600);
+          ctx.startWatching?.();
         }
+      };
 
-        // ── wake_detected → OWW detected "Hey Speed" on server ──────────────
-      } else if (msg.type === 'wake_detected') {
-        stopOwwStreaming();
-        setTimeout(() => startVoiceSession(), 0);
+      const recog = new SR();
+      ctx.recog = recog;
+      recog.continuous = true;
+      recog.interimResults = false; // final-only avoids noisy transcription
+      recog.lang = 'en-IN';
 
-        // ── action → imperative browser command ─────────────────────────────
-      } else if (msg.type === 'action' && msg.action) {
-        if (msg.action === 'navigate_lead' && msg.lead_id) {
-          setTimeout(() => router.push(`/leads/${msg.lead_id}`), 300);
-        } else if (msg.action === 'navigate_page' && msg.page) {
-          setTimeout(() => router.push(msg.page!), 300);
-        } else if (msg.action === 'refresh_page') {
-          setTimeout(() => router.refresh(), 600);
-        } else if (msg.action === 'download_report' && msg.report_type) {
-          const { report_type, params = {} } = msg;
-          fetchReport(report_type, params.from_date, params.to_date, params.stage, params.source)
-            .then((blob) => {
-              if (blob) downloadCsv(blob, `${report_type}-report.csv`);
-            })
-            .catch(() => null);
+      recog.onresult = (e: any) => {
+        let latest = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) {
+            latest += e.results[i][0].transcript;
+          }
         }
-      }
-    };
-
-    ws.onerror = () => setStatus('offline');
-
-    ws.onclose = () => {
-      setStatus('offline');
-      wsRef.current = null;
-      retryTimer.current = setTimeout(() => {
-        retryDelay.current = Math.min(retryDelay.current * 2, 30_000);
-        connectRef.current();
-      }, retryDelay.current);
-    };
-  }, [allowed, router, showCanvas, startOwwStreaming, stopOwwStreaming]);
-  useEffect(() => { connectRef.current = connect; }, [connect]);
-
-  useEffect(() => {
-    connect();
-    initSpeech();
-    return () => {
-      retryTimer.current && clearTimeout(retryTimer.current);
-      canvasTimer.current && clearTimeout(canvasTimer.current);
-      listenTimeoutRef.current && clearTimeout(listenTimeoutRef.current);
-      stopOwwStreaming();
-      wsRef.current?.close();
-      recognitionRef.current?.abort();
-      audioRef.current?.pause();
-      if (pcRef.current) {
-        pcRef.current.getSenders().forEach((s) => s.track && s.track.stop());
-        pcRef.current.close();
-      }
-      if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
-    };
-  }, [connect, initSpeech]);
-
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (status === 'asleep') setTranscript('');
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, [status]);
-
-  useEffect(() => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      const token = localStorage.getItem('accessToken');
-      if (token)
-        wsRef.current.send(
-          JSON.stringify({ type: 'init_webrtc', token, webrtc_id: crypto.randomUUID() }),
-        );
-    }
-  }, [user]);
-
-  // DPDPA / data-processing disclosure — show once on first activation
-  useEffect(() => {
-    if (!allowed) return;
-    if (status === 'listening' && typeof window !== 'undefined') {
-      const seen = localStorage.getItem('speed_ai_consent_v1');
-      /* eslint-disable react-hooks/set-state-in-effect */
-      if (!seen) setShowDisclosure(true);
-      /* eslint-enable react-hooks/set-state-in-effect */
-    }
-  }, [status, allowed]);
-
-  function acceptDisclosure() {
-    localStorage.setItem('speed_ai_consent_v1', '1');
-    setShowDisclosure(false);
-    // Persist consent server-side for audit (fire-and-forget)
-    const token = localStorage.getItem('accessToken');
-    if (token) {
-      fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ''}/users/me/speed-ai-consent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ version: 'speed_ai_consent_v1' }),
-      }).catch(() => null);
-    }
-  }
-
-  // Fix 2: re-send JWT every 20 min so server never holds an expired token
-  useEffect(() => {
-    if (!allowed) return;
-    const interval = setInterval(
-      () => {
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
-          const token = localStorage.getItem('accessToken');
-          if (token)
-            wsRef.current.send(
-              JSON.stringify({ type: 'init_webrtc', token, webrtc_id: crypto.randomUUID() }),
-            );
+        if (latest) {
+          ctx.accumulated += (ctx.accumulated ? '. ' : '') + latest.trim();
+          if (ctx.silenceTimer) clearTimeout(ctx.silenceTimer);
+          ctx.silenceTimer = setTimeout(done, 1500);
         }
-      },
-      20 * 60 * 1000,
-    );
-    return () => clearInterval(interval);
-  }, [allowed]);
+      };
 
-  // Morning brief: triggered by dashboard once per day via custom event
+      recog.onerror = () => done();
+      recog.onend = () => done();
+      recog.start();
+    },
+    [], // stable — reads status via ref, stopWatching via ref
+  );
+
+  const { startWatching, stopWatching } = useWakeWordWatchdog(
+    ['hey speed', 'speed', 'ok speed'],
+    handleWakeWord,
+  );
+
+  // Sync startWatching/stopWatching into refs for handleWakeWord
+  startListeningRef.current = startWatching;
+  stopListeningRef.current = stopWatching;
+
+  // Reset orb to asleep when the speed page finishes its query, and re-arm watchdog
   useEffect(() => {
-    if (!allowed) return;
     const handler = () => {
-      if (wsRef.current?.readyState === WebSocket.OPEN) {
-        wsRef.current.send(
-          JSON.stringify({ type: 'voice_command', text: 'give me my morning brief' }),
-        );
+      setStatus('asleep');
+      startWatching();
+    };
+    window.addEventListener('speed:query-done', handler);
+    return () => window.removeEventListener('speed:query-done', handler);
+  }, [startWatching]);
+
+  // Cleanup active listening on unmount
+  useEffect(() => {
+    return () => {
+      const ctx = activeListeningRef.current;
+      if (ctx && !ctx.closed) {
+        ctx.closed = true;
+        if (ctx.silenceTimer) clearTimeout(ctx.silenceTimer);
+        try { ctx.recog?.abort(); } catch {}
       }
     };
-    window.addEventListener('speed:morning-brief', handler);
-    return () => window.removeEventListener('speed:morning-brief', handler);
-  }, [allowed]);
+  }, []);
+
+  // Chrome blocks SpeechRecognition.start() without a user gesture (click/tap).
+  // We arm the watchdog on the first click instead of on mount.
+  useEffect(() => {
+    const handler = () => {
+      startWatching();
+    };
+    document.addEventListener('click', handler, { once: true });
+    document.addEventListener('keydown', handler, { once: true });
+    return () => {
+      document.removeEventListener('click', handler);
+      document.removeEventListener('keydown', handler);
+      stopWatching();
+    };
+  }, [startWatching, stopWatching]);
 
   if (!allowed) return null;
 
@@ -1304,30 +996,6 @@ export function SpeedCopilot() {
 
   return (
     <>
-      {/* ── One-time data-processing disclosure (DPDPA / GDPR) ────────── */}
-      {showDisclosure && (
-        <div className="fixed inset-0 z-[200] flex items-end justify-center p-4 sm:items-center">
-          <div className="absolute inset-0 bg-black/40" onClick={acceptDisclosure} />
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
-            <h3 className="text-sm font-semibold text-slate-900">Before Speed AI listens</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
-              Your voice is transcribed by{' '}
-              <span className="font-medium">Google&apos;s Speech API</span> (Chrome Web Speech) and
-              your query is processed by <span className="font-medium">Groq AI</span> and{' '}
-              <span className="font-medium">Anthropic Claude</span>. No audio recordings are
-              retained. Conversation history is pruned after every session.
-            </p>
-            <button
-              onClick={acceptDisclosure}
-              className="mt-4 w-full rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-slate-700"
-            >
-              Got it, continue
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ── Speed Canvas — full right-side panel ──── */}
       <AnimatePresence>
         {canvas && (
           <SpeedCanvas
@@ -1338,24 +1006,6 @@ export function SpeedCopilot() {
         )}
       </AnimatePresence>
 
-      {/* ── Analysis bubble — persists above the orb after speaking ─── */}
-      <AnimatePresence>
-        {analysisText && (
-          <motion.div
-            key="analysis-bubble"
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.97 }}
-            className="scrollbar-hide fixed bottom-56 left-1/2 z-[55] max-h-[55vh] w-[min(480px,90vw)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-indigo-500/20 bg-slate-950/80 px-5 py-4 text-left shadow-[0_0_30px_rgba(99,102,241,0.15)] backdrop-blur-3xl"
-          >
-            <MarkdownText className="text-[13px] leading-relaxed text-white/90 [&_blockquote]:border-white/30 [&_blockquote]:text-white/60 [&_code]:bg-white/10 [&_code]:text-white/80 [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white [&_pre]:bg-white/10 [&_strong]:text-white">
-              {analysisText}
-            </MarkdownText>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Orb + transcript + label ─────────────────────────────────────── */}
       <AnimatePresence>
         {isActive && cfg && (
           <motion.div
@@ -1366,7 +1016,6 @@ export function SpeedCopilot() {
             transition={{ type: 'spring', damping: 22, stiffness: 280 }}
             className="fixed bottom-8 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-5"
           >
-            {/* Transcript chip */}
             <AnimatePresence mode="wait">
               {transcript && status === 'thinking' && (
                 <motion.div
@@ -1382,9 +1031,7 @@ export function SpeedCopilot() {
               )}
             </AnimatePresence>
 
-            {/* Premium Fluid Mesh Orb */}
             <div className="relative flex items-center justify-center">
-              {/* Outer pulsing rings for ambient energy */}
               {[0, 1].map((i) => (
                 <motion.span
                   key={`ring-${i}`}
@@ -1405,12 +1052,9 @@ export function SpeedCopilot() {
                 />
               ))}
 
-              {/* The Core Fluid Orb */}
               <motion.div
                 className="relative z-10 h-[100px] w-[100px] overflow-hidden rounded-full border border-white/20 bg-black/40 backdrop-blur-xl"
-                style={{
-                  boxShadow: `inset 0 0 20px rgba(255,255,255,0.15), ${cfg.glow}`,
-                }}
+                style={{ boxShadow: `inset 0 0 20px rgba(255,255,255,0.15), ${cfg.glow}` }}
                 animate={
                   status === 'thinking'
                     ? { scale: [1, 1.05, 1], rotate: 360 }
@@ -1424,7 +1068,6 @@ export function SpeedCopilot() {
                     : { duration: 1.5, repeat: Infinity, ease: 'easeInOut' }
                 }
               >
-                {/* Fluid inner blobs simulating shader particles */}
                 {cfg.blobs.map((color, i) => {
                   const isEven = i % 2 === 0;
                   return (
@@ -1446,7 +1089,6 @@ export function SpeedCopilot() {
                     />
                   );
                 })}
-                {/* Specular highlight */}
                 <div className="absolute inset-0 z-20 rounded-full bg-gradient-to-br from-white/30 via-transparent to-transparent" />
               </motion.div>
             </div>

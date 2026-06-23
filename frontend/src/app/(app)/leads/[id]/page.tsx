@@ -456,12 +456,11 @@ export default function LeadDetailPage() {
               <WhatsAppTab leadId={leadId} customerPhone={lead?.phone ?? ''} />
             </TabsContent>
             <TabsContent value="email">
-              <EmailTab leadId={leadId} leadEmail={lead?.email ?? ''} onSendEmail={() => setSendEmailOpen(true)} />
+              <EmailTab leadId={leadId} onSendEmail={() => setSendEmailOpen(true)} />
             </TabsContent>
             <TabsContent value="visits">
               <VisitsTab
                 leadId={leadId}
-                projectId={lead.projectId}
                 onSchedule={() => setScheduleVisitOpen(true)}
               />
             </TabsContent>

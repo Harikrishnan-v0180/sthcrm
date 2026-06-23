@@ -19,6 +19,7 @@ import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from langgraph.graph import StateGraph, START, END
+from dashboard_planner import fetch_crm_data, generate_dashboard_plan, _fallback_plan
 from openapi_bridge import get_dynamic_tools
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
@@ -145,6 +146,147 @@ app = FastAPI(lifespan=lifespan)
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.post("/dashboard/plan")
+async def dashboard_plan(request: dict, authorization: str | None = Header(None)):
+    _verify_jwt(authorization)
+    raw_token = authorization.removeprefix("Bearer ").strip() if authorization else ""
+    query = request.get("query", "")
+    if not query:
+        raise HTTPException(status_code=400, detail="query is required")
+    crm_api_url = os.getenv("CRM_API_URL", "http://localhost:8080/api/v1")
+    crm_data = {}
+    try:
+        crm_data = await fetch_crm_data(raw_token, crm_api_url)
+    except Exception as e:
+        log.warning("[DashboardPlan] CRM fetch failed, using fallback: %s", e)
+    plan = await generate_dashboard_plan(query, crm_data)
+    return plan
+
+
+@app.post("/query")
+async def query_endpoint(request: dict, authorization: str | None = Header(None)):
+    """Universal query endpoint: classify intent → route → respond.
+
+    Returns { type: 'dashboard' | 'text' | 'action', ...data }.
+    """
+    _verify_jwt(authorization)
+    raw_token = authorization.removeprefix("Bearer ").strip() if authorization else ""
+    query = request.get("query", "").strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="query is required")
+
+    intent = await _classify_intent(query)
+
+    if intent == "dashboard":
+        crm_data = {}
+        try:
+            crm_data = await fetch_crm_data(raw_token, CRM_API_URL)
+        except Exception as e:
+            log.warning("[Query] CRM fetch failed: %s", e)
+        plan = await generate_dashboard_plan(query, crm_data)
+        return {"type": "dashboard", "plan": plan, "data": crm_data}
+
+    if intent == "data_query":
+        content = await _run_agent(query, raw_token)
+        return {"type": "text", "content": content}
+
+    if intent == "action":
+        content = await _run_agent(query, raw_token)
+        return {"type": "text", "content": content}
+
+    # chat / fallback
+    content = await _chat_response(query)
+    return {"type": "text", "content": content}
+
+
+async def _classify_intent(query: str) -> str:
+    """Classify query into: dashboard, data_query, action, chat.
+
+    Uses Groq llama-3.1-8b-instant (~$0.00005/call).
+    """
+    prompt = f"""Classify this CRM user query into exactly one category:
+- dashboard: wants a visual dashboard/chart/graph (sales dashboard, pipeline chart, KPI view, performance overview, etc.)
+- data_query: wants specific data or numbers (how many, show me, what is, count, list, find, who is, when is)
+- action: wants to do something (create, move, assign, schedule, update, delete, add, complete)
+- chat: general conversation, greeting, explanation, advice, anything else
+
+Query: {query}
+Category:"""
+    try:
+        resp = await llm.chat.completions.create(
+            model=FAST_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            max_tokens=10,
+        )
+        text = resp.choices[0].message.content.strip().lower()
+        for cat in ("dashboard", "data_query", "action", "chat"):
+            if cat in text:
+                return cat
+    except Exception as e:
+        log.warning("[Classify] LLM failed: %s — falling back to chat", e)
+    return "chat"
+
+
+async def _run_agent(query: str, token: str) -> str:
+    """Run the CRM tool agent for data queries and actions.
+
+    Iterates: LLM calls tool → execute → LLM calls next tool → ... → summarize.
+    Uses Groq 70b for read queries, Claude Haiku for writes.
+    Max 5 tool iterations to prevent runaway loops.
+    """
+    _ctx_jwt.set(token)
+    _ctx_user_id.set("query")
+    messages = [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=query)]
+    is_write = any(kw in query.lower() for kw in ("create", "move", "assign", "schedule", "update", "delete", "add", "complete"))
+
+    for _ in range(5):
+        base_llm = _get_write_llm(0) if is_write else _get_llm(SMART_MODEL, 0)
+        llm_with_tools = base_llm.bind_tools(CRM_TOOLS)
+        resp = await llm_with_tools.ainvoke(messages)
+        messages.append(resp)
+        if not getattr(resp, "tool_calls", None):
+            break
+        for tc in resp.tool_calls:
+            fn_name = tc["name"]
+            fn_args = tc.get("args", {})
+            tool_fn = TOOL_REGISTRY.get(fn_name)
+            if not tool_fn:
+                messages.append(ToolMessage(tool_call_id=tc["id"], name=fn_name, content=json.dumps({"error": "tool not found"})))
+                continue
+            try:
+                result = await tool_fn(**fn_args)
+            except Exception as e:
+                result = json.dumps({"error": str(e)})
+            messages.append(ToolMessage(tool_call_id=tc["id"], name=fn_name, content=result))
+
+    summary_llm = _get_analysis_llm(0) if _is_analytical_query(query) else _get_llm(SMART_MODEL, 0.2)
+    summary = await summary_llm.ainvoke([
+        SystemMessage(content="You are Speed, an intelligent CRM assistant. Answer the user's original query based on the data above. Keep responses conversational and concise (2-4 sentences for simple queries, up to 2 paragraphs for analysis)."),
+        HumanMessage(content=f"Original query: {query}"),
+        AIMessage(content=messages[-1].content if not getattr(messages[-1], "tool_calls", None) else ""),
+    ])
+    return summary.content.strip()
+
+
+async def _chat_response(query: str) -> str:
+    """Simple conversational response using cheapest Groq 8b model."""
+    try:
+        resp = await llm.chat.completions.create(
+            model=FAST_MODEL,
+            messages=[
+                {"role": "system", "content": "You are Speed, a helpful CRM assistant for a real estate company. Answer briefly and conversationally. No markdown unless explaining something complex."},
+                {"role": "user", "content": query},
+            ],
+            temperature=0.7,
+            max_tokens=300,
+        )
+        return resp.choices[0].message.content.strip()
+    except Exception as e:
+        log.warning("[Chat] LLM failed: %s", e)
+        return "I'm sorry, I'm having trouble processing that right now. Please try again."
 
 
 app.add_middleware(

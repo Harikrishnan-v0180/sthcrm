@@ -171,7 +171,7 @@ public class SpeedSummaryService {
             b.total_sale_value,
             b.booking_date::TEXT        AS booking_date,
             b.status::TEXT              AS status,
-            COALESCE(u.name, '')        AS executive_name
+            COALESCE(u.full_name, '')   AS executive_name
         FROM bookings b
         JOIN customers c  ON c.id = b.customer_id
         JOIN projects pr  ON pr.id = b.project_id

@@ -107,6 +107,7 @@ export default function SpeedPage() {
   const token = typeof window !== 'undefined' ? (localStorage.getItem('accessToken') ?? '') : '';
 
   const [dashboardData, setDashboardData] = useState<DashboardData>(null);
+  const [textResponse, setTextResponse] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const [phase, setPhase] = useState(STATUS_PHRASES[0]);
@@ -135,6 +136,7 @@ export default function SpeedPage() {
   const handleReset = useCallback(() => {
     abortRef.current?.abort();
     setDashboardData(null);
+    setTextResponse(null);
     setIsLoading(false);
     setIsDone(false);
     setError(null);
@@ -151,31 +153,51 @@ export default function SpeedPage() {
 
       setCurrentQuery(query);
       setDashboardData(null);
+      setTextResponse(null);
       setIsLoading(true);
       setIsDone(false);
       setError(null);
       startPhases();
 
+      let timedOut = false;
       try {
-        const res = await fetch(`${SPEED_URL}/dashboard/plan`, {
+        const timeoutId = setTimeout(() => {
+          timedOut = true;
+          ctrl.abort();
+        }, 90000);
+        const res = await fetch(`${SPEED_URL}/query`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ query }),
           signal: ctrl.signal,
         });
+        clearTimeout(timeoutId);
 
         if (!res.ok) throw new Error(`Server error ${res.status}`);
         const json = await res.json();
 
         if (json.error) throw new Error(json.error);
-        setDashboardData(json);
+
+        if (json.type === 'dashboard') {
+          setDashboardData({ plan: json.plan, data: json.data ?? {} });
+        } else {
+          setTextResponse(json.content ?? 'No response');
+        }
         setIsDone(true);
       } catch (e: unknown) {
-        if (e instanceof Error && e.name === 'AbortError') return;
+        if (e instanceof Error && e.name === 'AbortError') {
+          if (timedOut) {
+            setError(
+              'Request timed out after 90 seconds. Please try a simpler query or check that the Speed AI server is running.',
+            );
+          }
+          return;
+        }
         setError(e instanceof Error ? e.message : 'Something went wrong');
       } finally {
         stopPhases();
         setIsLoading(false);
+        window.dispatchEvent(new Event('speed:query-done'));
       }
     },
     [isLoading, token, startPhases, stopPhases],
@@ -191,9 +213,10 @@ export default function SpeedPage() {
     return () => window.removeEventListener('speed:voice-query', handler);
   }, [handleQuery]);
 
-  const showEmpty = !dashboardData && !isLoading && !error;
+  const showEmpty = !dashboardData && !textResponse && !isLoading && !error;
   const showLoader = isLoading;
   const showDashboard = !!dashboardData && !isLoading;
+  const showText = !!textResponse && !isLoading && !dashboardData;
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -210,7 +233,7 @@ export default function SpeedPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {(dashboardData || isLoading) && (
+          {(dashboardData || textResponse || isLoading) && (
             <button
               onClick={handleReset}
               className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 transition-all hover:bg-white/[0.08] hover:text-white"
@@ -282,8 +305,8 @@ export default function SpeedPage() {
                 </div>
 
                 <p className="mt-4 text-[11px] text-white/25">
-                  Or say <span className="font-medium text-white/40">&ldquo;Hey Speed&rdquo;</span> to trigger
-                  with voice
+                  Or say <span className="font-medium text-white/40">&ldquo;Hey Speed&rdquo;</span>{' '}
+                  to trigger with voice
                 </p>
               </div>
             </motion.div>
@@ -328,6 +351,40 @@ export default function SpeedPage() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Text response */}
+        {showText && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="absolute inset-0 flex flex-col overflow-y-auto"
+          >
+            <div className="flex-1 px-6 py-6">
+              {currentQuery && (
+                <p className="mb-5 text-xs text-white/30">
+                  <span className="font-medium text-white/50">Query:</span> {currentQuery}
+                </p>
+              )}
+              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8">
+                <div className="prose prose-invert max-w-none text-sm leading-relaxed text-white/80">
+                  {textResponse?.split('\n').map((line, i) => (
+                    <p key={i} className={line.startsWith('#') ? 'text-base font-semibold text-white' : ''}>
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="shrink-0 border-t border-white/[0.06] bg-[#07080f] px-6 py-3">
+              <AIAskBox
+                onAsk={handleQuery}
+                isProcessing={isLoading}
+                placeholder="Ask a follow-up question…"
+              />
+            </div>
+          </motion.div>
+        )}
 
         {/* Dashboard — rendered by React, fully clickable, no iframe */}
         {showDashboard && (

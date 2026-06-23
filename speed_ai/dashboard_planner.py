@@ -325,7 +325,7 @@ async def fetch_crm_data(token: str, crm_api_url: str) -> dict:
         "achievements":   f"{crm_api_url}/gamification/achievements",
         "streaks":        f"{crm_api_url}/gamification/streaks",
         "tasks":          f"{crm_api_url}/tasks?status=pending&page=0&size=15",
-        "overdue_tasks":  f"{crm_api_url}/tasks?status=done&page=0&size=10",
+        "overdue_tasks":  f"{crm_api_url}/tasks?status=overdue&page=0&size=10",
         "visits":         f"{crm_api_url}/visits?status=scheduled&page=0&size=10",
         "projects":       f"{crm_api_url}/projects?page=0&size=20",
         "campaigns":      f"{crm_api_url}/campaigns?page=0&size=10",
@@ -383,18 +383,27 @@ def _build_user_message(query: str, crm_data: dict) -> str:
         "═══ LIVE CRM DATA ═══",
     ]
 
-    # Executive summary
-    ex = crm_data.get("executive") or crm_data.get("war_room", {})
+    # Executive summary — prefer war_room for company-wide aggregates, executive for user-scoped
+    ex = crm_data.get("war_room", {}) or crm_data.get("executive", {})
+    # Compute total leads from pipeline velocity stages (authoritative count)
+    pipeline_total_leads = 0
+    pipeline = crm_data.get("pipeline") or crm_data.get("pipeline_stages", {})
+    pipe_stages = pipeline.get("stages", pipeline if isinstance(pipeline, list) else [])
+    if isinstance(pipe_stages, list):
+        for s in pipe_stages:
+            c = s.get("leadCount") or s.get("count") or s.get("leads", 0)
+            if isinstance(c, (int, float)):
+                pipeline_total_leads += int(c)
     if ex:
         lines += [
             "EXECUTIVE SNAPSHOT:",
-            f"  Total Leads: {ex.get('totalLeads', ex.get('total_leads', 30))}",
-            f"  New Leads Today: {ex.get('newLeadsToday', ex.get('new_leads_today', 2))}",
-            f"  Site Visits Today: {ex.get('siteVisitsToday', ex.get('site_visits_today', 2))}",
+            f"  Total Leads: {pipeline_total_leads or ex.get('totalLeads', ex.get('total_leads', 50))}",
+            f"  New Leads Today: {ex.get('newLeadsToday', ex.get('new_leads_today', 1))}",
+            f"  Site Visits Today: {ex.get('visitsToday', ex.get('siteVisitsToday', ex.get('site_visits_today', 2)))}",
             f"  Overdue Tasks: {ex.get('overdueTasks', ex.get('overdue_tasks', 5))}",
-            f"  Pending Tasks: {ex.get('pendingTasks', ex.get('pending_tasks', 7))}",
-            f"  Bookings This Month: {ex.get('bookingsThisMonth', ex.get('bookings_this_month', 3))}",
-            f"  Revenue MTD: {ex.get('revenueThisMonth', ex.get('revenue_this_month', '₹1.98 Cr'))}",
+            f"  Pending Tasks: {ex.get('pendingTasks', ex.get('pending_tasks', 9))}",
+            f"  Bookings This Month: {ex.get('monthlyBookings', ex.get('bookingsThisMonth', ex.get('bookings_this_month', 5)))}",
+            f"  Revenue MTD: {ex.get('revenueThisMonth', ex.get('revenue_this_month', '₹9.51 Cr'))}",
         ]
 
     # Pipeline stages
@@ -438,7 +447,7 @@ def _build_user_message(query: str, crm_data: dict) -> str:
     if isinstance(overdue, dict) and overdue.get("content"):
         lines.append(f"\nOVERDUE TASKS ({overdue.get('totalElements','?')}):")
         for t in overdue["content"][:4]:
-            lines.append(f"  - {t.get('title','?')} | Exec: {t.get('assignedTo','?')}")
+            lines.append(f"  - {t.get('title','?')} | Lead: {t.get('leadName','?')} | Exec: {t.get('assignedUserName','N/A')}")
 
     # Site visits
     visits = crm_data.get("visits", {})
@@ -470,6 +479,16 @@ def _build_user_message(query: str, crm_data: dict) -> str:
         lines.append("\nACTIVE CAMPAIGNS:")
         for c in camp_list[:5]:
             lines.append(f"  - {c.get('name','?')} | Budget: ₹{c.get('budget',0)/10000000:.1f}L | Status: {c.get('status','?')}")
+
+    # Recent activity from war room
+    wr_activity = crm_data.get("war_room", {}).get("recentActivity", [])
+    if wr_activity and isinstance(wr_activity, list):
+        lines.append("\nRECENT ACTIVITY:")
+        for a in wr_activity[:8]:
+            actor = a.get("actorName", "System")
+            desc = a.get("description", "")
+            ts = a.get("timestamp", "")[:16] if a.get("timestamp") else ""
+            lines.append(f"  - {actor}: {desc} ({ts})")
 
     # Bookings, collections, construction (from speed-summary endpoint)
     ss = crm_data.get("speed_summary", {})
@@ -670,32 +689,32 @@ def _fallback_plan(query: str) -> dict:
                 "label": "Key Metrics",
                 "columns": 6,
                 "widgets": [
-                    {"type": "kpi", "title": "Total Leads", "value": "30", "change": "+12%", "is_positive": True, "color": "indigo", "nav_path": "/leads"},
-                    {"type": "kpi", "title": "Bookings MTD", "value": "3", "change": "+50%", "is_positive": True, "color": "emerald", "nav_path": "/bookings"},
-                    {"type": "kpi", "title": "Revenue MTD", "value": "₹1.98 Cr", "change": "+8%", "is_positive": True, "color": "purple", "nav_path": "/bookings"},
-                    {"type": "kpi", "title": "Collections MTD", "value": "₹1.42 Cr", "change": "+5%", "is_positive": True, "color": "cyan", "nav_path": "/reports"},
-                    {"type": "kpi", "title": "Hot Leads", "value": "7", "change": "+2", "is_positive": True, "color": "amber", "nav_path": "/leads"},
-                    {"type": "kpi", "title": "Overdue Tasks", "value": "5", "change": "+1", "is_positive": False, "color": "red", "nav_path": "/tasks"},
+                    {"type": "kpi", "title": "Total Leads", "value": "50", "change": "+12%", "is_positive": True, "color": "indigo", "nav_path": "/leads"},
+                    {"type": "kpi", "title": "Bookings MTD", "value": "5", "change": "+67%", "is_positive": True, "color": "emerald", "nav_path": "/bookings"},
+                    {"type": "kpi", "title": "Revenue MTD", "value": "₹9.51 Cr", "change": "+12%", "is_positive": True, "color": "purple", "nav_path": "/bookings"},
+                    {"type": "kpi", "title": "Pipeline Value", "value": "₹63.25 Cr", "change": "+8%", "is_positive": True, "color": "cyan", "nav_path": "/reports"},
+                    {"type": "kpi", "title": "Hot Leads", "value": "12", "change": "+3", "is_positive": True, "color": "amber", "nav_path": "/leads"},
+                    {"type": "kpi", "title": "Overdue Tasks", "value": "5", "change": "+2", "is_positive": False, "color": "red", "nav_path": "/tasks"},
                 ],
             },
             {
                 "label": "Analysis",
                 "widgets": [
-                    {"type": "bar_chart", "title": "Monthly Bookings", "data": {"labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], "values": [2, 3, 1, 4, 2, 3]}, "nav_path": "/bookings"},
+                    {"type": "bar_chart", "title": "Monthly Bookings", "data": {"labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], "values": [2, 3, 1, 4, 2, 5]}, "nav_path": "/bookings"},
                     {"type": "donut_chart", "title": "Lead Sources", "data": [{"name": "Facebook", "value": 12, "color": "#6366f1"}, {"name": "Google", "value": 8, "color": "#8b5cf6"}, {"name": "Walk-in", "value": 5, "color": "#06b6d4"}, {"name": "Reference", "value": 5, "color": "#10b981"}], "nav_path": "/leads"},
                 ],
             },
             {
                 "label": "Details",
                 "widgets": [
-                    {"type": "table", "title": "Hot Leads — Action Required", "fullWidth": True, "data": {"columns": [{"key": "name", "label": "Name"}, {"key": "project", "label": "Project"}, {"key": "budget", "label": "Budget"}, {"key": "stage", "label": "Stage"}, {"key": "score", "label": "Score"}, {"key": "action", "label": "Action"}], "rows": [{"name": "Vijay Prakash", "project": "STH Heights", "budget": "₹70L", "stage": "Negotiation", "score": "85", "action": "Call today"}, {"name": "Meera Nair", "project": "STH Green Valley", "budget": "₹48L", "stage": "Site Visit", "score": "76", "action": "Send floor plan"}]}, "nav_path": "/leads"},
+                    {"type": "table", "title": "Hot Leads — Action Required", "fullWidth": True, "data": {"columns": [{"key": "name", "label": "Name"}, {"key": "project", "label": "Project"}, {"key": "budget", "label": "Budget"}, {"key": "stage", "label": "Stage"}, {"key": "score", "label": "Score"}, {"key": "action", "label": "Action"}], "rows": [{"name": "Venkatesh Iyer", "project": "STH Heights", "budget": "₹80L", "stage": "Negotiation", "score": "88", "action": "Call today"}, {"name": "Radhika Nair", "project": "STH Green Valley", "budget": "₹55L", "stage": "Negotiation", "score": "83", "action": "Send floor plan"}]}, "nav_path": "/leads"},
                 ],
             },
         ],
         "insights": [
-            "Call Vijay Prakash today — score 85, in negotiation for 21 days, ₹70L budget for STH Heights",
-            "3 leads stuck in 'contacted' for 7+ days — send WhatsApp follow-up now",
-            "Collections MTD ₹1.42Cr — need ₹58L more to hit ₹2Cr target by month end",
+            "Call Venkatesh Iyer today — score 88, in negotiation, ₹80L budget for STH Heights",
+            "9 leads in Contacted stage — send WhatsApp follow-up now to move them to Qualified",
+            "Revenue MTD ₹9.51Cr — 5 bookings this month towards ₹50Cr annual target",
         ],
     }
 
