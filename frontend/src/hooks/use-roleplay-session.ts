@@ -10,7 +10,7 @@ import type {
   CustomerEmotion,
 } from '@/lib/api/types';
 import { useVadRecorder } from './use-vad-recorder';
-import { playBackendTts } from '@/lib/roleplay/tts';
+import { playBackendTts, abortCurrentTts } from '@/lib/roleplay/tts';
 
 // ── State machine ────────────────────────────────────────────────────────────
 
@@ -93,9 +93,9 @@ export function useRolePlaySession(
   // ── VAD recorder ───────────────────────────────────────────────────────────
 
   const vad = useVadRecorder({
-    speechThreshold: 0.030,
-    silenceGapMs: 2000,
-    minSpeechDurationMs: 1500,
+    speechThreshold: 0.085,   // raised: 0.030 was triggering on ambient noise / AC hum
+    silenceGapMs: 3500,       // raised: more time for natural pauses mid-sentence
+    minSpeechDurationMs: 2500, // raised: discard short noise bursts < 2.5 s
     maxDurationMs: 30_000,
 
     onSpeechStart: () => {
@@ -142,10 +142,12 @@ export function useRolePlaySession(
   // ── Speak AI turn ──────────────────────────────────────────────────────────
 
   const speakAiTurn = useCallback(
-    async (turn: { id: string; text: string }): Promise<void> => {
+    async (turn: { id: string; text: string }, onPlayStart?: () => void): Promise<void> => {
       if (isMutedRef.current) return;
+      // Don't touch phase if session is winding down — keeps COMPLETING guard intact
+      if (phaseRef.current === 'COMPLETING' || phaseRef.current === 'COMPLETED') return;
       setPhaseSync('AI_AUDIO_LOADING');
-      await playBackendTts({ sessionId, turnId: turn.id });
+      await playBackendTts({ sessionId, turnId: turn.id, onPlayStart });
     },
     [sessionId, setPhaseSync],
   );
@@ -168,35 +170,65 @@ export function useRolePlaySession(
         });
 
         const pair = data as TurnPairResponse;
-        const newTurns: RolePlayTurnItem[] = [];
-        if (pair.employeeTurn) newTurns.push(pair.employeeTurn);
+
+        // Add employee turn immediately — confirms what was submitted
+        if (pair.employeeTurn) {
+          setTurns((prev) => {
+            if (prev.some((t) => t.id === pair.employeeTurn!.id)) return prev;
+            return [...prev, pair.employeeTurn!].sort(
+              (a, b) => a.sequenceNumber - b.sequenceNumber,
+            );
+          });
+        }
+
         if (pair.customerTurn) {
-          newTurns.push(pair.customerTurn);
           if (pair.customerTurn.customerEmotion) {
             setCurrentEmotion(pair.customerTurn.customerEmotion);
           }
-        }
-
-        setTurns((prev) => {
-          const ids = new Set(prev.map((t) => t.id));
-          return [...prev, ...newTurns.filter((t) => !ids.has(t.id))].sort(
-            (a, b) => a.sequenceNumber - b.sequenceNumber
-          );
-        });
-
-        if (pair.customerTurn) {
           lastAiTurnRef.current = { id: pair.customerTurn.id, text: pair.customerTurn.text };
+
           if (!isMutedRef.current) {
-            setPhaseSync('AI_SPEAKING');
+            // Add AI turn to transcript exactly when the audio element fires `playing`.
+            // This synchronises the visible text with the moment sound actually begins.
+            let aiTurnShown = false;
+            const showAiTurn = () => {
+              if (aiTurnShown) return;
+              aiTurnShown = true;
+              setTurns((prev) => {
+                if (prev.some((t) => t.id === pair.customerTurn!.id)) return prev;
+                return [...prev, pair.customerTurn!].sort(
+                  (a, b) => a.sequenceNumber - b.sequenceNumber,
+                );
+              });
+              // Don't change phase if session is winding down — keeps COMPLETING guard intact
+              if (phaseRef.current !== 'COMPLETING' && phaseRef.current !== 'COMPLETED') {
+                setPhaseSync('AI_SPEAKING');
+              }
+            };
+
             try {
-              await speakAiTurn(pair.customerTurn);
+              await speakAiTurn(pair.customerTurn, showAiTurn);
             } catch {
+              // TTS failed — still surface the text so conversation isn't lost
+              showAiTurn();
               setTtsError('Voice could not be played. The response is available as text.');
               setPhaseSync('RECOVERABLE_ERROR');
               return;
             }
+            // Audio ended — crossfade avatar back to listen immediately
+            if (phaseRef.current !== 'COMPLETING' && phaseRef.current !== 'COMPLETED') {
+              setPhaseSync('AI_GENERATING');
+            }
             // Brief pause so speaker echo dies down before VAD opens the mic
             await new Promise<void>((r) => setTimeout(r, 700));
+          } else {
+            // Muted: no audio to sync with, show text immediately
+            setTurns((prev) => {
+              if (prev.some((t) => t.id === pair.customerTurn!.id)) return prev;
+              return [...prev, pair.customerTurn!].sort(
+                (a, b) => a.sequenceNumber - b.sequenceNumber,
+              );
+            });
           }
         }
 
@@ -250,21 +282,33 @@ export function useRolePlaySession(
       if (conversationStartMode === 'AI_STARTS') {
         const { data: openingTurn } = await rolePlayApi.generateOpening(sessionId);
         const turn = openingTurn as RolePlayTurnItem;
-        setTurns([turn]);
         if (turn.customerEmotion) setCurrentEmotion(turn.customerEmotion);
-
         lastAiTurnRef.current = { id: turn.id, text: turn.text };
-        setPhaseSync('AI_SPEAKING');
+
         if (!isMutedRef.current) {
+          let turnShown = false;
+          const showOpeningTurn = () => {
+            if (turnShown) return;
+            turnShown = true;
+            setTurns([turn]);
+            setPhaseSync('AI_SPEAKING');
+          };
           try {
-            await speakAiTurn(turn);
+            await speakAiTurn(turn, showOpeningTurn);
           } catch {
+            showOpeningTurn();
             setTtsError('Voice could not be played. The response is available as text.');
             setPhaseSync('RECOVERABLE_ERROR');
             return;
           }
+          // Audio ended — crossfade avatar back to listen immediately
+          if (phaseRef.current !== 'COMPLETING' && phaseRef.current !== 'COMPLETED') {
+            setPhaseSync('AI_GENERATING');
+          }
           // Let speaker echo settle before opening the mic
           await new Promise<void>((r) => setTimeout(r, 700));
+        } else {
+          setTurns([turn]);
         }
       }
 
@@ -277,6 +321,7 @@ export function useRolePlaySession(
 
   const pauseSession = useCallback(() => {
     vad.stop();
+    abortCurrentTts();
     setPhaseSync('PAUSED');
     rolePlayApi.pauseSession(sessionId).catch(() => {});
   }, [vad, sessionId, setPhaseSync]);
@@ -292,6 +337,7 @@ export function useRolePlaySession(
     completingRef.current = true;
     setPhaseSync('COMPLETING');
     vad.stop();
+    abortCurrentTts();
 
     const deadline = Date.now() + 15_000;
     while (processingRef.current && Date.now() < deadline) {
@@ -398,11 +444,12 @@ export function useRolePlaySession(
     }).catch(() => {});
   }, [sessionId]);
 
-  // ── Cleanup on unmount ────────────────────────────────────────────────────
+  // ── Cleanup on unmount — release mic and stop any playing TTS ───────────────
 
   useEffect(() => {
     return () => {
       vad.stop();
+      abortCurrentTts();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

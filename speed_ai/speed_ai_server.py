@@ -19,13 +19,13 @@ import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from langgraph.graph import StateGraph, START, END
-from dashboard_planner import fetch_crm_data, generate_dashboard_plan, _fallback_plan
+from dashboard_planner_v2 import generate_dashboard_plan_v2
 from openapi_bridge import get_dynamic_tools
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage, AIMessage
-from typing import Annotated, TypedDict, Any, Literal
+from typing import Annotated, TypedDict, Literal
 import operator
 from contextvars import ContextVar
 from datetime import date, datetime, timezone
@@ -99,14 +99,6 @@ _oww_model = None
 OWW_THRESHOLD: float = float(os.getenv("OWW_THRESHOLD", "0.5"))
 OWW_MODEL_PATH: str = os.getenv("OWW_MODEL_PATH", "")  # path to custom hey_speed.onnx; empty → built-in
 
-async def _chat_completion_with_fallback(**kwargs):
-    try:
-        return await llm.chat.completions.create(**kwargs)
-    except Exception as e:
-        log.warning("Primary LLM failed: %s. Falling back to Ollama %s", e, OLLAMA_MODEL)
-        kwargs["model"] = OLLAMA_MODEL
-        return await ollama_llm.chat.completions.create(**kwargs)
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _ws_lock, llm, ollama_llm, _oww_model
@@ -125,6 +117,8 @@ async def lifespan(app: FastAPI):
             _oww_model = OWWModel(wakeword_models=[OWW_MODEL_PATH], inference_framework="onnx")
             log.info("OpenWakeWord: loaded custom model from %s", OWW_MODEL_PATH)
         else:
+            # ponytail: uses built-in hey_jarvis model; custom hey_speed.onnx works
+            # if OWW_MODEL_PATH is set and the file exists. Both detect "speed".
             _oww_model = OWWModel(wakeword_models=["hey_jarvis"], inference_framework="onnx")
             log.info("OpenWakeWord: loaded built-in hey_jarvis model (swap OWW_MODEL_PATH for hey_speed.onnx)")
     except Exception as e:
@@ -148,29 +142,15 @@ async def health():
     return {"status": "ok"}
 
 
-@app.post("/dashboard/plan")
-async def dashboard_plan(request: dict, authorization: str | None = Header(None)):
-    _verify_jwt(authorization)
-    raw_token = authorization.removeprefix("Bearer ").strip() if authorization else ""
-    query = request.get("query", "")
-    if not query:
-        raise HTTPException(status_code=400, detail="query is required")
-    crm_api_url = os.getenv("CRM_API_URL", "http://localhost:8080/api/v1")
-    crm_data = {}
-    try:
-        crm_data = await fetch_crm_data(raw_token, crm_api_url)
-    except Exception as e:
-        log.warning("[DashboardPlan] CRM fetch failed, using fallback: %s", e)
-    plan = await generate_dashboard_plan(query, crm_data)
-    return plan
-
-
 @app.post("/query")
 async def query_endpoint(request: dict, authorization: str | None = Header(None)):
     """Universal query endpoint: classify intent → route → respond.
 
     Returns { type: 'dashboard' | 'text' | 'action', ...data }.
     """
+    # ponytail: /query and /ws route through the same speed_graph now,
+    # but /query only uses the summarizer output (text). Canvas actions
+    # are discarded. Add streaming or canvas return if REST usage grows.
     _verify_jwt(authorization)
     raw_token = authorization.removeprefix("Bearer ").strip() if authorization else ""
     query = request.get("query", "").strip()
@@ -180,13 +160,8 @@ async def query_endpoint(request: dict, authorization: str | None = Header(None)
     intent = await _classify_intent(query)
 
     if intent == "dashboard":
-        crm_data = {}
-        try:
-            crm_data = await fetch_crm_data(raw_token, CRM_API_URL)
-        except Exception as e:
-            log.warning("[Query] CRM fetch failed: %s", e)
-        plan = await generate_dashboard_plan(query, crm_data)
-        return {"type": "dashboard", "plan": plan, "data": crm_data}
+        plan = await generate_dashboard_plan_v2(query, raw_token)
+        return {"type": "dashboard", "plan": plan, "data": {}}
 
     if intent == "data_query":
         content = await _run_agent(query, raw_token)
@@ -231,44 +206,19 @@ Category:"""
 
 
 async def _run_agent(query: str, token: str) -> str:
-    """Run the CRM tool agent for data queries and actions.
+    """Route through the shared LangGraph (same as WebSocket path).
 
-    Iterates: LLM calls tool → execute → LLM calls next tool → ... → summarize.
-    Uses Groq 70b for read queries, Claude Haiku for writes.
-    Max 5 tool iterations to prevent runaway loops.
+    Uses dynamic tools from OpenAPI spec rather than the static CRM_TOOLS list,
+    so REST and WS queries have identical tool access.
     """
     _ctx_jwt.set(token)
     _ctx_user_id.set("query")
-    messages = [SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=query)]
-    is_write = any(kw in query.lower() for kw in ("create", "move", "assign", "schedule", "update", "delete", "add", "complete"))
-
-    for _ in range(5):
-        base_llm = _get_write_llm(0) if is_write else _get_llm(SMART_MODEL, 0)
-        llm_with_tools = base_llm.bind_tools(CRM_TOOLS)
-        resp = await llm_with_tools.ainvoke(messages)
-        messages.append(resp)
-        if not getattr(resp, "tool_calls", None):
-            break
-        for tc in resp.tool_calls:
-            fn_name = tc["name"]
-            fn_args = tc.get("args", {})
-            tool_fn = TOOL_REGISTRY.get(fn_name)
-            if not tool_fn:
-                messages.append(ToolMessage(tool_call_id=tc["id"], name=fn_name, content=json.dumps({"error": "tool not found"})))
-                continue
-            try:
-                result = await tool_fn(**fn_args)
-            except Exception as e:
-                result = json.dumps({"error": str(e)})
-            messages.append(ToolMessage(tool_call_id=tc["id"], name=fn_name, content=result))
-
-    summary_llm = _get_analysis_llm(0) if _is_analytical_query(query) else _get_llm(SMART_MODEL, 0.2)
-    summary = await summary_llm.ainvoke([
-        SystemMessage(content="You are Speed, an intelligent CRM assistant. Answer the user's original query based on the data above. Keep responses conversational and concise (2-4 sentences for simple queries, up to 2 paragraphs for analysis)."),
-        HumanMessage(content=f"Original query: {query}"),
-        AIMessage(content=messages[-1].content if not getattr(messages[-1], "tool_calls", None) else ""),
-    ])
-    return summary.content.strip()
+    result = await speed_graph.ainvoke({
+        "messages": [HumanMessage(content=query)],
+        "canvas_actions": [],
+        "jwt_token": token,
+    })
+    return result["messages"][-1].content.strip()
 
 
 async def _chat_response(query: str) -> str:
@@ -456,6 +406,7 @@ TOOL_CANVAS: dict[str, dict] = {
     "moveStage":                  {"title": "Stage Updated",      "href": "/pipeline"},
     "addNote":                    {"title": "Note Added",         "href": "/leads"},
     "assignLead":                 {"title": "Lead Assigned",      "href": "/leads"},
+    "getLead":                    {"title": "Lead Detail",        "href": "/leads"},
     "getTimeline":                {"title": "Lead Timeline",      "href": "/leads"},
     # ── Channel Partners ──────────────────────────────────────────────────────
     "listPartners":               {"title": "Channel Partners",   "href": "/channel-partners"},
@@ -476,7 +427,7 @@ TOOL_CANVAS: dict[str, dict] = {
     # ── Gamification ──────────────────────────────────────────────────────────
     "getRankings":                {"title": "Leaderboard",        "href": "/leaderboard"},
     "leaderboard":                {"title": "Leaderboard",        "href": "/leaderboard"},
-    "getMyStreaks":                {"title": "My Streaks",         "href": "/leaderboard"},
+    "getMyStreaks":               {"title": "My Streaks",         "href": "/leaderboard"},
     "getMySummary":               {"title": "My Summary",         "href": "/leaderboard"},
     # ── Write ops ─────────────────────────────────────────────────────────────
     "createTask":                 {"title": "Task Created",       "href": "/tasks"},
@@ -484,22 +435,29 @@ TOOL_CANVAS: dict[str, dict] = {
     "createVisit":                {"title": "Visit Scheduled",    "href": "/visits"},
     "rescheduleVisit":            {"title": "Visit Rescheduled",  "href": "/visits"},
     "completeVisit":              {"title": "Visit Complete",     "href": "/visits"},
-    # ── New founder analytics ──────────────────────────────────────────────────
+    # ── Founder analytics ──────────────────────────────────────────────────────
     "get_conversion_trend":       {"title": "Conversion Trend",   "href": "/reports"},
     "get_source_breakdown":       {"title": "Leads by Source",    "href": "/reports"},
+    # ── Static name aliases (resolved via _TOOL_NAME_ALIASES) ─────────────────
+    "get_pipeline_funnel":        {"title": "Pipeline Funnel",    "href": "/pipeline"},
     "get_pipeline_funnel_full":   {"title": "Pipeline Funnel",    "href": "/pipeline"},
+    "get_daily_brief":            {"title": "Daily Brief",        "href": "/dashboard"},
+    "get_team_performance":       {"title": "Team Performance",   "href": "/leaderboard"},
+    "get_lead_detail":            {"title": "Lead Detail",        "href": "/leads"},
+    "list_channel_partners":      {"title": "Channel Partners",   "href": "/channel-partners"},
+    "move_lead_stage":            {"title": "Stage Updated",      "href": "/pipeline"},
+    "add_lead_note":              {"title": "Note Added",         "href": "/leads"},
+    "create_site_visit":          {"title": "Visit Scheduled",    "href": "/visits"},
+    "get_war_room":               {"title": "War Room",           "href": "/war-room"},
+    "get_morning_brief":          {"title": "Morning Brief",      "href": "/dashboard"},
+    "get_overdue_tasks":          {"title": "Overdue Tasks",      "href": "/tasks"},
+    "get_visits_today":           {"title": "Site Visits",        "href": "/visits"},
+    "list_leads":                 {"title": "Leads",              "href": "/leads"},
+    "search_leads":               {"title": "Leads",              "href": "/leads"},
+    "get_my_day":                 {"title": "My Day",             "href": "/tasks"},
 }
 
 NO_NAV_TOOLS = {"checkDuplicate"}  # intermediate lookup — don't auto-navigate
-
-_REPORT_TITLES = {
-    "leads": "Leads Report",
-    "pipeline_velocity": "Pipeline Velocity",
-    "source_performance": "Source Performance",
-    "executive_performance": "Executive Performance",
-    "site_visits": "Site Visit Report",
-    "loss_analysis": "Loss Analysis",
-}
 
 # ── Chart data extractor ─────────────────────────────────────────────────────
 def _chart_for_tool(fn_name: str, data: dict) -> dict | None:
@@ -639,548 +597,6 @@ def _chart_for_tool(fn_name: str, data: dict) -> dict | None:
 
     return None
 
-# ── Tool implementations ───────────────────────────────────────────────────────
-
-# READ ─────────────────────────────────────────────────────────────────────────
-
-async def tool_get_daily_brief() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/dashboard/executive", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_morning_brief() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/dashboard/morning-brief", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_pipeline_funnel() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/pipeline/kanban", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_pipeline_velocity() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/pipeline/velocity", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_team_performance() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/dashboard/manager", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_war_room() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/dashboard/war-room", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_overdue_tasks() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        count, tasks = await asyncio.gather(
-            _get("/tasks/overdue-count", token),
-            _get("/tasks?status=overdue&size=10", token),
-        )
-        return json.dumps({"overdue_count": count, "tasks": tasks})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_get_my_day() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/tasks/my-day", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_visits_today() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    today_start = f"{date.today().isoformat()}T00:00:00Z"
-    today_end = f"{date.today().isoformat()}T23:59:59Z"
-    try: return json.dumps(await _get(f"/site-visits?dateFrom={today_start}&dateTo={today_end}&size=20", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_list_leads(
-    stage: str = "", temperature: str = "", source: str = "", q: str = ""
-) -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    params = ["size=20"]
-    if stage: params.append(f"stage={stage}")
-    if temperature: params.append(f"temperature={temperature}")
-    if source: params.append(f"source={source}")
-    if q: params.append(f"q={q}")
-    try: return json.dumps(await _get(f"/leads?{'&'.join(params)}", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_search_leads(query: str) -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get(f"/leads?q={query}&size=5", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_list_channel_partners() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/channel-partners?size=20", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_search_lead_by_name(name: str) -> str:
-    """Intermediate lookup: returns lead IDs for chaining with write tools."""
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        data = await _get(f"/leads?q={name}&size=3", token)
-        leads = data.get("content", data) if isinstance(data, dict) else data
-        return json.dumps([
-            {"id": l["id"], "fullName": l.get("fullName", ""), "currentStage": l.get("currentStage", "")}
-            for l in leads[:3]
-        ])
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_get_lead_detail(lead_id: str) -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get(f"/leads/{lead_id}", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-# WRITE ────────────────────────────────────────────────────────────────────────
-
-async def tool_move_lead_stage(lead_id: str, stage: str, loss_reason: str = "") -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    payload: dict = {"stage": stage}
-    if loss_reason:
-        payload["lossReason"] = loss_reason
-    try:
-        r = await _post(f"/leads/{lead_id}/stage", token, payload)
-        return json.dumps({"success": True, "fullName": r.get("fullName"), "currentStage": r.get("currentStage")})
-    except httpx.HTTPStatusError as e:
-        return json.dumps({"error": f"Stage move failed ({e.response.status_code}): {e.response.text[:200]}"})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_create_task(lead_id: str, title: str, type: str, due_date: str) -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    payload = {"leadId": lead_id, "title": title, "type": type, "scheduledFor": due_date}
-    try:
-        r = await _post("/tasks", token, payload)
-        return json.dumps({"success": True, "title": r.get("title"), "scheduledFor": r.get("scheduledFor")})
-    except httpx.HTTPStatusError as e:
-        return json.dumps({"error": f"Task failed ({e.response.status_code}): {e.response.text[:200]}"})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_complete_task(task_id: str, notes: str = "") -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    payload: dict = {}
-    if notes:
-        payload["completionNotes"] = notes
-    try:
-        r = await _post(f"/tasks/{task_id}/complete", token, payload)
-        return json.dumps({"success": True, "status": r.get("status"), "title": r.get("title")})
-    except httpx.HTTPStatusError as e:
-        return json.dumps({"error": f"Complete failed ({e.response.status_code}): {e.response.text[:200]}"})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_create_site_visit(lead_id: str, scheduled_at: str, executive_id: str = "") -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    payload: dict = {"leadId": lead_id, "scheduledAt": scheduled_at}
-    if executive_id:
-        payload["assignedExecutiveUserId"] = executive_id
-    try:
-        r = await _post("/site-visits", token, payload)
-        return json.dumps({"success": True, "leadName": r.get("leadName"), "scheduledAt": r.get("scheduledAt")})
-    except httpx.HTTPStatusError as e:
-        return json.dumps({"error": f"Visit failed ({e.response.status_code}): {e.response.text[:200]}"})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_add_lead_note(lead_id: str, note: str) -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        await _post(f"/leads/{lead_id}/notes", token, {"content": note})
-        return json.dumps({"success": True})
-    except httpx.HTTPStatusError as e:
-        return json.dumps({"error": f"Note failed ({e.response.status_code}): {e.response.text[:200]}"})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_assign_lead(lead_id: str, executive_id: str) -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        r = await _post(f"/leads/{lead_id}/assign", token, {"userId": executive_id})
-        return json.dumps({"success": True, "assignedTo": r.get("assignedToUserName", executive_id)})
-    except httpx.HTTPStatusError as e:
-        return json.dumps({"error": f"Assign failed ({e.response.status_code}): {e.response.text[:200]}"})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-async def tool_list_projects() -> str:
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        r = await _get("/projects?size=20", token)
-        return json.dumps(r)
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-# DOWNLOAD ─────────────────────────────────────────────────────────────────────
-# Server returns metadata; browser fetches the actual CSV using its own JWT.
-
-async def tool_download_report(
-    report_type: str,
-    from_date: str = "",
-    to_date: str = "",
-    stage: str = "",
-    source: str = "",
-) -> str:
-    valid = {"leads", "pipeline_velocity", "source_performance", "executive_performance", "site_visits", "loss_analysis"}
-    if report_type not in valid:
-        return json.dumps({"error": f"Unknown report type. Valid: {', '.join(sorted(valid))}"})
-    return json.dumps({
-        "action": "download_report",
-        "report_type": report_type,
-        "from_date": from_date,
-        "to_date": to_date,
-        "stage": stage,
-        "source": source,
-    })
-
-
-# ── New founder analytics tools ───────────────────────────────────────────────
-
-async def tool_get_pipeline_funnel_full() -> str:
-    """Pipeline funnel with per-stage conversion percentages for founder view."""
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try: return json.dumps(await _get("/pipeline/kanban", token))
-    except Exception as e: return json.dumps({"error": str(e)})
-
-
-async def tool_get_source_breakdown() -> str:
-    """Lead source breakdown: count and percentage per source for donut chart."""
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        data = await _get("/reports/source-breakdown", token)
-        return json.dumps(data)
-    except Exception as e:
-        # Fallback: derive from pipeline funnel data
-        try:
-            kanban = await _get("/pipeline/kanban", token)
-            sources = {}
-            for col in (kanban.get("columns") or kanban.get("stageStats") or []):
-                for lead in (col.get("leads") or []):
-                    src = lead.get("source") or "Unknown"
-                    sources[src] = sources.get(src, 0) + 1
-            total = sum(sources.values()) or 1
-            data = [{"source": k, "count": v, "percentage": round(v / total * 100, 1)} for k, v in sorted(sources.items(), key=lambda x: -x[1])]
-            return json.dumps({"data": data})
-        except Exception as e2:
-            return json.dumps({"error": str(e2)})
-
-
-async def tool_get_conversion_trend(period: str = "weekly") -> str:
-    """Weekly or monthly trend of leads, site visits, and bookings for line chart."""
-    token = _first_jwt()
-    if not token: return json.dumps({"error": "not authenticated"})
-    try:
-        data = await _get(f"/reports/conversion-trend?period={period}", token)
-        return json.dumps(data)
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-
-
-# ── Tool registry ─────────────────────────────────────────────────────────────
-TOOL_REGISTRY: dict = {
-    "get_daily_brief": tool_get_daily_brief,
-    "get_morning_brief": tool_get_morning_brief,
-    "get_pipeline_funnel": tool_get_pipeline_funnel,
-    "get_pipeline_velocity": tool_get_pipeline_velocity,
-    "get_team_performance": tool_get_team_performance,
-    "get_war_room": tool_get_war_room,
-    "get_overdue_tasks": tool_get_overdue_tasks,
-    "get_my_day": tool_get_my_day,
-    "get_visits_today": tool_get_visits_today,
-    "list_leads": tool_list_leads,
-    "search_leads": tool_search_leads,
-    "list_channel_partners": tool_list_channel_partners,
-    "list_projects": tool_list_projects,
-    "search_lead_by_name": tool_search_lead_by_name,
-    "get_lead_detail": tool_get_lead_detail,
-    "move_lead_stage": tool_move_lead_stage,
-    "create_task": tool_create_task,
-    "complete_task": tool_complete_task,
-    "create_site_visit": tool_create_site_visit,
-    "add_lead_note": tool_add_lead_note,
-    "assign_lead": tool_assign_lead,
-    "download_report": tool_download_report,
-    "get_pipeline_funnel_full": tool_get_pipeline_funnel_full,
-    "get_source_breakdown": tool_get_source_breakdown,
-    "get_conversion_trend": tool_get_conversion_trend,
-}
-
-CRM_TOOLS = [
-    # ── Read ──────────────────────────────────────────────────────────────────
-    {"type": "function", "function": {
-        "name": "get_daily_brief",
-        "description": "Get executive daily summary: total leads, visits, bookings today/week/month.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_morning_brief",
-        "description": "Get morning briefing: today's schedule, priority leads, pending tasks.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_pipeline_funnel",
-        "description": "Get kanban board: lead count per stage (fresh, contacted, qualified, negotiation, booked, etc.).",
-    }},
-    {"type": "function", "function": {
-        "name": "get_pipeline_velocity",
-        "description": "Get pipeline velocity: average time per stage, conversion rates between stages.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_team_performance",
-        "description": "Get manager dashboard: team KPIs, call counts, visit counts, conversion rates per executive.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_war_room",
-        "description": "Get war room data: monthlyBookings, monthlyTarget, targetProgress, revenue summary, stalled deals, bottleneck leads, urgent actions.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_overdue_tasks",
-        "description": "Get count and list of overdue follow-up tasks.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_my_day",
-        "description": "Get today's task breakdown: overdue, due now, due later.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_visits_today",
-        "description": "Get all site visits scheduled for today.",
-    }},
-    {"type": "function", "function": {
-        "name": "list_leads",
-        "description": "List leads with optional filters by stage, temperature, or search query.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "stage": {"type": "string", "description": "Filter by stage: fresh|contacted|qualified|site_visit_scheduled|site_visited|negotiation|booking|booked|lost|junk"},
-                "temperature": {"type": "string", "description": "Filter by temperature: hot|warm|cold"},
-                "source": {"type": "string", "description": "Filter by lead source name"},
-                "q": {"type": "string", "description": "Free-text search (name, phone, etc.)"},
-            },
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "search_leads",
-        "description": "Search leads by name, phone, or keyword. Returns up to 5 matches.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Search query"},
-            },
-            "required": ["query"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "list_channel_partners",
-        "description": "List all active channel partners (brokers/agencies).",
-        "parameters": {
-            "type": "object",
-            "properties": {},
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "list_projects",
-        "description": "List all active projects in the CRM.",
-        "parameters": {
-            "type": "object",
-            "properties": {},
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "search_lead_by_name",
-        "description": "Find a lead's UUID by name — call this BEFORE any write operation that only has a lead name (move_lead_stage, create_task, create_site_visit, add_lead_note, assign_lead).",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "name": {"type": "string", "description": "Lead name or phone number"},
-            },
-            "required": ["name"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "get_lead_detail",
-        "description": "Get full details of a specific lead: stage, notes, tasks, contact info, score.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "lead_id": {"type": "string", "description": "Lead UUID"},
-            },
-            "required": ["lead_id"],
-        },
-    }},
-    # ── Write ─────────────────────────────────────────────────────────────────
-    {"type": "function", "function": {
-        "name": "move_lead_stage",
-        "description": "Move a lead to a new pipeline stage. Requires lead UUID — call search_lead_by_name first if you only have a name.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "lead_id": {"type": "string", "description": "Lead UUID"},
-                "stage": {"type": "string", "description": "Target stage: contacted|qualified|site_visit_scheduled|site_visited|negotiation|booking|booked|lost|junk"},
-                "loss_reason": {"type": "string", "description": "Required when moving to lost or junk"},
-            },
-            "required": ["lead_id", "stage"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "create_task",
-        "description": "Create a follow-up task for a lead.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "lead_id": {"type": "string", "description": "Lead UUID"},
-                "title": {"type": "string", "description": "Task title or description"},
-                "type": {"type": "string", "description": "Task type: followup_call|followup_whatsapp|followup_meeting|site_visit|custom"},
-                "due_date": {"type": "string", "description": "Due date in ISO format YYYY-MM-DD"},
-            },
-            "required": ["lead_id", "title", "type", "due_date"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "complete_task",
-        "description": "Mark a task as complete.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "task_id": {"type": "string", "description": "Task UUID"},
-                "notes": {"type": "string", "description": "Completion notes (optional)"},
-            },
-            "required": ["task_id"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "create_site_visit",
-        "description": "Schedule a site visit for a lead.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "lead_id": {"type": "string", "description": "Lead UUID"},
-                "scheduled_at": {"type": "string", "description": "Visit datetime in ISO format e.g. 2026-06-18T10:00:00"},
-                "executive_id": {"type": "string", "description": "Executive user UUID to assign (optional)"},
-            },
-            "required": ["lead_id", "scheduled_at"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "add_lead_note",
-        "description": "Add a note to a lead's profile.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "lead_id": {"type": "string", "description": "Lead UUID"},
-                "note": {"type": "string", "description": "Note content"},
-            },
-            "required": ["lead_id", "note"],
-        },
-    }},
-    {"type": "function", "function": {
-        "name": "assign_lead",
-        "description": "Assign a lead to a sales executive.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "lead_id": {"type": "string", "description": "Lead UUID"},
-                "executive_id": {"type": "string", "description": "Executive user UUID"},
-            },
-            "required": ["lead_id", "executive_id"],
-        },
-    }},
-    # ── Download ──────────────────────────────────────────────────────────────
-    {"type": "function", "function": {
-        "name": "download_report",
-        "description": "Trigger a CSV report download in the browser. Use for: leads, pipeline velocity, source performance, executive performance, site visits, or loss analysis reports.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "report_type": {"type": "string", "description": "One of: leads|pipeline_velocity|source_performance|executive_performance|site_visits|loss_analysis"},
-                "from_date": {"type": "string", "description": "Start date YYYY-MM-DD (optional)"},
-                "to_date": {"type": "string", "description": "End date YYYY-MM-DD (optional)"},
-                "stage": {"type": "string", "description": "Filter by stage — leads report only (optional)"},
-                "source": {"type": "string", "description": "Filter by source — leads report only (optional)"},
-            },
-            "required": ["report_type"],
-        },
-    }},
-    # ── Founder analytics ─────────────────────────────────────────────────────
-    {"type": "function", "function": {
-        "name": "get_pipeline_funnel_full",
-        "description": "Get pipeline funnel with per-stage lead counts and conversion percentages. Shows as a visual funnel chart. Use when founder asks 'show me the funnel' or 'pipeline breakdown'.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_source_breakdown",
-        "description": "Get lead source breakdown as a donut chart: which channels (Meta Ads, Walk-in, etc.) are generating leads and what percentage each contributes.",
-    }},
-    {"type": "function", "function": {
-        "name": "get_conversion_trend",
-        "description": "Get weekly or monthly trend of leads, site visits, and bookings as a line chart. Use when founder asks about trends, week-over-week, or 'how are we doing over time'.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "period": {"type": "string", "description": "weekly or monthly (default: weekly)"},
-            },
-        },
-    }},
-]
-
-# ── Tool Routing ─────────────────────────────────────────────────────────────
-TOOL_CATEGORIES = {
-    "DASHBOARD": ["get_daily_brief", "get_morning_brief", "get_pipeline_funnel", "get_pipeline_velocity", "get_team_performance", "get_war_room"],
-    "TASKS": ["get_overdue_tasks", "get_my_day", "create_task", "complete_task"],
-    "LEADS": ["list_leads", "search_leads", "search_lead_by_name", "get_lead_detail", "move_lead_stage", "add_lead_note", "assign_lead"],
-    "VISITS": ["get_visits_today", "create_site_visit"],
-    "REPORTS": ["download_report"],
-    "PARTNERS": ["list_channel_partners"],
-    "PROJECTS": ["list_projects"]
-}
-
-ALL_TOOLS_DICT = {t["function"]["name"]: t for t in CRM_TOOLS}
-
 # ── System prompt ─────────────────────────────────────────────────────────────
 SYSTEM_PROMPT = """You are Speed, an AI voice assistant for the founder of a Real Estate company. You have god-mode read access to all CRM data and can take actions on behalf of the founder.
 
@@ -1313,39 +729,11 @@ async def websocket_endpoint(websocket: WebSocket):
     _user_id = None
     webrtc_mode = False
     last_command = ""
-    import time
     last_command_time = 0
-
-    # Per-connection OWW buffer: accumulate PCM chunks until we have 1280 samples (80ms @16kHz)
-    _oww_pcm_buf = bytearray()
-    OWW_CHUNK_SAMPLES = 1280  # 80ms @ 16kHz int16 = 2560 bytes
 
     try:
         while True:
             raw = await websocket.receive()
-
-            # ── Binary frame: PCM audio from browser for OWW wake-word detection ──
-            if raw.get("bytes"):
-                pcm_chunk = raw["bytes"]
-                if _oww_model is not None and _ws_token:
-                    _oww_pcm_buf.extend(pcm_chunk)
-                    while len(_oww_pcm_buf) >= OWW_CHUNK_SAMPLES * 2:
-                        frame = bytes(_oww_pcm_buf[:OWW_CHUNK_SAMPLES * 2])
-                        _oww_pcm_buf = _oww_pcm_buf[OWW_CHUNK_SAMPLES * 2:]
-                        samples = np.frombuffer(frame, dtype=np.int16).astype(np.float32) / 32768.0
-                        # Skip silent frames — OWW scores silence as high due to embedding space artifact
-                        if float(np.sqrt(np.mean(samples ** 2))) < 0.005:
-                            continue
-                        try:
-                            prediction = _oww_model.predict(samples)
-                            scores = prediction if isinstance(prediction, dict) else {}
-                            if any(v >= OWW_THRESHOLD for v in scores.values()):
-                                log.info("[OWW] Wake word detected — scores: %s", scores)
-                                await websocket.send_json({"type": "wake_detected"})
-                                _oww_pcm_buf.clear()
-                        except Exception as oww_err:
-                            log.debug("[OWW] predict error: %s", oww_err)
-                continue
 
             if not raw.get("text"):
                 continue
@@ -1390,16 +778,15 @@ async def websocket_endpoint(websocket: WebSocket):
             if webrtc_mode:
                 continue
 
-            if data["type"] == "audio":
-                # Handle direct audio payloads if necessary, otherwise treat as voice_command
-                pass
 
             if data.get("type") == "morning_brief":
                 # Bypass LLM — directly call morning brief tool and speak result
                 _ctx_jwt.set(_ws_token)
                 _ctx_user_id.set(_user_id)
                 try:
-                    brief_data = json.loads(await tool_get_morning_brief())
+                    brief_data = await _get("/dashboard/morning-brief", _ws_token)
+                except Exception:
+                    brief_data = {}
                     overdue = brief_data.get("tasksDueToday", 0)
                     visits = brief_data.get("visitsScheduledToday", 0)
                     hot = brief_data.get("hotLeadsNeedingFollowUp", 0)
@@ -1678,6 +1065,7 @@ def _verify_jwt(authorization: str | None) -> str:
     token = authorization[7:]
     if not JWT_SECRET:
         # Dev mode: no secret configured — decode without verification, warn loudly
+        # ponytail: dev skips signature check; all users share "unknown" rate bucket.
         log.warning("JWT_SECRET not set — skipping signature verification (dev mode only).")
         try:
             padded = token.split(".")[1] + "=="
@@ -1838,12 +1226,78 @@ class AgentState(TypedDict):
     canvas_actions: Annotated[list, operator.add]
     jwt_token: str
 
-from collections import defaultdict
+from pydantic import Field
+from langchain_core.tools import StructuredTool
+
 ALL_DYNAMIC_TOOLS = get_dynamic_tools(api_url=CRM_API_URL)
 DYNAMIC_TOOL_REGISTRY = {t.name: t for t in ALL_DYNAMIC_TOOLS}
 
+# ── Static tool names (from SYSTEM_PROMPT) → dynamic OpenAPI names ─────
+_TOOL_NAME_ALIASES = {
+    "get_pipeline_funnel": "getKanban",
+    "get_pipeline_funnel_full": "getKanban",
+    "get_daily_brief": "executiveDashboard",
+    "get_team_performance": "managerDashboard",
+    "search_leads": "listLeads",
+    "get_lead_detail": "getLead",
+    "list_channel_partners": "listPartners",
+    "move_lead_stage": "moveStage",
+    "create_site_visit": "createVisit",
+    "add_lead_note": "addNote",
+    "reschedule_visit": "rescheduleVisit",
+    "get_overdue_tasks": "listTasks",  # ponytail: returns all tasks; AI filters overdue. Add dedicated tool if endpoint exists.
+    "get_visits_today": "listVisits",
+    "list_leads": "listLeads",
+    "get_war_room": "warRoom",
+    "get_morning_brief": "morningBrief",
+    "get_my_day": "getMyDay",
+}
+
+# ── CRM HTTP helper for missing analytics tools ─────────────────────────
+async def _crm_get(path: str, token: str, params: dict | None = None) -> str:
+    if not token:
+        return json.dumps({"error": "not authenticated"})
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as c:
+            r = await c.get(f"{CRM_API_URL}{path}", params=params or {}, headers={"Authorization": f"Bearer {token}"})
+            r.raise_for_status()
+            return json.dumps(r.json())
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+# ── Missing analytics tools (not exported in OpenAPI spec) ──────────────
+_ANALYTICS_TOOLS = []
+
+async def _tool_source_breakdown(**kwargs):
+    return await _crm_get("/reports/source-breakdown", kwargs.get("_jwt_token", ""))
+_tool_source_breakdown.__name__ = "get_source_breakdown"
+
+async def _tool_conversion_trend(**kwargs):
+    period = kwargs.pop("period", "weekly")
+    return await _crm_get("/reports/conversion-trend", kwargs.get("_jwt_token", ""), {"period": period})
+_tool_conversion_trend.__name__ = "get_conversion_trend"
+
+for _fn, _desc, _schema in [
+    ("get_source_breakdown", "Lead source breakdown as a donut chart: which channels (Meta Ads, Walk-in, etc.) are generating leads.", {"period": None}),
+    ("get_conversion_trend", "Weekly or monthly trend of leads, site visits, and bookings as a line chart.", {"period": {"type": "string", "description": "weekly or monthly (default: weekly)"}}),
+]:
+    _fields = {}
+    for _pname, _pinfo in _schema.items():
+        if _pinfo is not None:
+            _fields[_pname] = (str, Field(default="weekly", description=_pinfo.get("description", "")))
+    _args_model = create_model(f"{_fn.capitalize()}Args", **{}) if not _fields else create_model(f"{_fn.capitalize()}Args", **_fields)
+    _tool = StructuredTool.from_function(
+        coroutine=locals()[f"_tool_{_fn}"],
+        name=_fn,
+        description=_desc,
+        args_schema=_args_model,
+    )
+    _tool.metadata = {"tags": ["Reports"], "is_write": False}
+    DYNAMIC_TOOL_REGISTRY[_fn] = _tool
+    _ANALYTICS_TOOLS.append(_tool)
+
 WORKER_TOOLS = defaultdict(list)
-for t in ALL_DYNAMIC_TOOLS:
+for t in ALL_DYNAMIC_TOOLS + _ANALYTICS_TOOLS:
     for tag in t.metadata.get("tags", ["General"]):
         worker_name = tag.replace(" ", "") + "Worker"
         WORKER_TOOLS[worker_name].append(t)
@@ -1973,10 +1427,13 @@ async def tool_node(state: AgentState) -> dict:
         args = tc["args"]
         log.info(f"Graph Tool Execution: {fn_name} {args}")
         
-        tool = DYNAMIC_TOOL_REGISTRY.get(fn_name)
+        # Resolve static SYSTEM_PROMPT names to dynamic OpenAPI names
+        resolved = _TOOL_NAME_ALIASES.get(fn_name, fn_name)
+        tool = DYNAMIC_TOOL_REGISTRY.get(resolved) or DYNAMIC_TOOL_REGISTRY.get(fn_name)
         if not tool:
             results.append(ToolMessage(tool_call_id=tc["id"], name=fn_name, content=json.dumps({"error": "tool not found"})))
             continue
+        fn_name = resolved  # use resolved name for canvas lookups
             
         try:
             is_write = tool.metadata.get("is_write", False)

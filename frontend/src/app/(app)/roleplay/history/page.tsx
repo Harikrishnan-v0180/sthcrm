@@ -68,7 +68,7 @@ export default function RolePlayHistoryPage() {
   const totalElements = pageData?.totalElements ?? 0;
 
   function handleRowClick(s: RolePlaySession) {
-    if (s.status === 'COMPLETED') {
+    if (s.status === 'COMPLETED' || s.status === 'EVALUATING' || s.status === 'COMPLETING') {
       router.push(`/roleplay/result/${s.id}`);
     } else if (ACTIVE_STATUSES.includes(s.status) || s.status === 'PAUSED') {
       router.push(`/roleplay/session/${s.id}`);
@@ -76,7 +76,13 @@ export default function RolePlayHistoryPage() {
   }
 
   function isClickable(s: RolePlaySession) {
-    return s.status === 'COMPLETED' || ACTIVE_STATUSES.includes(s.status) || s.status === 'PAUSED';
+    return (
+      s.status === 'COMPLETED' ||
+      s.status === 'EVALUATING' ||
+      s.status === 'COMPLETING' ||
+      ACTIVE_STATUSES.includes(s.status) ||
+      s.status === 'PAUSED'
+    );
   }
 
   return (

@@ -1,3 +1,4 @@
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,600,700,900&display=swap');
 @import url('https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -8,9 +9,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-display: 'Clash Display', var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Satoshi', var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Clash Display', var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -40,234 +40,157 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-
-  /* ─── STH-CRM Brand Palette ──────────────────────────────────────────
-   *  Anchor colors from the official brand guide:
-   *    --brand-red-600   #D51F2B   (Secondary — primary UI actions, brand)
-   *    --brand-yellow-400 #F1E71A  (Primary — highlights, accents, achievements)
-   *    --brand-navy-600  #252A57   (Premium — headers, admin chrome, hero)
-   *  Each scale is hand-tuned around its anchor so 600 hits the exact hex.
-   *  Pre-existing classes like bg-brand-red-50/600/700 keep working — only
-   *  the resolved color shifts to the new anchor.
-   */
-  --color-brand-red-50: #fdf2f3;
-  --color-brand-red-100: #fce4e6;
-  --color-brand-red-200: #f9c8cc;
-  --color-brand-red-300: #f49ba2;
-  --color-brand-red-400: #ec6470;
-  --color-brand-red-500: #e22f3e;
-  --color-brand-red-600: #d51f2b; /* ← brand */
-  --color-brand-red-700: #b21822;
-  --color-brand-red-800: #93151c;
-  --color-brand-red-900: #7a141b;
-
-  --color-brand-yellow-50: #fefce4;
-  --color-brand-yellow-100: #fdf9bb;
-  --color-brand-yellow-200: #fcf38c;
-  --color-brand-yellow-300: #f8eb52;
-  --color-brand-yellow-400: #f1e71a; /* ← brand */
-  --color-brand-yellow-500: #d9cf18;
-  --color-brand-yellow-600: #b8b016;
-  --color-brand-yellow-700: #978f13;
-  --color-brand-yellow-800: #786f10;
-  --color-brand-yellow-900: #5a530d;
-
-  --color-brand-navy-50: #f0f1f7;
-  --color-brand-navy-100: #d8dae8;
-  --color-brand-navy-200: #b1b5d1;
-  --color-brand-navy-300: #828aae;
-  --color-brand-navy-400: #555e8b;
-  --color-brand-navy-500: #353d6e;
-  --color-brand-navy-600: #252a57; /* ← brand */
-  --color-brand-navy-700: #1d2247;
-  --color-brand-navy-800: #161a35;
-  --color-brand-navy-900: #0f1226;
-
-  --color-neutral-50: #fafaf9;
-  --color-neutral-100: #f5f5f4;
-  --color-neutral-200: #e7e5e4;
-  --color-neutral-300: #d6d3d1;
-  --color-neutral-400: #a8a29e;
-  --color-neutral-500: #78716c;
-  --color-neutral-600: #57534e;
-  --color-neutral-700: #44403c;
-  --color-neutral-800: #292524;
-  --color-neutral-900: #1c1917;
-
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --shadow-xs: var(--shadow-xs-val);
+  --shadow-sm: var(--shadow-sm-val);
+  --shadow-md: var(--shadow-md-val);
+  --shadow-lg: var(--shadow-lg-val);
+  --shadow-xl: var(--shadow-xl-val);
+  --color-brand-yellow-50: #fefce8;
+  --color-brand-yellow-100: #fef9c3;
+  --color-brand-yellow-200: #fef08a;
+  --color-brand-yellow-300: #fde047;
+  --color-brand-yellow-400: #facc15;
+  --color-brand-yellow-500: #eab308;
+  --color-brand-yellow-600: #ca8a04;
+  --color-brand-yellow-700: #a16207;
+  --color-brand-yellow-800: #854d0e;
+  --color-brand-navy-600: #475569;
+  --color-brand-navy-700: #334155;
+  --color-brand-navy-800: #1e293b;
+  --color-brand-red-50: #fef2f2;
+  --color-brand-red-100: #fee2e2;
+  --color-brand-red-200: #fecaca;
+  --color-brand-red-500: #ef4444;
+  --color-brand-red-600: #dc2626;
+  --color-brand-red-700: #b91c1c;
+  --color-brand-red-800: #991b1b;
+  --color-brand-red-900: #7f1d1d;
   --color-success-50: #f0fdf4;
-  --color-100: #dcfce7;
+  --color-success-100: #dcfce7;
+  --color-success-200: #bbf7d0;
+  --color-success-500: #22c55e;
   --color-success-600: #16a34a;
   --color-success-700: #15803d;
-
   --color-warning-50: #fffbeb;
   --color-warning-600: #d97706;
-
   --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-200: #bfdbfe;
+  --color-info-500: #3b82f6;
   --color-info-600: #2563eb;
-
-  /* ── Indigo scale (AI primary) ──────────────────────────── */
-  --color-indigo-50: #eef2ff;
-  --color-indigo-100: #e0e7ff;
-  --color-indigo-200: #c7d2fe;
-  --color-indigo-300: #a5b4fc;
-  --color-indigo-400: #818cf8;
-  --color-indigo-500: #6366f1;
-  --color-indigo-600: #4f46e5;
-  --color-indigo-700: #4338ca;
-  --color-indigo-800: #3730a3;
-  --color-indigo-900: #312e81;
-
-  /* ── Violet scale (AI secondary) ───────────────────────── */
-  --color-violet-50: #f5f3ff;
-  --color-violet-100: #ede9fe;
-  --color-violet-200: #ddd6fe;
-  --color-violet-400: #a78bfa;
-  --color-violet-500: #8b5cf6;
-  --color-violet-600: #7c3aed;
-  --color-violet-700: #6d28d9;
-
-  /* ── Slate scale (surfaces) ─────────────────────────────── */
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
-  --color-slate-800: #1e293b;
-  --color-slate-900: #0f172a;
-  --color-slate-950: #020617;
-
-  /* ── Emerald scale (success/positive) ───────────────────── */
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-100: #d1fae5;
-  --color-emerald-400: #34d399;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
-  --color-emerald-700: #047857;
-
-  /* ── Amber scale (warm accent / achievement) ────────────── */
-  --color-amber-50: #fffbeb;
-  --color-amber-100: #fef3c7;
-  --color-amber-400: #fbbf24;
-  --color-amber-500: #f59e0b;
-  --color-amber-600: #d97706;
-  --color-amber-700: #b45309;
-
-  /* ── Rose scale (alert / hot) ───────────────────────────── */
-  --color-rose-50: #fff1f2;
-  --color-rose-100: #ffe4e6;
-  --color-rose-400: #fb7185;
-  --color-rose-500: #f43f5e;
-  --color-rose-600: #e11d48;
-
-  /* ── Role-Play avatar stage palette (dark canvas) ───────── */
-  --color-rp-violet: #8b5cf6;   /* AI speaking / waveform */
-  --color-rp-cyan:   #22d3ee;   /* Employee speaking / waveform */
-  --color-rp-glow:   #a855f7;   /* AI generating glow */
-  --color-rp-text:   #f0f1f7;   /* Primary text on dark stage */
-  --color-rp-muted:  #94a3b8;   /* Secondary text on dark stage */
+  --color-brand-navy-50: #f8fafc;
+  --color-brand-navy-900: #0f172a;
+  --color-rp-violet: #8b5cf6;
+  --color-rp-cyan:   #22d3ee;
+  --color-rp-glow:   #a855f7;
+  --color-rp-text:   #f0f1f7;
+  --color-rp-muted:  #94a3b8;
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.375rem;
 
-  /* ── Light Mode Design System ─────────────────────────
-   * Extremely clean, high-contrast monochrome with subtle accents.
-   */
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --card: #fafafa;
-  --card-foreground: #0a0a0a;
+  --background: #f6f6f8;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #000000;
+  --popover-foreground: #1d1d1f;
+  --primary: #5b5ceb;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #0a0a0a;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
-  --accent-foreground: #0a0a0a;
+  --secondary: #f0f0f2;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f0f0f2;
+  --muted-foreground: #86868b;
+  --accent: #ff8557;
+  --accent-foreground: #ffffff;
   --destructive: #ef4444;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #a3a3a3;
+  --border: rgba(0, 0, 0, 0.06);
+  --input: rgba(0, 0, 0, 0.08);
+  --ring: #5b5ceb;
+  --success: #16a34a;
+  --warning: #d97706;
+  --info: #2563eb;
 
-  /* Charts — sleek palette */
-  --chart-1: #3b82f6; /* blue */
-  --chart-2: #8b5cf6; /* violet */
-  --chart-3: #10b981; /* emerald */
-  --chart-4: #f59e0b; /* amber */
-  --chart-5: #f43f5e; /* rose */
+  --chart-1: #5b5ceb;
+  --chart-2: #ff8557;
+  --chart-3: #71d68b;
+  --chart-4: #ffd166;
+  --chart-5: #ef476f;
 
-  /* Sidebar — premium deep navy (dark chrome) */
-  --sidebar: #fafafa;
-  --sidebar-foreground: #525252;
-  --sidebar-primary: #000000;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #86868b;
+  --sidebar-primary: #5b5ceb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f5f5f5;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #a3a3a3;
+  --sidebar-accent: #5b5ceb;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(0, 0, 0, 0.04);
+  --sidebar-ring: #5b5ceb;
+
+  --foreground-primary: #1d1d1f;
+  --foreground-muted: #86868b;
+
+  --shadow-xs-val: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm-val: 0 1px 4px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.03);
+  --shadow-md-val: 0 2px 8px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-lg-val: 0 4px 16px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+  --shadow-xl-val: 0 8px 32px rgba(0, 0, 0, 0.08), 0 16px 48px rgba(0, 0, 0, 0.04);
 }
 
 .dark {
-  /* ── Premium Enterprise AI SaaS Design System ─────────────────────────
-   * Sleek deep slate backgrounds, frosted glass cards, and neon indigo accents.
-   */
-  --background: #020617; /* slate-950 */
-  --foreground: #f8fafc; /* slate-50 */
-  
-  /* Frosted glass effects for surfaces */
-  --card: rgba(15, 23, 42, 0.6); /* slate-900 / 60% */
-  --card-foreground: #f8fafc;
-  --popover: rgba(15, 23, 42, 0.95);
-  --popover-foreground: #f8fafc;
-  
-  /* Glowing Indigo/Violet AI primary action */
-  --primary: #6366f1; /* indigo-500 */
+  --background: #0f0f11;
+  --foreground: #f0f0f2;
+  --card: #1a1a1d;
+  --card-foreground: #f0f0f2;
+  --popover: #1a1a1d;
+  --popover-foreground: #f0f0f2;
+  --primary: #7c7df7;
   --primary-foreground: #ffffff;
-  
-  --secondary: rgba(30, 41, 59, 0.5); /* slate-800 / 50% */
-  --secondary-foreground: #f8fafc;
-  
-  --muted: #0f172a; /* slate-900 */
-  --muted-foreground: #94a3b8; /* slate-400 */
-  
-  --accent: rgba(99, 102, 241, 0.15); /* indigo-500 / 15% */
-  --accent-foreground: #e0e7ff; /* indigo-100 */
-  
-  --destructive: #e11d48; /* rose-600 */
-  
-  --border: #1e293b; /* slate-800 */
-  --input: #1e293b;
-  --ring: #6366f1; /* indigo-500 for focus rings */
+  --secondary: #26262a;
+  --secondary-foreground: #f0f0f2;
+  --muted: #1f1f23;
+  --muted-foreground: #86868b;
+  --accent: #ff8557;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.10);
+  --ring: #7c7df7;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #60a5fa;
 
-  /* Charts — sleek neon palette */
-  --chart-1: #6366f1; /* indigo-500 */
-  --chart-2: #8b5cf6; /* violet-500 */
-  --chart-3: #10b981; /* emerald-500 */
-  --chart-4: #f59e0b; /* amber-500 */
-  --chart-5: #f43f5e; /* rose-500 */
+  --chart-1: #7c7df7;
+  --chart-2: #ff8557;
+  --chart-3: #4ade80;
+  --chart-4: #fbbf24;
+  --chart-5: #f87171;
 
-  /* Sidebar — floating glass panel */
-  --sidebar: rgba(2, 6, 23, 0.8);
-  --sidebar-foreground: #cbd5e1; /* slate-300 */
-  --sidebar-primary: #6366f1; /* indigo-500 */
+  --sidebar: #1a1a1d;
+  --sidebar-foreground: #86868b;
+  --sidebar-primary: #7c7df7;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(30, 41, 59, 0.5);
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #6366f1;
+  --sidebar-accent: #7c7df7;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-ring: #7c7df7;
+
+  --foreground-primary: #f0f0f2;
+  --foreground-muted: #86868b;
+
+  --shadow-xs-val: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm-val: 0 1px 4px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.15);
+  --shadow-md-val: 0 2px 8px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.2);
+  --shadow-lg-val: 0 4px 16px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --shadow-xl-val: 0 8px 32px rgba(0, 0, 0, 0.35), 0 16px 48px rgba(0, 0, 0, 0.2);
 }
 
 @layer base {
@@ -282,18 +205,13 @@
     scroll-behavior: smooth;
   }
 
-  /* Typography — Clash Display for headings */
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: 'Clash Display', var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  h1, h2, h3, h4 {
+    font-family: 'Satoshi', var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     letter-spacing: -0.02em;
     font-weight: 600;
   }
 }
 
-/* Hide scrollbar cross-browser */
 .scrollbar-hide {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -302,25 +220,17 @@
   display: none;
 }
 
-/* Respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
-/* Shimmer skeleton loading effect */
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .skeleton-shimmer {
@@ -329,148 +239,120 @@
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
-/* Animated bar fill for score factors */
 @keyframes bar-fill {
-  from {
-    width: 0%;
-  }
+  from { width: 0%; }
 }
-
 .animate-bar-fill {
   animation: bar-fill 0.6s ease-out forwards;
 }
 
-/* Badge pulse for notification dot */
 @keyframes badge-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.15);
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
 }
-
 .badge-pulse {
   animation: badge-pulse 2s ease-in-out infinite;
 }
 
-/* CSS tooltip for collapsed sidebar */
-.css-tooltip {
-  position: relative;
-}
-
-.css-tooltip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  margin-left: 10px;
-  padding: 5px 10px;
-  background: #1e293b;
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 8px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-  z-index: 50;
-  border: 1px solid #334155;
-}
-
-.css-tooltip:hover::after {
-  opacity: 1;
-}
-
-/* Marquee animation for logo bar */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* Mentor chat — three-dot thinking indicator + blinking caret while text streams */
-@keyframes mentor-bounce {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  30% {
-    transform: translateY(-3px);
-    opacity: 1;
-  }
-}
-
-@keyframes mentor-caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* ─── 21st.dev / react-bits motion primitives ─────────────────────── */
-
-/* Aurora background — drifting color clouds for hero sections. */
 @keyframes aurora {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(-10%, 10%) scale(1.15);
-  }
-  66% {
-    transform: translate(10%, -8%) scale(0.95);
-  }
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-10%, 10%) scale(1.15); }
+  66% { transform: translate(10%, -8%) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
 }
-
 .aurora-blob {
   animation: aurora 22s ease-in-out infinite;
   will-change: transform;
 }
 
-/* Shiny text — metallic gradient sweep used on display headlines. */
-@keyframes shine {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-.shiny-text {
-  animation: shine 6s linear infinite;
-}
-
-/* Border beam — glowing rim-light that travels around a card's perimeter. */
 @keyframes border-beam {
-  100% {
-    offset-distance: 100%;
-  }
+  100% { offset-distance: 100%; }
 }
-
 .animate-border-beam {
   animation: border-beam var(--duration, 8s) infinite linear;
 }
 
-/* gradient-radial utility (Tailwind 4 doesn't ship this by default). */
 .bg-gradient-radial {
   background-image: radial-gradient(circle, var(--tw-gradient-stops));
 }
 
-/* ─── Role-Play Avatar Stage ─────────────────────────────────────── */
+.apple-card {
+  background: var(--card);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm-val);
+}
 
-/* Waveform bar — used by VoiceWaveform component */
+.card-premium {
+  background: var(--card);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm-val);
+  padding: 24px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card-premium:hover {
+  box-shadow: var(--shadow-md-val);
+  transform: translateY(-1px);
+}
+
+.card-glass {
+  background: rgba(255, 255, 255, 0.80);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 24px;
+}
+
+.bg-premium-gradient {
+  background: linear-gradient(135deg, #5B5CEB 0%, #FF8557 100%);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(91, 92, 235, 0.06);
+  color: #5B5CEB;
+  border-radius: var(--radius-xl);
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(91, 92, 235, 0.15);
+  transition: all 0.15s ease;
+}
+.tag:hover {
+  background: rgba(91, 92, 235, 0.12);
+}
+
+.ask-input-glass {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  transition: box-shadow 0.2s ease;
+}
+.ask-input-glass:focus-within {
+  box-shadow: 0 1px 6px rgba(91, 92, 235, 0.08);
+}
+
+.section-title {
+  font-family: 'Satoshi', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+.processing-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
 @keyframes rp-waveform-bar {
   0%, 100% {
     transform: scaleY(0.35);
@@ -480,7 +362,6 @@
   }
 }
 
-/* Particle rise — used by AtmosphericBackground component */
 @keyframes rp-particle-rise {
   0% {
     opacity: 0;

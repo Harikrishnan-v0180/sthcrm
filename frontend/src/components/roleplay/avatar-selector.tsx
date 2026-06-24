@@ -19,7 +19,7 @@ const OPTIONS: AvatarOption[] = [
   {
     value: 'MALE',
     label: 'Male AI Customer',
-    voice: MALE_AVATAR_DISPLAY_NAME + ' · Male voice',
+    voice: 'Male voice',
     // Simple icon on setup — animated character appears only inside the session
   },
   {

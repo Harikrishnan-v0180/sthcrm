@@ -9,101 +9,102 @@ interface RolePlayVideoAvatarProps {
   characterName: string;
 }
 
-const AI_PHASES = new Set<SessionPhase>(['AI_SPEAKING', 'AI_AUDIO_LOADING']);
+const SPEAK_PHASES = new Set<SessionPhase>(['AI_SPEAKING']);
 
 export function RolePlayVideoAvatar({ phase, characterName }: RolePlayVideoAvatarProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const shouldPlayRef = useRef(false);
-  const [loaded, setLoaded] = useState(false);
-  const [videoError, setVideoError] = useState(false);
+  const speakRef = useRef<HTMLVideoElement>(null);
+  const listenRef = useRef<HTMLVideoElement>(null);
+  const [speakLoaded, setSpeakLoaded] = useState(false);
+  const [listenLoaded, setListenLoaded] = useState(false);
   const prefersReducedMotion = useReducedMotion() ?? false;
 
-  const shouldPlay = AI_PHASES.has(phase) && !prefersReducedMotion && !videoError;
-  shouldPlayRef.current = shouldPlay;
+  const isSpeaking = SPEAK_PHASES.has(phase);
+  const isSpeakingRef = useRef(isSpeaking);
+  isSpeakingRef.current = isSpeaking;
 
-  // Drive play/pause from phase
+  // Drive speak video
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !loaded) return;
-    if (shouldPlay) {
+    const video = speakRef.current;
+    if (!video || !speakLoaded || prefersReducedMotion) return;
+    if (isSpeaking) {
       video.loop = true;
       video.play().catch(() => {});
     } else {
       video.pause();
       video.currentTime = 0;
     }
-  }, [shouldPlay, loaded]);
+  }, [isSpeaking, speakLoaded, prefersReducedMotion]);
 
-  // Pause when browser tab is hidden
+  // Drive listen video
+  useEffect(() => {
+    const video = listenRef.current;
+    if (!video || !listenLoaded || prefersReducedMotion) return;
+    if (!isSpeaking) {
+      video.loop = true;
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [isSpeaking, listenLoaded, prefersReducedMotion]);
+
+  // Pause on tab hide / resume on tab show
   useEffect(() => {
     function onChange() {
-      const video = videoRef.current;
-      if (!video) return;
       if (document.hidden) {
-        video.pause();
-      } else if (shouldPlayRef.current) {
-        video.play().catch(() => {});
+        speakRef.current?.pause();
+        listenRef.current?.pause();
+      } else {
+        if (isSpeakingRef.current) speakRef.current?.play().catch(() => {});
+        else listenRef.current?.play().catch(() => {});
       }
     }
     document.addEventListener('visibilitychange', onChange);
     return () => document.removeEventListener('visibilitychange', onChange);
   }, []);
 
-  // Stop on unmount — capture ref at mount so it's still valid during React 18 cleanup
+  // Cleanup on unmount
   useEffect(() => {
-    const video = videoRef.current;
-    return () => {
-      if (video) {
-        video.pause();
-        video.currentTime = 0;
-      }
-    };
+    const speak = speakRef.current;
+    const listen = listenRef.current;
+    return () => { speak?.pause(); listen?.pause(); };
   }, []);
 
-  if (prefersReducedMotion) {
-    return (
-      <div className="relative h-full w-full">
-        <img
-          src="/avatars/male/hari-poster.jpg"
-          alt={`${characterName} AI customer`}
-          className="h-full w-full object-contain object-bottom"
-        />
-      </div>
-    );
-  }
-
-  if (videoError) {
-    return (
-      <div className="relative h-full w-full overflow-hidden">
-        <img
-          src="/avatars/male/hari-poster.jpg"
-          alt=""
-          className="h-full w-full object-contain object-bottom"
-        />
-        <div className="absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="rounded-full bg-amber-900/70 px-3 py-0.5 text-xs text-amber-200">
-            {characterName} &mdash; Animation unavailable
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" aria-label={`${characterName} AI avatar`}>
+
+      {/* Listen video — visible when NOT AI speaking */}
       <video
-        ref={videoRef}
+        ref={listenRef}
         muted
         playsInline
         preload="auto"
-        poster="/avatars/male/hari-poster.jpg"
-        aria-label={`${characterName} animated AI customer`}
-        className="h-full w-full object-contain object-bottom"
-        onLoadedData={() => setLoaded(true)}
-        onError={() => setVideoError(true)}
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{
+          opacity: isSpeaking ? 0 : 1,
+          transition: 'opacity 0.4s ease',
+        }}
+        onLoadedData={() => setListenLoaded(true)}
       >
-        <source src="/avatars/male/hari-transparent.webm" type="video/webm" />
-        <source src="/avatars/male/hari-speaking.mp4" type="video/mp4" />
+        <source src="/avatars/male/male-listen.mp4" type="video/mp4" />
+      </video>
+
+      {/* Speak video — visible during AI_SPEAKING / AI_AUDIO_LOADING */}
+      <video
+        ref={speakRef}
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{
+          opacity: isSpeaking ? 1 : 0,
+          transition: 'opacity 0.4s ease',
+        }}
+        onLoadedData={() => setSpeakLoaded(true)}
+      >
+        <source src="/avatars/male/male-speak.mp4" type="video/mp4" />
       </video>
     </div>
   );

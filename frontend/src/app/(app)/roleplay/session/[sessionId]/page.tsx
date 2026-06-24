@@ -3,50 +3,87 @@
 import { use, useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Loader2, Mic, MicOff, Clock, Send, RefreshCcw } from 'lucide-react';
+import {
+  ArrowLeft, Clock, Mic, MicOff, Pause, Play, Square, Loader2,
+  Send, RefreshCcw, Bot, User,
+} from 'lucide-react';
 import { rolePlayApi } from '@/lib/api/client';
 import type { RolePlaySession } from '@/lib/api/types';
 import { useRolePlaySession } from '@/hooks/use-roleplay-session';
-import { AvatarStage } from '@/components/roleplay/avatar-stage';
 import { getRolePlayLanguageLabel } from '@/lib/roleplay/languages';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { RolePlayVideoAvatar } from '@/components/roleplay/avatar/role-play-video-avatar';
 
 interface PageProps {
   params: Promise<{ sessionId: string }>;
 }
 
-
 const DIFFICULTY_DISPLAY: Record<string, string> = {
-  BEGINNER: '1/5',
-  INTERMEDIATE: '2/5',
-  ADVANCED: '3/5',
-  EXPERT: '4/5',
+  BEGINNER:     '1/5 – Beginner',
+  INTERMEDIATE: '2/5 – Intermediate',
+  ADVANCED:     '3/5 – Advanced',
+  EXPERT:       '4/5 – Expert',
 };
 
-const STATUS_CONFIG: Record<string, { label: string; badgeClass: string }> = {
-  CREATED:           { label: 'Ready',             badgeClass: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
-  INITIALISING:      { label: 'Starting…',         badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
-  AI_AUDIO_LOADING:  { label: 'Loading audio…',    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
-  AI_SPEAKING:       { label: 'AI Speaking',       badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
-  LISTENING:         { label: 'Listening',         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  EMPLOYEE_SPEAKING: { label: 'You are speaking…', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  STT_PROCESSING:    { label: 'Transcribing…',     badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-  AI_GENERATING:     { label: 'Thinking…',         badgeClass: 'bg-brand-red-50 text-brand-red-700 border-brand-red-200' },
-  RECOVERABLE_ERROR: { label: 'Error',             badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-  PAUSED:            { label: 'Paused',            badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-  COMPLETING:        { label: 'Completing…',       badgeClass: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
-  COMPLETED:         { label: 'Completed',         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  FAILED:            { label: 'Error',             badgeClass: 'bg-red-50 text-red-700 border-red-200' },
-  READY:             { label: 'Ready',             badgeClass: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
-  // Legacy aliases kept for backward compatibility
-  AI_PREPARING:      { label: 'Starting…',         badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
-  FINALIZING_TRANSCRIPT: { label: 'Transcribing…', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-  PROCESSING:        { label: 'Thinking…',         badgeClass: 'bg-brand-red-50 text-brand-red-700 border-brand-red-200' },
+const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
+  CREATED:           { label: 'Ready',            cls: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
+  INITIALISING:      { label: 'Starting…',         cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+  AI_AUDIO_LOADING:  { label: 'Loading audio…',    cls: 'bg-blue-50 text-blue-700 border-blue-200' },
+  AI_SPEAKING:       { label: 'AI Speaking',        cls: 'bg-violet-50 text-violet-700 border-violet-200' },
+  LISTENING:         { label: 'Listening',          cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  EMPLOYEE_SPEAKING: { label: 'You are speaking…',  cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  STT_PROCESSING:    { label: 'Transcribing…',      cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+  AI_GENERATING:     { label: 'Thinking…',          cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+  RECOVERABLE_ERROR: { label: 'Error',              cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+  PAUSED:            { label: 'Paused',             cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+  COMPLETING:        { label: 'Completing…',        cls: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
+  COMPLETED:         { label: 'Completed',          cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  FAILED:            { label: 'Error',              cls: 'bg-red-50 text-red-700 border-red-200' },
+  READY:             { label: 'Ready',              cls: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
 };
+
+const LISTENING_TIMEOUT_S = 30;
+
+// Ring progress indicator
+function RingProgress({ pct, size = 72, stroke = 5, color = '#5b5ceb' }: {
+  pct: number; size?: number; stroke?: number; color?: string;
+}) {
+  const r = (size - stroke * 2) / 2;
+  const circ = 2 * Math.PI * r;
+  const dash = circ * (1 - pct / 100);
+  return (
+    <svg width={size} height={size} className="-rotate-90">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke="rgba(0,0,0,0.06)" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke}
+        stroke={color} strokeLinecap="round"
+        strokeDasharray={circ} strokeDashoffset={dash}
+        style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
+    </svg>
+  );
+}
+
+// Star rating row
+
+// Waveform bars
+function WaveformBars({ active, color = '#5b5ceb' }: { active: boolean; color?: string }) {
+  return (
+    <div className="flex items-center gap-[2px] h-4">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="w-[2.5px] rounded-full"
+          style={{
+            background: color,
+            height: active ? '100%' : '30%',
+            transformOrigin: 'center',
+            animation: active ? `rp-waveform-bar 0.7s ease-in-out infinite` : 'none',
+            animationDelay: `${i * 0.1}s`,
+            transition: 'height 0.2s ease',
+          }} />
+      ))}
+    </div>
+  );
+}
 
 export default function LiveSessionPage({ params }: PageProps) {
   const { sessionId } = use(params);
@@ -56,7 +93,9 @@ export default function LiveSessionPage({ params }: PageProps) {
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [permissionRequested, setPermissionRequested] = useState(false);
   const [typedText, setTypedText] = useState('');
+  const [listeningCountdown, setListeningCountdown] = useState(LISTENING_TIMEOUT_S);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
+  const listeningTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const { data: sessionData } = useQuery({
     queryKey: ['roleplay-session', sessionId],
@@ -70,13 +109,12 @@ export default function LiveSessionPage({ params }: PageProps) {
     phase,
     turns,
     partialTranscript,
-    currentEmotion,
+    currentEmotion: _currentEmotion,
     isMuted,
     error,
     ttsError,
-    voiceWarning,
+    voiceWarning: _voiceWarning,
     isSpeechSupported,
-    selectedVoiceLabel,
     startSession,
     pauseSession,
     resumeSession,
@@ -101,7 +139,33 @@ export default function LiveSessionPage({ params }: PageProps) {
     return () => clearInterval(interval);
   }, [phase]);
 
-  // Auto-scroll transcript to newest message
+  // 10-second listening countdown
+  useEffect(() => {
+    if (phase === 'LISTENING') {
+      setListeningCountdown(LISTENING_TIMEOUT_S);
+      listeningTimerRef.current = setInterval(() => {
+        setListeningCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(listeningTimerRef.current!);
+            finishMyTurn();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else {
+      if (listeningTimerRef.current) {
+        clearInterval(listeningTimerRef.current);
+        listeningTimerRef.current = null;
+      }
+      setListeningCountdown(LISTENING_TIMEOUT_S);
+    }
+    return () => {
+      if (listeningTimerRef.current) clearInterval(listeningTimerRef.current);
+    };
+  }, [phase, finishMyTurn]);
+
+  // Auto-scroll transcript
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [turns, partialTranscript, phase]);
@@ -114,6 +178,7 @@ export default function LiveSessionPage({ params }: PageProps) {
       stream.getTracks().forEach((t) => t.stop());
     } catch {
       toast.error('Microphone permission denied. Please allow access and reload.');
+      setPermissionRequested(false);
       return;
     }
     await startSession();
@@ -133,25 +198,8 @@ export default function LiveSessionPage({ params }: PageProps) {
     submitTextTurn(text);
   }, [typedText, submitTextTurn]);
 
-  const sessionActive =
-    phase !== 'CREATED' &&
-    phase !== 'COMPLETED' &&
-    phase !== 'FAILED';
-
-  // Phases where the mic/VAD should be active
-  const isListeningPhase = phase === 'LISTENING' || phase === 'EMPLOYEE_SPEAKING';
-  // Phases where AI is generating or speaking (mic should be off)
-  const isAiPhase =
-    phase === 'AI_GENERATING' ||
-    phase === 'AI_AUDIO_LOADING' ||
-    phase === 'AI_SPEAKING' ||
-    phase === 'STT_PROCESSING' ||
-    phase === 'INITIALISING';
-
   function handleBack() {
-    if (phase === 'CREATED') {
-      router.push('/roleplay');
-    } else if (phase === 'COMPLETED' || phase === 'FAILED') {
+    if (phase === 'CREATED' || phase === 'COMPLETED' || phase === 'FAILED') {
       router.push('/roleplay');
     } else {
       setShowLeaveConfirm(true);
@@ -166,8 +214,8 @@ export default function LiveSessionPage({ params }: PageProps) {
 
   if (!session) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-neutral-400" />
+      <div className="flex h-full items-center justify-center bg-background">
+        <Loader2 className="size-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -178,444 +226,459 @@ export default function LiveSessionPage({ params }: PageProps) {
     `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
   const statusInfo = STATUS_CONFIG[phase] ?? STATUS_CONFIG.READY;
-  const voiceActiveForWaveform = isListeningPhase;
+  const progressPct = Math.min(100, Math.round((elapsedSeconds / maxSeconds) * 100));
+  const isListeningPhase = phase === 'LISTENING' || phase === 'EMPLOYEE_SPEAKING';
+  const isAiPhase = phase === 'AI_SPEAKING' || phase === 'AI_AUDIO_LOADING' || phase === 'AI_GENERATING';
+  const isBusy = phase === 'AI_GENERATING' || phase === 'STT_PROCESSING' || phase === 'COMPLETING' || phase === 'COMPLETED' || phase === 'INITIALISING';
+
+
+  const lastAiTurn = [...turns].reverse().find((t) => t.speaker === 'CUSTOMER');
+  const showSpeechBubble = (phase === 'AI_SPEAKING' || phase === 'AI_AUDIO_LOADING') && lastAiTurn;
+
+  const progressEncouragement =
+    progressPct < 20 ? "Warm up! Get the conversation started." :
+    progressPct < 50 ? "Keep going! You're doing well." :
+    progressPct < 80 ? "Great progress! Push through to the finish." :
+    "Almost there! Wrap it up strong.";
+
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Back navigation */}
-      <button
-        type="button"
-        onClick={handleBack}
-        className="flex w-fit items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-700"
-        aria-label="Back to Role-Play History"
-      >
-        <ArrowLeft className="size-4" />
-        {phase === 'CREATED' ? 'Back to Role-Play Setup' : 'Back to Role-Play History'}
-      </button>
+    <div className="relative flex flex-1 flex-col overflow-hidden bg-background">
 
-      {/* Session header */}
-      <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-display truncate text-sm font-semibold text-neutral-900">
-              {session.scenarioName}
-            </span>
-            <Badge className={cn('flex-shrink-0 border text-xs', statusInfo.badgeClass)}>
-              {statusInfo.label}
-            </Badge>
-          </div>
-          <div className="mt-0.5 text-xs text-neutral-500">
-            Language: {getRolePlayLanguageLabel(session.languageCode)} · Difficulty:{' '}
-            {DIFFICULTY_DISPLAY[session.difficulty] ?? session.difficulty} · {characterName}
+      {/* ── HEADER ─────────────────────────────────────────────────── */}
+      <header className="flex shrink-0 items-center gap-4 border-b border-border bg-card/95 px-5 py-3 shadow-xs backdrop-blur-sm">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          <span className="hidden sm:inline">Back to Role-Play Setup</span>
+        </button>
+
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate text-sm font-semibold text-foreground">
+                {session.scenarioName}
+              </span>
+              <Badge className={cn('shrink-0 border text-[11px]', statusInfo.cls)}>
+                {statusInfo.label}
+              </Badge>
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Language: {getRolePlayLanguageLabel(session.languageCode)}
+              {' · '}Difficulty: {DIFFICULTY_DISPLAY[session.difficulty] ?? session.difficulty}
+              {' · '}{characterName}
+            </p>
           </div>
         </div>
-        <div className="flex flex-shrink-0 items-center gap-3">
-          <div className="flex items-center gap-1.5 font-mono text-sm text-neutral-600">
-            <Clock className="size-3.5 text-neutral-400" />
-            {formatTime(elapsedSeconds)} / {formatTime(maxSeconds)}
+
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="flex items-center gap-1.5 font-mono text-sm text-muted-foreground">
+            <Clock className="size-3.5 text-muted-foreground/60" />
+            <span>{formatTime(elapsedSeconds)}</span>
+            <span className="text-muted-foreground/40">/</span>
+            <span>{formatTime(maxSeconds)}</span>
           </div>
-          <Button
-            size="sm"
-            disabled={
-              phase === 'AI_GENERATING' ||
-              phase === 'STT_PROCESSING' ||
-              phase === 'COMPLETING' ||
-              phase === 'COMPLETED' ||
-              phase === 'INITIALISING'
-            }
-            className="bg-brand-red-600 text-white hover:bg-brand-red-700 disabled:opacity-60"
+          <button
+            disabled={isBusy}
             onClick={() => setShowCompleteConfirm(true)}
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-sm transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {phase === 'COMPLETING' ? 'Completing…' : 'Complete Session'}
-          </Button>
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Main two-column grid */}
-      <div
-        className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_288px]"
-        style={{ height: 'calc(100vh - 16rem)' }}
-      >
-        {/* Transcript card */}
-        <Card className="flex flex-col overflow-hidden">
-          <CardHeader className="flex-shrink-0 border-b border-neutral-100 py-3">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-              Live Transcript
-            </CardTitle>
-          </CardHeader>
+      {/* ── MAIN CONTENT ───────────────────────────────────────────── */}
+      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden px-4 pt-4 pb-0">
 
-          <CardContent className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            {turns.length === 0 && phase === 'CREATED' && (
-              <div className="flex h-full flex-col items-center justify-center py-10 text-center">
-                <Mic className="mb-2 size-8 text-neutral-200" />
-                <p className="text-sm text-neutral-500">Press Start Practice to begin.</p>
-              </div>
+        {/* VIDEO STAGE — intentionally dark canvas for the avatar */}
+        <div
+          className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border shadow-md"
+          style={{
+            background: 'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(91,92,235,0.15) 0%, transparent 55%), linear-gradient(180deg,#12102a 0%,#0a0910 100%)',
+          }}
+        >
+          {/* Live badge */}
+          <div className="absolute inset-x-0 top-0 z-10 flex items-center px-4 pt-3">
+            <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 backdrop-blur-sm">
+              <span className="size-1.5 animate-pulse rounded-full bg-red-400" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+                Live Role-Play Session
+              </span>
+            </div>
+          </div>
+
+          {/* Ambient glow */}
+          <div className="pointer-events-none absolute inset-0 z-0 transition-all duration-700">
+            {isAiPhase && (
+              <div className="absolute inset-0"
+                style={{ background: 'radial-gradient(ellipse 65% 45% at 50% 20%, rgba(91,92,235,0.20) 0%, transparent 65%)' }} />
             )}
+            {isListeningPhase && (
+              <div className="absolute inset-0"
+                style={{ background: 'radial-gradient(ellipse 65% 45% at 50% 20%, rgba(16,185,129,0.18) 0%, transparent 65%)' }} />
+            )}
+          </div>
 
-            {turns.map((turn) => (
-              <div
-                key={turn.id}
-                className={cn(
-                  'flex gap-2',
-                  turn.speaker === 'EMPLOYEE' ? 'flex-row-reverse' : 'flex-row',
-                )}
-              >
-                <div
-                  className={cn(
-                    'max-w-[78%] rounded-2xl px-4 py-2.5 text-sm',
-                    turn.speaker === 'EMPLOYEE'
-                      ? 'rounded-tr-sm bg-brand-navy-700 text-white'
-                      : 'rounded-tl-sm border border-neutral-200 bg-white text-neutral-800 shadow-sm',
-                  )}
-                >
-                  <div
-                    className={cn(
-                      'mb-1 text-[10px] font-semibold uppercase tracking-wide',
-                      turn.speaker === 'EMPLOYEE' ? 'text-blue-200' : 'text-neutral-400',
-                    )}
-                  >
-                    {turn.speaker === 'EMPLOYEE' ? 'You' : 'Customer'}
+          {/* Video hero */}
+          <div className="relative z-[2] min-h-0 flex-1">
+            <RolePlayVideoAvatar phase={phase} characterName={characterName} />
+          </div>
+
+          {/* Speech bubble */}
+          {showSpeechBubble && (
+            <div className="absolute bottom-20 left-4 z-10 max-w-[55%]">
+              <div className="rounded-2xl rounded-bl-sm border border-white/10 bg-black/75 px-4 py-3 shadow-xl backdrop-blur-sm">
+                <div className="mb-2">
+                  <WaveformBars active color="#a78bfa" />
+                </div>
+                <p className="text-sm leading-relaxed text-white/90">{lastAiTurn.text}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Listening indicator with countdown */}
+          {phase === 'LISTENING' && (
+            <div className="absolute bottom-20 left-4 z-10 flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-black/65 px-3.5 py-1.5 backdrop-blur-sm">
+              <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
+              <span className="text-xs font-medium text-emerald-300">Listening…</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-xs text-emerald-300/70">{listeningCountdown}s</span>
+                <div className="h-1 w-14 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-emerald-400 transition-all duration-1000"
+                    style={{ width: `${(listeningCountdown / LISTENING_TIMEOUT_S) * 100}%` }} />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {phase === 'EMPLOYEE_SPEAKING' && (
+            <div className="absolute bottom-20 left-4 z-10 flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-black/65 px-3.5 py-1.5 backdrop-blur-sm">
+              <WaveformBars active color="#34d399" />
+              <span className="text-xs font-medium text-emerald-300">You are speaking…</span>
+            </div>
+          )}
+
+          {phase === 'AI_GENERATING' && (
+            <div className="absolute bottom-20 left-4 z-10 flex items-center gap-2 rounded-full border border-violet-400/25 bg-black/65 px-3.5 py-1.5 backdrop-blur-sm">
+              <Loader2 className="size-3 animate-spin text-violet-300" />
+              <span className="text-xs font-medium text-violet-300">AI is thinking…</span>
+            </div>
+          )}
+
+          {/* Error banner */}
+          {error && (
+            <div className="absolute inset-x-4 bottom-4 z-10 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 shadow-sm">
+              <span className="flex-1 text-xs text-red-700">{error}</span>
+              <button onClick={dismissError} className="text-red-400 hover:text-red-600">✕</button>
+            </div>
+          )}
+
+          {ttsError && (
+            <div className="absolute inset-x-4 bottom-4 z-10 rounded-xl border border-amber-200 bg-amber-50 p-3 shadow-sm">
+              <p className="mb-2 text-center text-xs text-amber-800">{ttsError}</p>
+              <div className="flex gap-2">
+                <button onClick={retryVoice}
+                  className="flex-1 rounded-lg border border-amber-300 bg-white py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50">
+                  Retry Voice
+                </button>
+                <button onClick={dismissError}
+                  className="flex-1 rounded-lg bg-amber-600 py-1.5 text-xs font-medium text-white hover:bg-amber-700">
+                  Continue Text
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!isSpeechSupported && (
+            <div className="absolute inset-x-4 bottom-4 z-10 rounded-xl border border-red-200 bg-red-50 p-2 text-center text-xs text-red-700 shadow-sm">
+              Speech recognition not supported. Use Chrome or Edge.
+            </div>
+          )}
+
+        </div>
+
+        {/* ── RIGHT SIDEBAR ──────────────────────────────────────── */}
+        <div className="flex w-[272px] shrink-0 flex-col gap-3 overflow-hidden">
+
+          {/* Session Progress */}
+          <div className="shrink-0 rounded-xl border border-border bg-card p-4 shadow-xs">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Session Progress
+            </h3>
+            <div className="flex items-center gap-4">
+              <div className="relative shrink-0">
+                <RingProgress pct={progressPct} />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-sm font-bold text-foreground">{progressPct}%</span>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">{formatTime(elapsedSeconds)}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{progressEncouragement}</p>
+              </div>
+            </div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary transition-all duration-700"
+                style={{ width: `${progressPct}%` }} />
+            </div>
+          </div>
+
+          {/* Live Transcript */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+            <div className="shrink-0 border-b border-border px-4 py-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Live Transcript
+              </h3>
+            </div>
+
+            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              {turns.length === 0 && phase === 'CREATED' && (
+                <div className="flex h-full flex-col items-center justify-center py-8 text-center">
+                  <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
+                    <Mic className="size-5 text-muted-foreground" />
                   </div>
-                  <p className="leading-relaxed">{turn.text}</p>
-                  {turn.customerEmotion && turn.speaker === 'CUSTOMER' && (
-                    <div className="mt-1 text-[10px] text-neutral-400">
-                      {turn.customerEmotion.charAt(0) +
-                        turn.customerEmotion.slice(1).toLowerCase()}
+                  <p className="text-xs text-muted-foreground">Start session to begin the conversation</p>
+                </div>
+              )}
+
+              {turns.map((turn) => {
+                const isEmployee = turn.speaker === 'EMPLOYEE';
+                return (
+                  <div key={turn.id} className={cn('flex gap-2', isEmployee ? 'flex-row-reverse' : 'flex-row')}>
+                    <div className={cn(
+                      'flex size-6 shrink-0 items-center justify-center rounded-full',
+                      isEmployee ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+                    )}>
+                      {isEmployee ? <User className="size-3" /> : <Bot className="size-3" />}
                     </div>
-                  )}
-                </div>
-              </div>
-            ))}
-
-            {/* Partial transcript bubble (text, if present) */}
-            {partialTranscript && (
-              <div className="flex flex-row-reverse gap-2">
-                <div className="max-w-[78%] rounded-2xl rounded-tr-sm border border-brand-navy-200 bg-brand-navy-50 px-4 py-2.5 text-sm text-brand-navy-800">
-                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-brand-navy-400">
-                    You (speaking&hellip;)
+                    <div className="max-w-[82%]">
+                      <div className={cn(
+                        'rounded-xl px-3 py-2 text-xs leading-relaxed',
+                        isEmployee
+                          ? 'rounded-tr-sm bg-primary text-primary-foreground'
+                          : 'rounded-tl-sm border border-border bg-muted text-foreground',
+                      )}>
+                        <div className={cn(
+                          'mb-1 text-[10px] font-semibold uppercase tracking-wide',
+                          isEmployee ? 'text-primary-foreground/70' : 'text-muted-foreground',
+                        )}>
+                          {isEmployee ? 'You' : 'AI Mentor'}
+                        </div>
+                        {turn.text}
+                      </div>
+                      <p className="mt-0.5 px-1 text-[10px] text-muted-foreground/60">
+                        {new Date(turn.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
                   </div>
-                  <p className="italic">{partialTranscript}</p>
-                </div>
-              </div>
-            )}
+                );
+              })}
 
-            {/* Recording indicator — shown while VAD captures audio (no text available yet) */}
-            {phase === 'EMPLOYEE_SPEAKING' && !partialTranscript && (
-              <div className="flex flex-row-reverse gap-2">
-                <div className="max-w-[78%] rounded-2xl rounded-tr-sm border border-brand-navy-200 bg-brand-navy-50 px-4 py-2.5 text-sm text-brand-navy-800">
-                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-brand-navy-400">
-                    You (recording&hellip;)
+              {partialTranscript && (
+                <div className="flex flex-row-reverse gap-2">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <User className="size-3" />
                   </div>
-                  <div className="flex items-center gap-[3px] h-4">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <div
-                        key={i}
-                        className="w-[3px] rounded-full bg-brand-navy-500"
-                        style={{
-                          height: '100%',
-                          transformOrigin: 'center',
-                          animation: 'rp-waveform-bar 0.7s ease-in-out infinite',
-                          animationDelay: `${i * 0.12}s`,
-                        }}
-                      />
-                    ))}
+                  <div className="max-w-[82%] rounded-xl rounded-tr-sm border border-primary/20 bg-primary/5 px-3 py-2 text-xs italic text-foreground">
+                    <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-primary">You (speaking…)</div>
+                    {partialTranscript}
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* AI generating / loading indicator */}
-            {(phase === 'AI_GENERATING' || phase === 'AI_AUDIO_LOADING' || phase === 'STT_PROCESSING') && (
-              <div className="flex flex-row gap-2">
-                <div className="rounded-2xl rounded-tl-sm border border-neutral-200 bg-white px-4 py-3 shadow-sm">
-                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">
-                    {phase === 'STT_PROCESSING' ? 'You (transcribing…)' : 'Customer'}
+              {phase === 'EMPLOYEE_SPEAKING' && !partialTranscript && (
+                <div className="flex flex-row-reverse gap-2">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <User className="size-3" />
                   </div>
-                  <div className="flex gap-1">
-                    {[0, 1, 2].map((i) => (
-                      <div
-                        key={i}
-                        className="size-2 animate-bounce rounded-full bg-neutral-300"
-                        style={{ animationDelay: `${i * 0.15}s` }}
-                      />
-                    ))}
+                  <div className="rounded-xl rounded-tr-sm border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-foreground">
+                    <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-primary">You (recording…)</div>
+                    <WaveformBars active color="#5b5ceb" />
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div ref={transcriptEndRef} />
-          </CardContent>
+              {(phase === 'AI_GENERATING' || phase === 'AI_AUDIO_LOADING' || phase === 'STT_PROCESSING') && (
+                <div className="flex gap-2">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                    <Bot className="size-3" />
+                  </div>
+                  <div className="rounded-xl rounded-tl-sm border border-border bg-muted px-3 py-2 text-xs text-foreground">
+                    <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {phase === 'STT_PROCESSING' ? 'Transcribing…' : 'AI Mentor'}
+                    </div>
+                    <div className="flex gap-1">
+                      {[0, 1, 2].map((i) => (
+                        <div key={i} className="size-1.5 animate-bounce rounded-full bg-primary/40"
+                          style={{ animationDelay: `${i * 0.15}s` }} />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div ref={transcriptEndRef} />
+            </div>
 
-          {/* Transcript footer */}
-          <div className="flex-shrink-0 border-t border-neutral-100 bg-neutral-50 px-4 py-2.5">
-            {error && (
-              <div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700">
-                <span className="flex-1">{error}</span>
-                <button
-                  onClick={dismissError}
-                  className="text-neutral-400 hover:text-neutral-600"
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-
-            {/* Start Session — shown when CREATED; Retry Session — shown when FAILED with no turns */}
-            {phase === 'CREATED' && (
-              <div className="flex justify-end pb-1">
-                <Button
-                  onClick={handleStart}
-                  disabled={permissionRequested}
-                  className="bg-brand-red-600 text-white hover:bg-brand-red-700"
-                >
-                  {permissionRequested ? (
-                    <><Loader2 className="mr-1.5 size-4 animate-spin" />Connecting…</>
-                  ) : (
-                    <><Mic className="mr-1.5 size-4" />Start Session</>
-                  )}
-                </Button>
-              </div>
-            )}
-
-            {phase === 'FAILED' && turns.length === 0 && (
-              <div className="flex justify-end pb-1">
-                <Button
-                  onClick={() => { retryStart(); setPermissionRequested(false); }}
-                  className="bg-brand-red-600 text-white hover:bg-brand-red-700"
-                >
-                  <RefreshCcw className="mr-1.5 size-4" />
-                  Retry Session
-                </Button>
-              </div>
-            )}
-
-            <TranscriptStatusLine phase={phase} />
+            {/* Text input fallback */}
             {(phase === 'LISTENING' || phase === 'EMPLOYEE_SPEAKING') && (
-              <form
-                onSubmit={handleTextSubmit}
-                className="mt-2 flex gap-2"
-              >
-                <input
-                  type="text"
-                  value={typedText}
-                  onChange={(e) => setTypedText(e.target.value)}
-                  placeholder="Type your response instead…"
-                  className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-red-300"
-                />
-                <button
-                  type="submit"
-                  disabled={!typedText.trim()}
-                  className="flex items-center gap-1 rounded-lg bg-brand-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-red-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Send className="size-3.5" />
-                </button>
+              <form onSubmit={handleTextSubmit}
+                className="shrink-0 border-t border-border bg-muted/40 p-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={typedText}
+                    onChange={(e) => setTypedText(e.target.value)}
+                    placeholder="Type your response…"
+                    className="min-w-0 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <button type="submit" disabled={!typedText.trim()}
+                    className="flex items-center justify-center rounded-lg bg-primary px-2.5 py-1.5 text-primary-foreground hover:opacity-90 disabled:opacity-30">
+                    <Send className="size-3" />
+                  </button>
+                </div>
               </form>
             )}
           </div>
-        </Card>
 
-        {/* Avatar + Controls card */}
-        <Card className="flex flex-col overflow-hidden">
-          <CardContent className="flex flex-1 flex-col gap-4 overflow-y-auto py-4">
-            {/* Avatar stage with video character */}
-            <AvatarStage
-              gender={session.avatarGender}
-              phase={phase}
-              emotion={currentEmotion}
-              characterName={characterName}
-              voiceActive={voiceActiveForWaveform}
-              className="w-full flex-shrink-0"
-            />
-
-            {/* Voice info */}
-            {selectedVoiceLabel && (
-              <div className="text-center text-xs text-neutral-400">
-                Voice: {selectedVoiceLabel}
-              </div>
-            )}
-
-            {/* Transient voice info — browser has no matching voice, cloud provider in use */}
-            {voiceWarning && !ttsError && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-center text-xs text-amber-700">
-                {voiceWarning}
-              </div>
-            )}
-
-            {/* TTS failure — Sarvam could not deliver audio; offer retry or text-only */}
-            {ttsError && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                <p className="mb-2 text-center">{ttsError}</p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={retryVoice}
-                    className="flex-1 rounded-md border border-amber-300 bg-white px-2 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50"
-                  >
-                    Retry Voice
-                  </button>
-                  <button
-                    onClick={dismissError}
-                    className="flex-1 rounded-md bg-amber-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-amber-700"
-                  >
-                    Continue with Text
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {!isSpeechSupported && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-2 text-center text-xs text-red-700">
-                Speech recognition not supported. Use Chrome or Edge.
-              </div>
-            )}
-
-            {/* Controls */}
-            <div className="space-y-2">
-              {(phase === 'LISTENING' || phase === 'EMPLOYEE_SPEAKING') && (
-                <>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      'w-full',
-                      isMuted && 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100',
-                    )}
-                    onClick={toggleMute}
-                  >
-                    {isMuted ? (
-                      <MicOff className="mr-1.5 size-4" />
-                    ) : (
-                      <Mic className="mr-1.5 size-4" />
-                    )}
-                    {isMuted ? 'Unmute' : 'Mute'}
-                  </Button>
-                  {phase === 'EMPLOYEE_SPEAKING' && (
-                    <Button
-                      className="w-full bg-brand-navy-700 text-white hover:bg-brand-navy-800"
-                      onClick={finishMyTurn}
-                    >
-                      Done Speaking ✓
-                    </Button>
-                  )}
-                </>
-              )}
-
-              {(phase === 'LISTENING' || phase === 'AI_SPEAKING' || phase === 'AI_AUDIO_LOADING') && (
-                <Button variant="outline" className="w-full" onClick={pauseSession}>
-                  Pause
-                </Button>
-              )}
-
-              {phase === 'PAUSED' && (
-                <Button
-                  className="w-full bg-brand-red-600 text-white hover:bg-brand-red-700"
-                  onClick={resumeSession}
-                >
-                  Resume
-                </Button>
-              )}
-
-              {phase === 'FAILED' && turns.length > 0 && (
-                <Button
-                  variant="outline"
-                  className="w-full border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
-                  onClick={retryVoice}
-                >
-                  Retry Voice
-                </Button>
-              )}
-
-              {phase === 'FAILED' && turns.length === 0 && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-xs text-red-700">
-                  {error?.includes('quota') || error?.includes('Quota')
-                    ? 'AI quota exceeded — wait a moment and retry.'
-                    : 'Session failed to start. Press Retry Session below.'}
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        </div>
       </div>
 
-      {/* Leave session confirmation */}
+      {/* ── BOTTOM CONTROLS ──────────────────────────────────────────── */}
+      <div className="flex shrink-0 items-center justify-center gap-4 border-t border-border bg-card/95 py-4 shadow-xs backdrop-blur-sm">
+
+        {phase === 'CREATED' && (
+          <button onClick={handleStart} disabled={permissionRequested}
+            className="flex items-center gap-2 rounded-xl bg-primary px-8 py-3 font-medium text-primary-foreground shadow-sm transition-all hover:opacity-90 disabled:opacity-50">
+            {permissionRequested
+              ? <><Loader2 className="size-4 animate-spin" />Connecting…</>
+              : <><Mic className="size-4" />Start Session</>}
+          </button>
+        )}
+
+        {phase === 'FAILED' && turns.length === 0 && (
+          <button onClick={() => { retryStart(); setPermissionRequested(false); }}
+            className="flex items-center gap-2 rounded-xl bg-primary px-8 py-3 font-medium text-primary-foreground hover:opacity-90">
+            <RefreshCcw className="size-4" />Retry Session
+          </button>
+        )}
+
+        {phase !== 'CREATED' && phase !== 'COMPLETED' && phase !== 'FAILED' && (
+          <>
+            {/* Pause / Resume */}
+            <button
+              onClick={phase === 'PAUSED' ? resumeSession : pauseSession}
+              disabled={['INITIALISING', 'STT_PROCESSING', 'COMPLETING', 'AI_GENERATING'].includes(phase)}
+              className="flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-3 text-sm font-medium text-foreground transition-all hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {phase === 'PAUSED'
+                ? <><Play className="size-4" />Resume</>
+                : <><Pause className="size-4" />Pause Session</>}
+            </button>
+
+            {/* Main speak button */}
+            <div className="relative">
+              {phase === 'LISTENING' && (
+                <svg className="absolute -inset-1.5 -rotate-90" width={76} height={76}>
+                  <circle cx={38} cy={38} r={34} fill="none" strokeWidth={3} stroke="rgba(91,92,235,0.12)" />
+                  <circle cx={38} cy={38} r={34} fill="none" strokeWidth={3}
+                    stroke="#5b5ceb" strokeLinecap="round"
+                    strokeDasharray={2 * Math.PI * 34}
+                    strokeDashoffset={2 * Math.PI * 34 * (1 - listeningCountdown / LISTENING_TIMEOUT_S)}
+                    style={{ transition: 'stroke-dashoffset 1s linear' }} />
+                </svg>
+              )}
+              <button
+                onClick={() => { if (isListeningPhase) finishMyTurn(); }}
+                disabled={!isListeningPhase}
+                className={cn(
+                  'relative flex size-16 items-center justify-center rounded-full shadow-md transition-all',
+                  isListeningPhase
+                    ? 'bg-primary text-primary-foreground shadow-primary/25 hover:opacity-90'
+                    : 'bg-muted text-muted-foreground cursor-not-allowed opacity-50',
+                  phase === 'EMPLOYEE_SPEAKING' && 'animate-pulse',
+                )}
+              >
+                {isMuted ? <MicOff className="size-6" /> : <Mic className="size-6" />}
+              </button>
+            </div>
+
+            {/* Mute toggle */}
+            {isListeningPhase && (
+              <button onClick={toggleMute}
+                className={cn(
+                  'flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-all',
+                  isMuted
+                    ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                    : 'border-border bg-background text-foreground hover:bg-muted',
+                )}>
+                {isMuted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+                {isMuted ? 'Unmute' : 'Mute'}
+              </button>
+            )}
+
+            {/* End session */}
+            <button onClick={() => setShowCompleteConfirm(true)} disabled={isBusy}
+              className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-medium text-red-700 transition-all hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40">
+              <Square className="size-4" />End Session
+            </button>
+          </>
+        )}
+
+        {phase === 'COMPLETED' && (
+          <button onClick={() => router.push(`/roleplay/result/${sessionId}`)}
+            className="flex items-center gap-2 rounded-xl bg-primary px-8 py-3 font-medium text-primary-foreground hover:opacity-90">
+            View Results →
+          </button>
+        )}
+      </div>
+
+      {/* ── LEAVE CONFIRM ──────────────────────────────────────────── */}
       {showLeaveConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-6 shadow-lg">
-            <h3 className="text-base font-semibold text-neutral-900">Leave this role-play session?</h3>
-            <p className="mt-1 text-sm text-neutral-600">
-              Your current practice session may be marked as abandoned.
-            </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-lg">
+            <h3 className="text-base font-semibold text-foreground">Leave this session?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Your current practice session may be marked as abandoned.</p>
             <div className="mt-5 flex gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setShowLeaveConfirm(false)}
-              >
+              <button onClick={() => setShowLeaveConfirm(false)}
+                className="flex-1 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground hover:bg-muted">
                 Stay
-              </Button>
-              <Button
-                className="flex-1 bg-brand-red-600 text-white hover:bg-brand-red-700"
-                onClick={handleLeaveConfirmed}
-              >
+              </button>
+              <button onClick={handleLeaveConfirmed}
+                className="flex-1 rounded-xl bg-destructive py-2.5 text-sm font-medium text-white hover:opacity-90">
                 Leave Session
-              </Button>
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Complete confirm modal */}
+      {/* ── COMPLETE CONFIRM ───────────────────────────────────────── */}
       {showCompleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-6 shadow-lg">
-            <h3 className="text-base font-semibold text-neutral-900">Complete Session?</h3>
-            <p className="mt-1 text-sm text-neutral-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-lg">
+            <h3 className="text-base font-semibold text-foreground">Complete Session?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
               Your conversation will be saved and evaluated. You can view your report after.
             </p>
             <div className="mt-5 flex gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onClick={() => setShowCompleteConfirm(false)}
-              >
+              <button onClick={() => setShowCompleteConfirm(false)}
+                className="flex-1 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground hover:bg-muted">
                 Keep Going
-              </Button>
-              <Button
-                className="flex-1 bg-brand-red-600 text-white hover:bg-brand-red-700 disabled:opacity-60"
-                onClick={handleComplete}
-                disabled={phase === 'COMPLETING'}
-              >
-                {phase === 'COMPLETING' ? (
-                  <><Loader2 className="mr-1.5 size-4 animate-spin" />Completing…</>
-                ) : 'Complete'}
-              </Button>
+              </button>
+              <button onClick={handleComplete} disabled={phase === 'COMPLETING'}
+                className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                {phase === 'COMPLETING'
+                  ? <span className="flex items-center justify-center gap-1.5"><Loader2 className="size-4 animate-spin" />Completing…</span>
+                  : 'Complete'}
+              </button>
             </div>
           </div>
         </div>
       )}
     </div>
   );
-}
-
-function TranscriptStatusLine({ phase }: { phase: string }) {
-  const lines: Record<string, string> = {
-    CREATED:           'Ready — press Start Session to begin.',
-    INITIALISING:      'Starting session…',
-    LISTENING:         'Listening — speak when ready.',
-    EMPLOYEE_SPEAKING: 'You are speaking…',
-    STT_PROCESSING:    'Transcribing your speech…',
-    AI_GENERATING:     'Generating AI response…',
-    AI_AUDIO_LOADING:  'Loading audio…',
-    AI_SPEAKING:       'AI customer is speaking…',
-    RECOVERABLE_ERROR: 'Something went wrong — you can continue or type your response.',
-    PAUSED:            'Session paused.',
-    COMPLETING:        'Completing session…',
-    COMPLETED:         'Session complete.',
-    FAILED:            'An error occurred.',
-    // Legacy aliases
-    AI_PREPARING:      'Preparing AI customer…',
-    FINALIZING_TRANSCRIPT: 'Analysing your response…',
-    PROCESSING:        'Generating AI response…',
-  };
-
-  return <p className="text-xs text-neutral-500">{lines[phase] ?? 'Waiting…'}</p>;
 }

@@ -10,8 +10,8 @@ export function MentorFloatingButton() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
-  // Hide on the dedicated /mentor page — the page itself already provides the chat.
-  if (pathname?.startsWith('/mentor')) return null;
+  // Hide on the dedicated /mentor page and immersive voice sessions.
+  if (pathname?.startsWith('/mentor') || pathname?.startsWith('/roleplay/session') || pathname?.startsWith('/speed')) return null;
 
   return (
     <>

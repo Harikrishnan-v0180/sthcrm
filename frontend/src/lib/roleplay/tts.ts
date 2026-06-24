@@ -2,10 +2,28 @@
 
 import { rolePlayApi } from '@/lib/api/client';
 
+/** Module-level reference so callers can stop playback from outside. */
+let _activeAudio: HTMLAudioElement | null = null;
+
+/** Stop and discard any currently-playing TTS audio. Safe to call when nothing is playing. */
+export function abortCurrentTts(): void {
+  if (_activeAudio) {
+    _activeAudio.pause();
+    _activeAudio.src = '';
+    _activeAudio = null;
+  }
+}
+
 export interface BackendTtsOptions {
   sessionId: string;
   /** The persisted AI customer turn whose text the backend will synthesise. */
   turnId: string;
+  /**
+   * Called exactly once when the audio element fires its `playing` event —
+   * i.e. when sound is actually being rendered to the speakers.
+   * Use this to synchronise transcript text with speech onset.
+   */
+  onPlayStart?: () => void;
 }
 
 /**
@@ -45,7 +63,7 @@ export async function playBackendTts(opts: BackendTtsOptions): Promise<void> {
         const retry = await rolePlayApi.sessionTtsFetch(sessionId, turnId);
         if (!retry.ok) throw new Error(`TTS request failed: ${retry.status}`);
         const buf = await retry.arrayBuffer();
-        return playBufferedAudio(buf, contentType);
+        return playBufferedAudio(buf, contentType, opts.onPlayStart);
       }
       throw err;
     }
@@ -62,23 +80,27 @@ export async function playBackendTts(opts: BackendTtsOptions): Promise<void> {
     throw new Error('TTS returned an empty or invalid audio response.');
   }
 
-  return playBufferedAudio(buffer, contentType);
+  return playBufferedAudio(buffer, contentType, opts.onPlayStart);
 }
 
 /** Stream MP3 via MediaSource — playback starts as the first chunk arrives. */
 async function playStreamingMp3(
   stream: ReadableStream<Uint8Array>,
-  _opts: BackendTtsOptions,
+  opts: BackendTtsOptions,
 ): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     const mediaSource = new MediaSource();
     const objectUrl = URL.createObjectURL(mediaSource);
     const audio = new Audio(objectUrl);
+    _activeAudio = audio;
 
     let sourceBuffer: SourceBuffer;
     const pendingChunks: Uint8Array[] = [];
     let streamDone = false;
     let appendInProgress = false;
+
+    // Fire onPlayStart exactly once when audio is actually rendering
+    audio.addEventListener('playing', () => { opts.onPlayStart?.(); }, { once: true });
 
     function flushPending() {
       if (appendInProgress || pendingChunks.length === 0 || sourceBuffer.updating) return;
@@ -132,6 +154,7 @@ async function playStreamingMp3(
     }, 60_000);
 
     audio.onended = () => {
+      if (_activeAudio === audio) _activeAudio = null;
       clearTimeout(timeoutId);
       URL.revokeObjectURL(objectUrl);
       if (process.env.NODE_ENV === 'development') {
@@ -141,6 +164,7 @@ async function playStreamingMp3(
     };
 
     audio.onerror = () => {
+      if (_activeAudio === audio) _activeAudio = null;
       clearTimeout(timeoutId);
       URL.revokeObjectURL(objectUrl);
       reject(new Error('Audio playback error'));
@@ -149,13 +173,21 @@ async function playStreamingMp3(
 }
 
 /** Play audio from a complete ArrayBuffer (WAV or MP3). */
-function playBufferedAudio(buffer: ArrayBuffer, contentType: string): Promise<void> {
+function playBufferedAudio(
+  buffer: ArrayBuffer,
+  contentType: string,
+  onPlayStart?: () => void,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     try {
       const mimeType = contentType.includes('mpeg') ? 'audio/mpeg' : 'audio/wav';
       const blob = new Blob([buffer], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
+      _activeAudio = audio;
+
+      // Fire onPlayStart exactly once when audio is actually rendering
+      audio.addEventListener('playing', () => { onPlayStart?.(); }, { once: true });
 
       const timeoutId = setTimeout(() => {
         URL.revokeObjectURL(url);
@@ -163,6 +195,7 @@ function playBufferedAudio(buffer: ArrayBuffer, contentType: string): Promise<vo
       }, 60_000);
 
       audio.onended = () => {
+        if (_activeAudio === audio) _activeAudio = null;
         clearTimeout(timeoutId);
         URL.revokeObjectURL(url);
         if (process.env.NODE_ENV === 'development') {
@@ -172,6 +205,7 @@ function playBufferedAudio(buffer: ArrayBuffer, contentType: string): Promise<vo
       };
 
       audio.onerror = () => {
+        if (_activeAudio === audio) _activeAudio = null;
         clearTimeout(timeoutId);
         URL.revokeObjectURL(url);
         reject(new Error('Audio playback error'));

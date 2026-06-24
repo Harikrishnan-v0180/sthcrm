@@ -3,8 +3,8 @@
 import { useWakeWordWatchdog } from '@/hooks/useWakeWordWatchdog';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { ExternalLink, Download, X, Zap } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
+import { ExternalLink, Download, Mic, X, Zap } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { reportsApi, downloadCsv } from '@/lib/api/client';
 import { MarkdownText } from '@/components/shared/markdown-text';
@@ -107,14 +107,11 @@ interface ServerMessage {
     | 'canvas'
     | 'action'
     | 'text'
-    | 'wake_detected';
-  // status
+    | 'wake_detected'
+    | 'error';
   status?: SpeedStatus;
-  // audio
   data?: string;
-  // show_widget
   widget?: string;
-  // canvas
   title?: string;
   subtitle?: string;
   href?: string;
@@ -123,14 +120,13 @@ interface ServerMessage {
   chart_data?: CanvasPayload['chart_data'];
   columns?: string[];
   download?: CanvasPayload['download'];
-  // action
   action?: 'navigate_lead' | 'navigate_page' | 'refresh_page' | 'download_report';
   lead_id?: string;
   page?: string;
   report_type?: string;
   params?: Record<string, string>;
-  // text — full rich markdown response for display
   content?: string;
+  message?: string;
 }
 
 // ── Report download helper ─────────────────────────────────────────────────
@@ -167,49 +163,54 @@ async function fetchReport(
 
 const WS_URL = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8000/ws';
 
+function playAudio(chunks: string[]) {
+  if (!chunks.length) return;
+  try {
+    const binary = atob(chunks.join(''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'audio/mpeg' });
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    audio.onended = () => URL.revokeObjectURL(url);
+    audio.play().catch(() => {});
+  } catch {
+    // silent
+  }
+}
+
 const ALLOWED_ROLES = ['SALES_HEAD', 'SUPER_ADMIN'] as const;
 
-const WAKE_KEYWORDS = ['hey speed', 'ok speed', 'okay speed', 'hi speed', ' speed'];
-
 const WIDGET_PAGE: Record<string, string> = {
-  // Dashboard
   morningBrief: '/dashboard',
   managerDashboard: '/dashboard',
   pipelineVelocity: '/pipeline',
   executiveDashboard: '/leaderboard',
   warRoom: '/war-room',
-  // Pipeline
   getKanban: '/pipeline',
   getPipelineVelocity: '/pipeline',
-  // Tasks
   listTasks: '/tasks',
   getOverdueCount: '/tasks',
   getMyDay: '/tasks',
   createTask: '/tasks',
   completeTask: '/tasks',
-  // Visits
   listVisits: '/visits',
   createVisit: '/visits',
-  // Leads
   listLeads: '/leads',
   getLead: '/leads',
   moveStage: '/pipeline',
   addNote: '/leads',
   assignLead: '/leads',
-  // Channel Partners
   listPartners: '/channel-partners',
   listActivePartners: '/channel-partners',
   getPartner: '/channel-partners',
-  // Projects
   listProjects: '/admin/projects',
-  // Reports
   leadsReport: '/reports',
   executivePerformanceReport: '/reports',
   pipelineVelocityReport: '/reports',
   sourcePerformanceReport: '/reports',
   siteVisitReport: '/reports',
   lossAnalysisReport: '/reports',
-  // Gamification
   getRankings: '/leaderboard',
   leaderboard: '/leaderboard',
 };
@@ -220,42 +221,43 @@ const ORB: Record<
   { blobs: [string, string, string, string]; glow: string; label: string }
 > = {
   listening: {
-    blobs: ['#3b82f6', '#8b5cf6', '#6366f1', '#0ea5e9'],
-    glow: '0 0 80px 20px rgba(99,102,241,0.4)',
+    blobs: ['#5B5CEB', '#818cf8', '#6366f1', '#a78bfa'],
+    glow: '0 0 80px 20px rgba(91,92,235,0.4)',
     label: 'LISTENING',
   },
   thinking: {
-    blobs: ['#f59e0b', '#f97316', '#ef4444', '#eab308'],
-    glow: '0 0 80px 20px rgba(245,158,11,0.4)',
+    blobs: ['#FF6B35', '#FF8557', '#f59e0b', '#f97316'],
+    glow: '0 0 80px 20px rgba(255,107,53,0.4)',
     label: 'THINKING',
   },
   speaking: {
-    blobs: ['#10b981', '#06b6d4', '#3b82f6', '#14b8a6'],
+    blobs: ['#10b981', '#06b6d4', '#5B5CEB', '#14b8a6'],
     glow: '0 0 80px 20px rgba(16,185,129,0.4)',
     label: 'SPEAKING',
   },
 };
 
 // -- Canvas palette -----------------------------------------------------------
-const DC = ['#818cf8', '#34d399', '#fbbf24', '#f87171', '#38bdf8', '#a78bfa', '#fb7185', '#a3e635'];
+const DC = ['#5B5CEB', '#34d399', '#fbbf24', '#f87171', '#38bdf8', '#a78bfa', '#fb7185', '#a3e635'];
 
 const TOOLTIP_STYLE = {
   contentStyle: {
-    background: '#0b0c16',
-    border: '1px solid rgba(255,255,255,0.10)',
+    background: '#FFFFFF',
+    border: '1px solid rgba(0,0,0,0.06)',
     borderRadius: 12,
     padding: '8px 14px',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
   },
-  labelStyle: { color: '#94a3b8', fontSize: 11 },
-  itemStyle: { color: '#e2e8f0', fontSize: 12 },
-  cursor: { fill: 'rgba(255,255,255,0.03)' },
+  labelStyle: { color: '#86868b', fontSize: 11 },
+  itemStyle: { color: '#1d1d1f', fontSize: 12 },
+  cursor: { fill: 'rgba(0,0,0,0.02)' },
 };
 
 const KPI_ACCENT = [
-  { color: '#818cf8', bg: 'rgba(99,102,241,0.13)', border: 'rgba(99,102,241,0.28)' },
-  { color: '#34d399', bg: 'rgba(52,211,153,0.11)', border: 'rgba(52,211,153,0.25)' },
-  { color: '#fbbf24', bg: 'rgba(251,191,36,0.11)', border: 'rgba(251,191,36,0.25)' },
-  { color: '#f87171', bg: 'rgba(248,113,113,0.11)', border: 'rgba(248,113,113,0.25)' },
+  { color: '#5B5CEB', bg: 'rgba(91,92,235,0.08)', border: 'rgba(91,92,235,0.2)' },
+  { color: '#34d399', bg: 'rgba(52,211,153,0.08)', border: 'rgba(52,211,153,0.2)' },
+  { color: '#fbbf24', bg: 'rgba(251,191,36,0.08)', border: 'rgba(251,191,36,0.2)' },
+  { color: '#f87171', bg: 'rgba(248,113,113,0.08)', border: 'rgba(248,113,113,0.2)' },
 ];
 
 // -- KPI grid -- big coloured cards -------------------------------------------
@@ -267,7 +269,7 @@ function CanvasKpiGrid({ data }: { data: ChartKpiItem[] }) {
         return (
           <div
             key={i}
-            className="flex flex-col gap-2.5 rounded-2xl p-5"
+            className="flex flex-col gap-2 rounded-2xl p-5"
             style={{ background: a.bg, border: `1px solid ${a.border}` }}
           >
             <p
@@ -276,7 +278,7 @@ function CanvasKpiGrid({ data }: { data: ChartKpiItem[] }) {
             >
               {item.label}
             </p>
-            <p className="text-[2.75rem] leading-none font-black tracking-tight text-white">
+            <p className="text-[2.75rem] leading-none font-black tracking-tight text-[#1d1d1f]">
               {item.value}
             </p>
           </div>
@@ -302,7 +304,7 @@ function CanvasBarChart({ data }: { data: ChartBarItem[] }) {
           type="category"
           dataKey="name"
           width={120}
-          tick={{ fill: '#94a3b8', fontSize: 12 }}
+          tick={{ fill: '#86868b', fontSize: 12 }}
           axisLine={false}
           tickLine={false}
         />
@@ -313,7 +315,7 @@ function CanvasBarChart({ data }: { data: ChartBarItem[] }) {
           maxBarSize={30}
           label={{
             position: 'right',
-            fill: '#64748b',
+            fill: '#86868b',
             fontSize: 12,
             fontWeight: 600,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -339,65 +341,62 @@ function CanvasTeamChart({ data }: { data: ChartBarItem[] }) {
       <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 4 }} barCategoryGap="30%">
         <XAxis
           dataKey="name"
-          tick={{ fill: '#94a3b8', fontSize: 12 }}
+          tick={{ fill: '#86868b', fontSize: 12 }}
           axisLine={false}
           tickLine={false}
         />
-        <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
+        <YAxis tick={{ fill: '#a1a1a6', fontSize: 10 }} axisLine={false} tickLine={false} />
         <Tooltip {...TOOLTIP_STYLE} />
         <Legend
           iconType="circle"
           iconSize={8}
-          wrapperStyle={{ fontSize: 12, color: '#94a3b8', paddingTop: 12 }}
+          wrapperStyle={{ fontSize: 12, color: '#86868b', paddingTop: 12 }}
         />
-        <Bar dataKey="leads" name="Leads" fill="#818cf8" radius={[5, 5, 0, 0]} maxBarSize={24} />
-        <Bar
-          dataKey="bookings"
-          name="Bookings"
-          fill="#34d399"
-          radius={[5, 5, 0, 0]}
-          maxBarSize={24}
-        />
+        <Bar dataKey="leads" name="Leads" fill="#5B5CEB" radius={[5, 5, 0, 0]} maxBarSize={24} />
+        <Bar dataKey="bookings" name="Bookings" fill="#34d399" radius={[5, 5, 0, 0]} maxBarSize={24} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
 
 // -- Leaderboard ---------------------------------------------------------------
-const MEDALS = ['\U0001f947', '\U0001f948', '\U0001f949'];
+const MEDALS = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
 
 function CanvasLeaderboard({ data }: { data: LeaderboardItem[] }) {
   return (
     <div className="space-y-2">
-      {data.map((item, i) => (
-        <div
-          key={i}
-          className="flex items-center gap-4 rounded-2xl px-4 py-3.5"
-          style={{
-            background: i === 0 ? 'rgba(251,191,36,0.08)' : 'rgba(255,255,255,0.03)',
-            border: `1px solid ${i === 0 ? 'rgba(251,191,36,0.22)' : 'rgba(255,255,255,0.06)'}`,
-          }}
-        >
-          <span className="w-8 text-center text-lg leading-none">
-            {i < 3 ? (
-              MEDALS[i]
-            ) : (
-              <span className="text-sm font-bold text-white/25">{item.rank}</span>
-            )}
-          </span>
-          <p className="flex-1 text-sm font-semibold text-white">{item.name}</p>
-          <div className="flex items-center gap-3">
-            {item.leads !== undefined && (
-              <span className="text-xs text-white/35">{item.leads} leads</span>
-            )}
-            {item.bookings !== undefined && (
-              <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-400">
-                {item.bookings} booked
-              </span>
-            )}
+      {data.map((item, i) => {
+        const isGold = i === 0;
+        return (
+          <div
+            key={i}
+            className="flex items-center gap-4 rounded-2xl px-4 py-3.5"
+            style={{
+              background: isGold ? 'rgba(251,191,36,0.06)' : '#F6F6F8',
+              border: `1px solid ${isGold ? 'rgba(251,191,36,0.2)' : 'rgba(0,0,0,0.04)'}`,
+            }}
+          >
+            <span className="w-8 text-center text-lg leading-none">
+              {i < 3 ? (
+                MEDALS[i]
+              ) : (
+                <span className="text-sm font-bold text-[#a1a1a6]">{item.rank}</span>
+              )}
+            </span>
+            <p className="flex-1 text-sm font-semibold text-[#1d1d1f]">{item.name}</p>
+            <div className="flex items-center gap-3">
+              {item.leads !== undefined && (
+                <span className="text-xs text-[#a1a1a6]">{item.leads} leads</span>
+              )}
+              {item.bookings !== undefined && (
+                <span className="rounded-lg bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-600">
+                  {item.bookings} booked
+                </span>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -413,15 +412,15 @@ function CanvasDataTable({
   onRowClick?: (row: ListRow) => void;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/8">
+    <div className="overflow-hidden rounded-2xl border border-[rgba(0,0,0,0.04)]">
       <div
-        className="grid bg-white/5 px-5 py-3"
+        className="grid bg-[#F6F6F8] px-5 py-3"
         style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}
       >
         {columns.map((col) => (
           <span
             key={col}
-            className="text-[10px] font-bold tracking-[0.15em] text-white/30 uppercase"
+            className="text-[10px] font-bold tracking-[0.15em] text-[#a1a1a6] uppercase"
           >
             {col}
           </span>
@@ -430,12 +429,12 @@ function CanvasDataTable({
       {data.map((row, i) => (
         <div
           key={i}
-          className={`grid border-t border-white/5 px-5 py-3.5 transition-colors hover:bg-white/[0.06] ${onRowClick ? 'cursor-pointer' : ''}`}
+          className={`grid border-t border-[rgba(0,0,0,0.04)] px-5 py-3.5 transition-colors hover:bg-[#F6F6F8] ${onRowClick ? 'cursor-pointer' : ''}`}
           style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}
           onClick={() => onRowClick?.(row)}
         >
           {columns.map((col) => (
-            <span key={col} className="truncate pr-3 text-sm text-white/65">
+            <span key={col} className="truncate pr-3 text-sm text-[#86868b]">
               {String(row[col] ?? '—')}
             </span>
           ))}
@@ -456,15 +455,15 @@ function CanvasFunnelChart({ data }: { data: ChartFunnelItem[] }) {
         return (
           <div key={i} className="space-y-1">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-white/70">{item.name}</span>
-              <span className="font-bold" style={{ color }}>
+              <span className="font-medium text-[#86868b]">{item.name}</span>
+              <span className="font-bold text-[#1d1d1f]">
                 {item.value}
                 {item.percentage !== undefined && (
-                  <span className="ml-1 font-normal text-white/35">({item.percentage}%)</span>
+                  <span className="ml-1 font-normal text-[#a1a1a6]">({item.percentage}%)</span>
                 )}
               </span>
             </div>
-            <div className="h-7 overflow-hidden rounded-lg bg-white/5">
+            <div className="h-7 overflow-hidden rounded-lg bg-[#F6F6F8]">
               <motion.div
                 className="h-full rounded-lg"
                 style={{ background: color, opacity: 0.85 }}
@@ -508,7 +507,7 @@ function CanvasDonutChart({ data }: { data: ChartDonutItem[] }) {
                 <text
                   x={x}
                   y={y}
-                  fill="white"
+                  fill="#FFFFFF"
                   textAnchor="middle"
                   dominantBaseline="central"
                   fontSize={11}
@@ -540,8 +539,8 @@ function CanvasDonutChart({ data }: { data: ChartDonutItem[] }) {
               className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ background: item.color || DC[i % DC.length] }}
             />
-            <span className="flex-1 truncate text-xs text-white/65">{item.name}</span>
-            <span className="text-xs font-semibold text-white/80">{item.value}</span>
+            <span className="flex-1 truncate text-xs text-[#86868b]">{item.name}</span>
+            <span className="text-xs font-semibold text-[#1d1d1f]">{item.value}</span>
           </div>
         ))}
       </div>
@@ -559,28 +558,28 @@ function CanvasLineChart({ data }: { data: ChartLineItem[] }) {
       <LineChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 4 }}>
         <XAxis
           dataKey="date"
-          tick={{ fill: '#94a3b8', fontSize: 11 }}
+          tick={{ fill: '#86868b', fontSize: 11 }}
           axisLine={false}
           tickLine={false}
         />
-        <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
+        <YAxis tick={{ fill: '#a1a1a6', fontSize: 10 }} axisLine={false} tickLine={false} />
         <Tooltip {...TOOLTIP_STYLE} />
         <Legend
           iconType="circle"
           iconSize={7}
-          wrapperStyle={{ fontSize: 11, color: '#94a3b8', paddingTop: 10 }}
+          wrapperStyle={{ fontSize: 11, color: '#86868b', paddingTop: 10 }}
         />
         {hasLeads && (
           <Line
             type="monotone"
             dataKey="leads"
             name="Leads"
-            stroke="#818cf8"
+            stroke="#5B5CEB"
             strokeWidth={2.5}
-            dot={{ r: 3, fill: '#818cf8' }}
+            dot={{ r: 3, fill: '#5B5CEB' }}
             activeDot={{ r: 5 }}
           >
-            <LabelList dataKey="leads" position="top" style={{ fill: '#818cf8', fontSize: 10 }} />
+            <LabelList dataKey="leads" position="top" style={{ fill: '#5B5CEB', fontSize: 10 }} />
           </Line>
         )}
         {hasVisits && (
@@ -622,14 +621,10 @@ function SpeedCanvas({
   onNavigate: (href: string) => void;
 }) {
   const [downloading, setDownloading] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(30);
 
-  // Auto-dismiss after 30 seconds
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
     setSecondsLeft(30);
-    /* eslint-enable react-hooks/set-state-in-effect */
     const tick = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     const dismiss = setTimeout(onDismiss, 30_000);
     return () => {
@@ -642,23 +637,12 @@ function SpeedCanvas({
   useEffect(() => {
     if (!canvas.download) return;
     const { report_type, from_date, to_date, stage, source } = canvas.download;
-    /* eslint-disable react-hooks/set-state-in-effect */
     setDownloading(true);
-    setDownloaded(false);
-    /* eslint-enable react-hooks/set-state-in-effect */
     fetchReport(report_type, from_date, to_date, stage, source)
       .then((blob) => {
-        if (blob) {
-          /* eslint-disable react-hooks/set-state-in-effect */
-          setDownloaded(true);
-          /* eslint-enable react-hooks/set-state-in-effect */
-        }
+        if (blob) downloadCsv(blob, `${report_type}-report.csv`);
       })
-      .finally(() => {
-        /* eslint-disable react-hooks/set-state-in-effect */
-        setDownloading(false);
-        /* eslint-enable react-hooks/set-state-in-effect */
-      });
+      .finally(() => setDownloading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canvas.download]);
 
@@ -666,59 +650,54 @@ function SpeedCanvas({
 
   return (
     <>
-      {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-[58] bg-black/70 backdrop-blur-sm"
+        className="fixed inset-0 z-[58] bg-black/40 backdrop-blur-sm"
         onClick={onDismiss}
       />
 
-      {/* Centred card */}
-      <div className="pointer-events-none fixed inset-0 z-[59] flex items-center justify-center p-4 sm:p-8">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Canvas"
+        className="pointer-events-none fixed inset-0 z-[59] flex items-center justify-center p-4 sm:p-8"
+        onKeyDown={(e) => e.key === 'Escape' && onDismiss()}
+      >
         <motion.div
           initial={{ opacity: 0, scale: 0.88, y: 36 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.93, y: 20 }}
           transition={{ type: 'spring', damping: 22, stiffness: 360 }}
-          className="pointer-events-auto flex w-full max-w-3xl flex-col overflow-hidden rounded-3xl shadow-[0_48px_120px_-12px_rgba(0,0,0,0.95)]"
+          className="pointer-events-auto flex w-full max-w-3xl flex-col overflow-hidden rounded-[32px] bg-white shadow-[0_32px_80px_-8px_rgba(0,0,0,0.15)]"
           style={{
             maxHeight: '88vh',
-            background: 'linear-gradient(160deg, #0e0f1c 0%, #07080f 100%)',
-            border: '1px solid rgba(255,255,255,0.09)',
+            border: '1px solid rgba(0,0,0,0.04)',
           }}
         >
-          {/* Rainbow accent line */}
-          <div className="h-px w-full shrink-0 bg-gradient-to-r from-violet-500/0 via-sky-400 via-violet-400 to-emerald-400/0" />
+          {/* Accent bar */}
+          <div className="h-[3px] w-full shrink-0 bg-gradient-to-r from-[#5B5CEB] via-[#818cf8] to-[#FF8557]" />
 
           {/* Header */}
           <div className="flex shrink-0 items-center gap-4 px-7 py-5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-blue-500 shadow-lg shadow-violet-500/30">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5B5CEB] shadow-sm">
               <Zap size={15} className="text-white" fill="white" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-base font-bold text-white">{canvas.title}</p>
-              {canvas.subtitle && <p className="text-xs text-white/40">{canvas.subtitle}</p>}
+              <p className="text-base font-bold text-[#1d1d1f]">{canvas.title}</p>
+              {canvas.subtitle && <p className="text-xs text-[#86868b]">{canvas.subtitle}</p>}
             </div>
             <div className="relative shrink-0">
               <svg className="absolute inset-0 -rotate-90" width="32" height="32">
                 <circle
-                  cx="16"
-                  cy="16"
-                  r="13"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="2"
+                  cx="16" cy="16" r="13"
+                  fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="2"
                 />
                 <circle
-                  cx="16"
-                  cy="16"
-                  r="13"
-                  fill="none"
-                  stroke="rgba(139,92,246,0.6)"
-                  strokeWidth="2"
+                  cx="16" cy="16" r="13"
+                  fill="none" stroke="#5B5CEB" strokeWidth="2"
                   strokeDasharray={`${2 * Math.PI * 13}`}
                   strokeDashoffset={`${2 * Math.PI * 13 * (1 - secondsLeft / 15)}`}
                   strokeLinecap="round"
@@ -727,7 +706,7 @@ function SpeedCanvas({
               </svg>
               <button
                 onClick={onDismiss}
-                className="relative flex h-8 w-8 items-center justify-center rounded-full text-white/30 transition-colors hover:bg-white/8 hover:text-white/70"
+                className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#a1a1a6] transition-colors hover:bg-[#F6F6F8] hover:text-[#1d1d1f]"
                 aria-label="Close"
               >
                 <X size={14} />
@@ -735,7 +714,7 @@ function SpeedCanvas({
             </div>
           </div>
 
-          {/* Body (scrollable) */}
+          {/* Body */}
           <div className="flex-1 overflow-y-auto px-7 pb-2">
             {hasChart && (
               <div className="space-y-5 pb-5">
@@ -775,7 +754,7 @@ function SpeedCanvas({
               </div>
             )}
             {!hasChart && canvas.subtitle && (
-              <p className="pb-5 text-sm leading-relaxed text-white/55">{canvas.subtitle}</p>
+              <p className="pb-5 text-sm leading-relaxed text-[#86868b]">{canvas.subtitle}</p>
             )}
           </div>
 
@@ -783,7 +762,7 @@ function SpeedCanvas({
           {(canvas.href || canvas.download) && (
             <div
               className="flex shrink-0 gap-3 px-7 py-5"
-              style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
+              style={{ borderTop: '1px solid rgba(0,0,0,0.04)' }}
             >
               {canvas.href && (
                 <button
@@ -791,7 +770,7 @@ function SpeedCanvas({
                     onNavigate(canvas.href!);
                     onDismiss();
                   }}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-[14px] border border-[rgba(0,0,0,0.04)] bg-white px-4 py-2.5 text-sm font-medium text-[#86868b] transition-all hover:bg-[#F6F6F8] hover:text-[#1d1d1f] shadow-sm"
                 >
                   <ExternalLink size={13} />
                   {canvas.action_label ?? 'Open in CRM'}
@@ -810,10 +789,10 @@ function SpeedCanvas({
                       })
                       .finally(() => setDownloading(false));
                   }}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#5B5CEB] px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#4a4ad6] disabled:opacity-40 shadow-sm shadow-[#5B5CEB]/20"
                 >
                   <Download size={13} />
-                  {downloading ? 'Downloading…' : downloaded ? 'Download again' : 'Download CSV'}
+                  {downloading ? 'Downloading…' : 'Download CSV'}
                 </button>
               )}
             </div>
@@ -830,13 +809,15 @@ export function SpeedCopilot() {
   'use no memo';
   const { user } = useAuthStore();
   const router = useRouter();
+  const pathname = usePathname();
+  const isRoleplaySession = pathname.startsWith('/roleplay/session');
 
   const allowed = ALLOWED_ROLES.includes((user?.role ?? '') as (typeof ALLOWED_ROLES)[number]);
 
   const [status, setStatus] = useState<SpeedStatus>('asleep');
   const [transcript, setTranscript] = useState('');
   const [canvas, setCanvas] = useState<CanvasPayload | null>(null);
-  const [showDisclosure, setShowDisclosure] = useState(false);
+
   const showCanvas = useCallback((payload: CanvasPayload) => {
     setCanvas(payload);
   }, []);
@@ -845,7 +826,6 @@ export function SpeedCopilot() {
     setCanvas(null);
   }, []);
 
-  // ── Wake Word → Command capture (100% browser built-in, zero API keys) ───
   // Refs to avoid closure dependencies on handleWakeWord
   const statusRef = useRef(status);
   statusRef.current = status;
@@ -861,25 +841,24 @@ export function SpeedCopilot() {
 
   const startListeningRef = useRef<() => void>(() => {});
   const stopListeningRef = useRef<() => void>(() => {});
+  const wsRef = useRef<WebSocket | null>(null);
+  const audioChunksRef = useRef<string[]>([]);
+  const sendQueryRef = useRef<(text: string) => void>(() => {});
 
   const handleWakeWord = useCallback(
     (detected: string) => {
       if (statusRef.current !== 'asleep') return;
 
-      // If the user said a command in the same utterance (e.g. "Hey Speed show leads")
       const cleaned = detected
         .replace(/^(hey\s+)?(ok|okay|hi)?\s*(speed|jarvis)[\s,]*/i, '')
         .trim();
       if (cleaned) {
-        setStatus('thinking');
-        window.dispatchEvent(new CustomEvent('speed:voice-query', { detail: { query: cleaned } }));
+        sendQueryRef.current(cleaned);
         return;
       }
 
-      // Stop watchdog to free microphone for active listening
       stopListeningRef.current();
 
-      // Enter active listening mode: accumulate speech with silence timeout
       setStatus('listening');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -907,9 +886,7 @@ export function SpeedCopilot() {
         try { ctx.recog?.abort(); } catch {}
         const q = ctx.accumulated.trim();
         if (q) {
-          setTranscript(q);
-          setStatus('thinking');
-          window.dispatchEvent(new CustomEvent('speed:voice-query', { detail: { query: q } }));
+          sendQueryRef.current(q);
         } else {
           setStatus('asleep');
           ctx.startWatching?.();
@@ -919,7 +896,7 @@ export function SpeedCopilot() {
       const recog = new SR();
       ctx.recog = recog;
       recog.continuous = true;
-      recog.interimResults = false; // final-only avoids noisy transcription
+      recog.interimResults = false;
       recog.lang = 'en-IN';
 
       recog.onresult = (e: any) => {
@@ -940,7 +917,7 @@ export function SpeedCopilot() {
       recog.onend = () => done();
       recog.start();
     },
-    [], // stable — reads status via ref, stopWatching via ref
+    [],
   );
 
   const { startWatching, stopWatching } = useWakeWordWatchdog(
@@ -948,11 +925,106 @@ export function SpeedCopilot() {
     handleWakeWord,
   );
 
-  // Sync startWatching/stopWatching into refs for handleWakeWord
   startListeningRef.current = startWatching;
   stopListeningRef.current = stopWatching;
 
-  // Reset orb to asleep when the speed page finishes its query, and re-arm watchdog
+  sendQueryRef.current = (text: string) => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      setStatus('asleep');
+      return;
+    }
+
+    setStatus('thinking');
+    setTranscript(text);
+
+    wsRef.current?.close();
+
+    const ws = new WebSocket(WS_URL);
+    wsRef.current = ws;
+    audioChunksRef.current = [];
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: 'init', token }));
+      ws.send(JSON.stringify({ type: 'voice_command', text }));
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const msg: ServerMessage = JSON.parse(event.data);
+        switch (msg.type) {
+          case 'status':
+            if (msg.status) setStatus(msg.status);
+            if (msg.status === 'asleep') ws.close();
+            break;
+          case 'text':
+            if (msg.content) setTranscript(msg.content);
+            break;
+          case 'audio':
+            if (msg.data) audioChunksRef.current.push(msg.data);
+            break;
+          case 'audio_end':
+            playAudio(audioChunksRef.current);
+            audioChunksRef.current = [];
+            break;
+          case 'canvas':
+            setCanvas({
+              title: msg.title ?? '',
+              subtitle: msg.subtitle,
+              href: msg.href,
+              action_label: msg.action_label,
+              chart_type: msg.chart_type,
+              chart_data: msg.chart_data,
+              columns: msg.columns,
+              download: msg.download,
+            });
+            break;
+          case 'action':
+            switch (msg.action) {
+              case 'navigate_page':
+                if (msg.page) router.push(msg.page);
+                break;
+              case 'navigate_lead':
+                if (msg.lead_id) router.push(`/leads/${msg.lead_id}`);
+                break;
+              case 'refresh_page':
+                router.refresh();
+                break;
+              case 'download_report':
+                if (msg.report_type) {
+                  fetchReport(
+                    msg.report_type,
+                    msg.params?.from_date,
+                    msg.params?.to_date,
+                    msg.params?.stage,
+                    msg.params?.source,
+                  ).then((blob) => {
+                    if (blob) downloadCsv(blob, `${msg.report_type}-report.csv`);
+                  });
+                }
+                break;
+            }
+            break;
+          case 'error':
+            console.error('[Speed WS]', msg.message);
+            ws.close();
+            break;
+        }
+      } catch {
+        // ignore parse errors
+      }
+    };
+
+    ws.onclose = () => {
+      wsRef.current = null;
+      window.dispatchEvent(new Event('speed:query-done'));
+    };
+
+    ws.onerror = () => {
+      ws.close();
+    };
+  };
+
   useEffect(() => {
     const handler = () => {
       setStatus('asleep');
@@ -962,7 +1034,6 @@ export function SpeedCopilot() {
     return () => window.removeEventListener('speed:query-done', handler);
   }, [startWatching]);
 
-  // Cleanup active listening on unmount
   useEffect(() => {
     return () => {
       const ctx = activeListeningRef.current;
@@ -971,12 +1042,19 @@ export function SpeedCopilot() {
         if (ctx.silenceTimer) clearTimeout(ctx.silenceTimer);
         try { ctx.recog?.abort(); } catch {}
       }
+      wsRef.current?.close();
     };
   }, []);
 
-  // Chrome blocks SpeechRecognition.start() without a user gesture (click/tap).
-  // We arm the watchdog on the first click instead of on mount.
+  // Stop wake-word mic whenever we're on an immersive voice page (roleplay session)
   useEffect(() => {
+    if (isRoleplaySession) {
+      stopWatching();
+    }
+  }, [isRoleplaySession, stopWatching]);
+
+  useEffect(() => {
+    if (isRoleplaySession) return;
     const handler = () => {
       startWatching();
     };
@@ -987,7 +1065,7 @@ export function SpeedCopilot() {
       document.removeEventListener('keydown', handler);
       stopWatching();
     };
-  }, [startWatching, stopWatching]);
+  }, [startWatching, stopWatching, isRoleplaySession]);
 
   if (!allowed) return null;
 
@@ -1005,6 +1083,18 @@ export function SpeedCopilot() {
           />
         )}
       </AnimatePresence>
+
+      {/* ponytail: floating mic button to re-enable wake word after denial or manual stop */}
+      {!isActive && (
+        <button
+          onClick={() => { startListeningRef.current(); }}
+          className="fixed bottom-6 right-6 z-[60] flex size-12 items-center justify-center rounded-full border border-border bg-card shadow-lg transition-all hover:bg-secondary active:scale-95"
+          aria-label="Enable voice"
+          title="Click to enable Hey Speed voice"
+        >
+          <Mic size={18} className="text-muted-foreground" />
+        </button>
+      )}
 
       <AnimatePresence>
         {isActive && cfg && (
@@ -1024,9 +1114,9 @@ export function SpeedCopilot() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.15 }}
-                  className="max-w-xs rounded-full border border-white/10 bg-black/60 px-4 py-1.5 text-center shadow-xl backdrop-blur-xl"
+                  className="max-w-xs rounded-full border border-[rgba(0,0,0,0.04)] bg-white/90 px-4 py-1.5 text-center shadow-xl backdrop-blur-xl"
                 >
-                  <p className="text-xs text-white/40">{transcript}</p>
+                  <p className="text-xs text-[#86868b]">{transcript}</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1094,8 +1184,9 @@ export function SpeedCopilot() {
             </div>
 
             <motion.span
-              className="text-[10px] font-semibold tracking-[0.25em] text-white/40 uppercase"
-              animate={{ opacity: [0.4, 0.9, 0.4] }}
+              className="text-[10px] font-semibold tracking-[0.25em] uppercase"
+              style={{ color: cfg.blobs[0] }}
+              animate={{ opacity: [0.6, 1, 0.6] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
             >
               {cfg.label}

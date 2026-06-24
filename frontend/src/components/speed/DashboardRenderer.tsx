@@ -21,6 +21,7 @@ import ConstructionTimeline from './widgets/ConstructionTimeline';
 import CashFlowForecast from './widgets/CashFlowForecast';
 import AIInsightPanel from './AIInsightPanel';
 import ActionCenter from './ActionCenter';
+import DashboardRendererV2 from './v2/DashboardRendererV2';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const WIDGET_REGISTRY: Record<string, React.ComponentType<any>> = {
@@ -113,6 +114,7 @@ interface DashboardData {
     subtitle?: string;
     suggestedVoiceQueries?: string[];
     insights?: any[];
+    version?: number;
   };
   data?: Record<string, any>;
   insights?: any[];
@@ -128,9 +130,19 @@ function normaliseInsights(raw: any[]): Array<{ summary: string; severity?: stri
 export default function DashboardRenderer({ data }: { data: DashboardData }) {
   const router = useRouter();
 
-  if (!data?.plan?.sections) return null;
+  if (!data?.plan?.sections)
+    return (
+      <div className="flex min-h-[200px] items-center justify-center text-sm text-[#86868b]">
+        No dashboard data available. Try asking a different question.
+      </div>
+    );
 
   const { plan, data: rawData = {}, insights: rootInsights = [], actionItems = [] } = data;
+
+  // v2 Apple-light dashboards
+  if (plan.version === 2) {
+    return <DashboardRendererV2 plan={plan} />;
+  }
   const [kpiSection, ...chartSections] = plan.sections ?? [];
 
   // Insights can come from plan.insights (AI plan) or from data.insights (legacy)
