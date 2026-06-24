@@ -130,14 +130,15 @@ function BriefRail() {
 // ── Executive ─────────────────────────────────────────────────────────
 
 function ExecutiveDashboard() {
-  const { data: dashboard, isLoading } = useQuery({
+  const { data: dashboard, isLoading, isError } = useQuery({
     queryKey: ['dashboard-executive'],
     queryFn: () => dashboardApi.executive().then((res) => res.data),
     refetchInterval: 60_000,
     staleTime: 60_000,
   });
 
-  if (isLoading || !dashboard) return <DashboardSkeleton variant="executive" />;
+  if (isLoading) return <DashboardSkeleton variant="executive" />;
+  if (isError || !dashboard) return <DashboardError />;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -255,14 +256,15 @@ function ExecutiveDashboard() {
 // ── Manager ───────────────────────────────────────────────────────────
 
 function ManagerDashboard() {
-  const { data: dashboard, isLoading } = useQuery({
+  const { data: dashboard, isLoading, isError } = useQuery({
     queryKey: ['dashboard-manager'],
     queryFn: () => dashboardApi.manager().then((res) => res.data),
     refetchInterval: 60_000,
     staleTime: 60_000,
   });
 
-  if (isLoading || !dashboard) return <DashboardSkeleton variant="manager" />;
+  if (isLoading) return <DashboardSkeleton variant="manager" />;
+  if (isError || !dashboard) return <DashboardError />;
 
   const pipelineTotal = dashboard.pipelineFunnel.reduce((sum, s) => sum + s.count, 0);
   const totalOverdue = dashboard.overdueFollowups.reduce((sum, o) => sum + o.overdueCount, 0);
@@ -441,6 +443,20 @@ function ManagerDashboard() {
 
 // ── Skeleton ──────────────────────────────────────────────────────────
 
+function DashboardError() {
+  return (
+    <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-card p-8">
+      <div className="text-center">
+        <AlertTriangle className="mx-auto mb-2 size-8 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">Could not load dashboard data.</p>
+        <button onClick={() => window.location.reload()} className="mt-3 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:opacity-90">
+          Retry
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function DashboardSkeleton({ variant }: { variant: 'executive' | 'manager' }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -470,7 +486,7 @@ function DashboardSkeleton({ variant }: { variant: 'executive' | 'manager' }) {
 }
 
 function VelocityPanel() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['pipeline-velocity'],
     queryFn: () => dashboardApi.pipelineVelocity().then((r) => r.data),
   });
@@ -478,7 +494,7 @@ function VelocityPanel() {
   if (isLoading) {
     return <div className="skeleton-shimmer h-[320px] rounded-xl border border-border" />;
   }
-  if (!data) return null;
+  if (isError || !data) return null;
 
   return (
     <Card>
