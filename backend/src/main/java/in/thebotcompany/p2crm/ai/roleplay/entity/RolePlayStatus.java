@@ -1,0 +1,18 @@
+package in.thebotcompany.p2crm.ai.roleplay.entity;
+
+public enum RolePlayStatus {
+  CREATED,
+  READY,
+  AI_PREPARING,
+  AI_SPEAKING,
+  LISTENING,
+  EMPLOYEE_SPEAKING,
+  FINALIZING_TRANSCRIPT,
+  PROCESSING,
+  PAUSED,
+  RECONNECTING,
+  COMPLETING,
+  EVALUATING,
+  COMPLETED,
+  FAILED
+}

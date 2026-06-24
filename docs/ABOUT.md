@@ -1,10 +1,10 @@
-# About STH-CRM
+# About P2-CRM
 
 ## What it is
 
-STH-CRM is an **AI-powered sales CRM** built for **Sri Tirumala Housing**, a real-estate developer in Hyderabad/Telangana. It replaces the spreadsheet + WhatsApp-group workflow that most Indian real-estate sales teams run on today.
+P2-CRM is an **AI-powered sales CRM** built for **P2**, a real-estate developer in Hyderabad/Telangana. It replaces the spreadsheet + WhatsApp-group workflow that most Indian real-estate sales teams run on today.
 
-Built by **The Bot Company** (Chennai). Single-tenant for now (just STH), architected for multi-tenant from day one.
+Built by **The Bot Company** (Chennai). Single-tenant for now (just P2), architected for multi-tenant from day one.
 
 ## What problem it solves
 
@@ -18,7 +18,7 @@ A typical Indian real-estate sales team has:
 - **WhatsApp conversations** scattered across each sales rep's personal phone
 - **Reporting** that means the sales head exporting CSVs from 4 systems on a Friday afternoon
 
-STH-CRM unifies all of this. Every lead has one source of truth. Every call, WhatsApp, email is attached to the lead's timeline. Every follow-up has a forced next action so nothing falls through. The AI layer (call analysis, lead scoring, mentor chat) augments the working core; it doesn't try to replace human judgement.
+P2-CRM unifies all of this. Every lead has one source of truth. Every call, WhatsApp, email is attached to the lead's timeline. Every follow-up has a forced next action so nothing falls through. The AI layer (call analysis, lead scoring, mentor chat) augments the working core; it doesn't try to replace human judgement.
 
 ## Who uses it
 
@@ -46,7 +46,7 @@ The web app is the primary surface for everyone except field-running sales execu
 
 Phases 1-4 are largely shipped. Phase 5 is in flight — booking workflow is the next major surface.
 
-The complete PRD (~50 pages, the binding scope contract) lives in the main GitHub repo as `STH_CRM_PRD_v1.md`.
+The complete PRD (~50 pages, the binding scope contract) lives in the main GitHub repo as `P2_CRM_PRD_v1.md`.
 
 ## Current production state (as of 2026-06-17)
 

@@ -11,7 +11,7 @@ RUN mvn -B -q -DskipTests dependency:go-offline
 # Now copy sources and build.
 COPY src ./src
 RUN mvn -B -q -DskipTests package \
- && mv target/$(ls target | grep -E 'sth-crm.*\.jar$' | head -1) target/app.jar
+ && mv target/$(ls target | grep -E 'p2-crm.*\.jar$' | head -1) target/app.jar
 
 # ---- Runtime stage: slim JRE on multi-arch (amd64 + arm64) --------------------
 FROM eclipse-temurin:21-jre
@@ -24,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 COPY --from=build /workspace/target/app.jar /app/app.jar
 
 # JVM settings tuned for ~2 GB heap on a t4g.large (8 GiB host).
-ENV JAVA_OPTS="-XX:+UseG1GC -XX:MaxRAMPercentage=50 -Djava.security.egd=file:/dev/./urandom"
+ENV JAVA_OPTS="-XX:+UseG1GC -Xmx200m -XX:MaxRAM=400m -Djava.security.egd=file:/dev/./urandom"
 ENV SERVER_PORT=8080
 
 EXPOSE 8080

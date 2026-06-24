@@ -6,7 +6,7 @@ import { campaignsApi } from '@/lib/api/client';
 import Link from 'next/link';
 import { Megaphone, X, ChevronRight } from 'lucide-react';
 
-const DISMISSED_KEY = 'sth-crm-dismissed-campaigns';
+const DISMISSED_KEY = 'p2-crm-dismissed-campaigns';
 
 function getDismissed(): string[] {
   if (typeof window === 'undefined') return [];

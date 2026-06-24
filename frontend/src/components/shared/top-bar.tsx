@@ -61,7 +61,7 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
 
       <div className="hidden items-center gap-2.5 lg:flex">
         <span className="flex h-2 w-2 rounded-full bg-primary" />
-        <span className="text-[15px] font-semibold tracking-tight text-foreground">STH CRM</span>
+        <span className="text-[15px] font-semibold tracking-tight text-foreground">P2 CRM</span>
       </div>
 
       <GlobalSearch />

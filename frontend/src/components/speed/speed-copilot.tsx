@@ -161,7 +161,7 @@ async function fetchReport(
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
-const WS_URL = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8000/ws';
+const WS_URL = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8001/ws';
 
 function playAudio(chunks: string[]) {
   if (!chunks.length) return;
@@ -174,9 +174,15 @@ function playAudio(chunks: string[]) {
     const audio = new Audio(url);
     audio.onended = () => URL.revokeObjectURL(url);
     audio.play().catch(() => {});
-  } catch {
-    // silent
-  }
+  } catch {}
+}
+
+function speakFallback(text: string) {
+  if (!window.speechSynthesis || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1.1;
+  window.speechSynthesis.speak(u);
+  // ponytail: browser TTS fallback, server edge-tts preferred
 }
 
 const ALLOWED_ROLES = ['SALES_HEAD', 'SUPER_ADMIN'] as const;
@@ -909,7 +915,7 @@ export function SpeedCopilot() {
         if (latest) {
           ctx.accumulated += (ctx.accumulated ? '. ' : '') + latest.trim();
           if (ctx.silenceTimer) clearTimeout(ctx.silenceTimer);
-          ctx.silenceTimer = setTimeout(done, 1500);
+          ctx.silenceTimer = setTimeout(done, 4000);  // ponytail: 4s pause before auto-send
         }
       };
 
@@ -964,7 +970,11 @@ export function SpeedCopilot() {
             if (msg.data) audioChunksRef.current.push(msg.data);
             break;
           case 'audio_end':
-            playAudio(audioChunksRef.current);
+            if (audioChunksRef.current.length) {
+              playAudio(audioChunksRef.current);
+            } else if (transcript) {
+              speakFallback(transcript);
+            }
             audioChunksRef.current = [];
             break;
           case 'canvas':

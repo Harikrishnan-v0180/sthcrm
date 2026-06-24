@@ -77,7 +77,7 @@ export function MeetingRecorder({ open, onOpenChange, leadId }: MeetingRecorderP
     try {
       const token = localStorage.getItem('accessToken');
       // POST to the Python AI server directly
-      const wsUrl = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8000/ws';
+      const wsUrl = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8001/ws';
       const httpUrl = wsUrl.replace('ws://', 'http://').replace('wss://', 'https://').replace('/ws', '/api/v1/meetings/process');
       
       const res = await fetch(httpUrl, {

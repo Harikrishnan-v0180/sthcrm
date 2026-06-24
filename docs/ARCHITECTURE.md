@@ -121,7 +121,7 @@ All consumers are `@Async` listeners — slow third-party calls never block the 
 3. `docker compose build --no-cache <services>`
 4. `docker compose up -d --no-deps --force-recreate <services>`
 5. Wait for healthcheck
-6. If unhealthy: dump last 500 log lines to `/var/log/sth-crm/<service>-startup-failure-<ts>.log` for post-mortem
+6. If unhealthy: dump last 500 log lines to `/var/log/p2-crm/<service>-startup-failure-<ts>.log` for post-mortem
 
 There's a separate `.github/workflows/ci.yml` that runs the test suites on every push + PR. CI is intentionally **not** chained into deploy — a red CI shouldn't block a hot-fix.
 
