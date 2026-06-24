@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Inter, Outfit } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import './globals.css';
 
@@ -7,17 +7,6 @@ const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
   display: 'swap',
-});
-
-const outfit = Outfit({
-  variable: '--font-outfit',
-  subsets: ['latin'],
-  display: 'swap',
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
 });
 
 const SITE_URL = 'https://app.sritirumalahousing.co.in';
@@ -103,9 +92,9 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${geistMono.variable} ${outfit.variable} dark h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
     >
-      <body className="bg-background text-foreground flex min-h-full flex-col">
+      <body className="bg-[#F6F6F8] text-[#1d1d1f] flex min-h-full flex-col">
         <Providers>{children}</Providers>
       </body>
     </html>

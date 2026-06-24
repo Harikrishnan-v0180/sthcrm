@@ -6,11 +6,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, KeyRound, LogOut, Menu, Search, User, Building2, Users } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuthStore } from '@/lib/store/auth-store';
@@ -30,8 +27,6 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
   const { data: unreadData } = useQuery({
     queryKey: ['notifications-unread-count'],
     queryFn: () => notificationsApi.unreadCount().then((res) => res.data),
-    // Was 5s — that's a request every 5 seconds across every page, all day.
-    // 30s is more than fast enough for an unread badge and ~6x cheaper.
     refetchInterval: 30 * 1000,
     refetchOnWindowFocus: true,
   });
@@ -51,54 +46,48 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
   }
 
   const initials = user?.fullName
-    ? user.fullName
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
+    ? user.fullName.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '??';
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-4 border-b border-border/50 bg-background/70 backdrop-blur-xl px-4 shadow-sm transition-all duration-300">
-      {/* Mobile hamburger */}
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-4 px-4 sm:px-6">
       <button
         onClick={onMenuToggle}
-        className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground lg:hidden"
+        className="flex size-11 items-center justify-center rounded-[14px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
         aria-label="Toggle menu"
       >
         <Menu className="size-5" />
       </button>
 
-      {/* Global search */}
+      <div className="hidden items-center gap-2.5 lg:flex">
+        <span className="flex h-2 w-2 rounded-full bg-primary" />
+        <span className="text-[15px] font-semibold tracking-tight text-foreground">STH CRM</span>
+      </div>
+
       <GlobalSearch />
 
-      {/* Right side */}
       <div className="flex items-center gap-1.5">
-        {/* Notifications */}
         <Popover open={notifOpen} onOpenChange={handleNotifOpenChange}>
           <PopoverTrigger
-            className="relative flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            className="relative flex size-11 items-center justify-center rounded-[14px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             aria-label="Notifications"
           >
-            <Bell className="size-4.5" />
+            <Bell className="size-[18px]" />
             {unreadCount > 0 && (
-              <span className="badge-pulse absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-auto p-0" sideOffset={8}>
+          <PopoverContent align="end" className="w-auto rounded-[20px] border-border bg-popover p-0 shadow-lg" sideOffset={8}>
             <NotificationDropdown onClose={() => setNotifOpen(false)} />
           </PopoverContent>
         </Popover>
 
-        {/* Divider */}
-        <div className="mx-1 h-6 w-px bg-border" />
+        <div className="mx-2 h-5 w-px bg-border" />
 
-        {/* User dropdown */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent">
+          <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-[14px] px-2 py-1.5 transition-colors hover:bg-secondary">
             <Avatar size="default">
               <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                 {initials}
@@ -113,22 +102,22 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
               </span>
             </div>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuContent align="end" className="w-60 rounded-[20px] border-border bg-popover shadow-lg">
             <div className="px-3 py-2.5">
               <p className="text-sm font-semibold text-foreground">{user?.fullName}</p>
               <p className="text-xs text-muted-foreground">{user?.email ?? user?.phone}</p>
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push('/profile')}>
+            <DropdownMenuItem onClick={() => router.push('/profile')} className="rounded-[12px]">
               <User className="mr-2 size-4" />
               Profile
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push('/change-password')}>
+            <DropdownMenuItem onClick={() => router.push('/change-password')} className="rounded-[12px]">
               <KeyRound className="mr-2 size-4" />
               Change password
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+            <DropdownMenuItem onClick={handleLogout} className="rounded-[12px] text-destructive">
               <LogOut className="mr-2 size-4" />
               Sign out
             </DropdownMenuItem>
@@ -139,10 +128,6 @@ export function TopBar({ onMenuToggle }: TopBarProps) {
   );
 }
 
-/**
- * Global typeahead that searches leads (server-side via /leads?q=) and matches
- * cached projects + users client-side. Opens a popover with grouped results.
- */
 function GlobalSearch() {
   const router = useRouter();
   const [query, setQuery] = useState('');
@@ -155,7 +140,6 @@ function GlobalSearch() {
     return () => window.clearTimeout(t);
   }, [query]);
 
-  // Close on outside click.
   useEffect(() => {
     if (!open) return;
     function onDocClick(e: MouseEvent) {
@@ -220,27 +204,28 @@ function GlobalSearch() {
   return (
     <div ref={wrapperRef} className="relative mx-auto w-full max-w-lg">
       <div className="relative">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
           placeholder="Search leads, projects, team..."
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-          }}
+          onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
-          className="h-9 w-full rounded-lg border border-input bg-muted pr-3 pl-9 text-sm text-foreground transition-all placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none"
+          className="h-11 w-full rounded-[14px] border bg-card px-3.5 pl-10 text-sm text-foreground transition-all placeholder:text-muted-foreground focus:border-primary/30 focus:shadow-sm focus:shadow-primary/10 focus:outline-none"
+          style={{ borderColor: 'var(--border)' }}
         />
       </div>
       {showDropdown && (
-        <div className="absolute top-full left-0 z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-border bg-card shadow-xl ring-1 shadow-black/5">
+        <div
+          className="absolute top-full left-0 z-50 mt-1.5 w-full overflow-hidden rounded-[20px] border bg-popover shadow-lg"
+          style={{ borderColor: 'var(--border)' }}
+        >
           {!hasResults ? (
             <div className="py-8 text-center text-xs text-muted-foreground">No matches found</div>
           ) : (
             <div className="max-h-96 overflow-y-auto p-1.5">
               {leads.length > 0 && (
-                <div className="px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+                <div className="px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
                   Leads
                 </div>
               )}
@@ -249,22 +234,21 @@ function GlobalSearch() {
                   type="button"
                   key={l.id}
                   onClick={() => go(`/leads/${l.id}`)}
-                  className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-50"
+                  className="flex w-full items-start gap-2.5 rounded-[14px] px-2 py-2 text-left transition-colors hover:bg-secondary"
                 >
-                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-indigo-100">
-                    <User className="size-3 text-indigo-600" />
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <User className="size-3 text-primary" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-slate-900">{l.fullName}</div>
-                    <div className="truncate text-xs text-slate-500">
-                      {l.phone}
-                      {l.displayId ? ` · ${l.displayId}` : ''}
+                    <div className="truncate text-sm font-medium text-foreground">{l.fullName}</div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      {l.phone}{l.displayId ? ` · ${l.displayId}` : ''}
                     </div>
                   </div>
                 </button>
               ))}
               {projects.length > 0 && (
-                <div className="mt-1 px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+                <div className="mt-1 px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
                   Projects
                 </div>
               )}
@@ -273,19 +257,19 @@ function GlobalSearch() {
                   type="button"
                   key={p.id}
                   onClick={() => go(`/admin/projects/${p.id}`)}
-                  className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-50"
+                  className="flex w-full items-start gap-2.5 rounded-[14px] px-2 py-2 text-left transition-colors hover:bg-secondary"
                 >
-                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-violet-100">
-                    <Building2 className="size-3 text-violet-600" />
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/10">
+                    <Building2 className="size-3 text-accent" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-slate-900">{p.name}</div>
-                    {p.code && <div className="truncate text-xs text-slate-500">{p.code}</div>}
+                    <div className="truncate text-sm font-medium text-foreground">{p.name}</div>
+                    {p.code && <div className="truncate text-xs text-muted-foreground">{p.code}</div>}
                   </div>
                 </button>
               ))}
               {users.length > 0 && (
-                <div className="mt-1 px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+                <div className="mt-1 px-2 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">
                   Team
                 </div>
               )}
@@ -294,14 +278,14 @@ function GlobalSearch() {
                   type="button"
                   key={u.id}
                   onClick={() => go(`/admin/users`)}
-                  className="flex w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-50"
+                  className="flex w-full items-start gap-2.5 rounded-[14px] px-2 py-2 text-left transition-colors hover:bg-secondary"
                 >
-                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-100">
-                    <Users className="size-3 text-emerald-600" />
+                  <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-chart-3/10">
+                    <Users className="size-3 text-chart-3" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-slate-900">{u.fullName}</div>
-                    <div className="truncate text-xs text-slate-500">{u.email || u.phone}</div>
+                    <div className="truncate text-sm font-medium text-foreground">{u.fullName}</div>
+                    <div className="truncate text-xs text-muted-foreground">{u.email || u.phone}</div>
                   </div>
                 </button>
               ))}

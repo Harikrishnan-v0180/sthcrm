@@ -3,14 +3,8 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BarChart3,
-  TrendingUp,
-  Clock,
-  Sparkles,
-  RefreshCw,
-  Zap,
-  Building2,
-  Users,
+  BarChart3, TrendingUp, Clock, Sparkles, RefreshCw, Zap,
+  Building2, Users, ChevronRight,
 } from 'lucide-react';
 import AIAskBox from '@/components/speed/AIAskBox';
 import DashboardRenderer from '@/components/speed/DashboardRenderer';
@@ -21,52 +15,36 @@ const SPEED_URL =
 
 const QUICK_QUERIES = [
   {
-    icon: Sparkles,
-    label: 'Morning brief',
-    query:
-      'Give me a complete executive morning brief — bookings, collections, leads, overdue tasks, and what I need to do today',
+    icon: Sparkles, label: 'Morning brief',
+    query: 'Give me a complete executive morning brief — bookings, collections, leads, overdue tasks, and what I need to do today',
   },
   {
-    icon: TrendingUp,
-    label: 'Collections & dues',
-    query:
-      'Show me collections dashboard — what has been received, what is outstanding, who are the defaulters, and month-end projection',
+    icon: TrendingUp, label: 'Collections & dues',
+    query: 'Show me collections dashboard — what has been received, what is outstanding, who are the defaulters, and month-end projection',
   },
   {
-    icon: BarChart3,
-    label: 'Lead pipeline',
-    query:
-      'Full pipeline funnel — lead stages, conversion rates, hot leads, source breakdown, and where leads are getting stuck',
+    icon: BarChart3, label: 'Lead pipeline',
+    query: 'Full pipeline funnel — lead stages, conversion rates, hot leads, source breakdown, and where leads are getting stuck',
   },
   {
-    icon: Building2,
-    label: 'Construction status',
-    query:
-      'Construction progress dashboard — Tower A and Tower B milestone completion, delays, contractor status, and possession risk',
+    icon: Building2, label: 'Construction status',
+    query: 'Construction progress dashboard — Tower A and Tower B milestone completion, delays, contractor status, and possession risk',
   },
   {
-    icon: Users,
-    label: 'Sales leaderboard',
-    query:
-      'Sales team performance — leaderboard rankings, bookings this month, targets vs achieved, and who needs coaching',
+    icon: Users, label: 'Sales leaderboard',
+    query: 'Sales team performance — leaderboard rankings, bookings this month, targets vs achieved, and who needs coaching',
   },
   {
-    icon: Clock,
-    label: 'Bookings & revenue',
-    query:
-      'Bookings intelligence — this month bookings, revenue, project-wise split, CP vs direct, and payment plan breakdown',
+    icon: Clock, label: 'Bookings & revenue',
+    query: 'Bookings intelligence — this month bookings, revenue, project-wise split, CP vs direct, and payment plan breakdown',
   },
   {
-    icon: BarChart3,
-    label: 'Marketing ROI',
-    query:
-      'Marketing campaign analytics — CPL by platform, campaign ROI, Facebook vs Google vs 99acres performance, and budget efficiency',
+    icon: BarChart3, label: 'Marketing ROI',
+    query: 'Marketing campaign analytics — CPL by platform, campaign ROI, Facebook vs Google vs 99acres performance, and budget efficiency',
   },
   {
-    icon: Building2,
-    label: 'Project comparison',
-    query:
-      'Compare STH Heights vs STH Green Valley — bookings, inventory, collection rate, construction progress, and which project to push',
+    icon: Building2, label: 'Project comparison',
+    query: 'Compare STH Heights vs STH Green Valley — bookings, inventory, collection rate, construction progress, and which project to push',
   },
 ];
 
@@ -77,28 +55,6 @@ const STATUS_PHRASES = [
   'Generating charts and insights…',
   'Almost there…',
 ];
-
-function SpeedLoader({ phase }: { phase: string }) {
-  return (
-    <div className="flex h-full min-h-[60vh] flex-col items-center justify-center">
-      <div className="relative mb-8">
-        <div className="absolute inset-0 animate-ping rounded-full bg-indigo-500/20" />
-        <div
-          className="absolute inset-2 animate-ping rounded-full bg-indigo-500/10"
-          style={{ animationDelay: '0.3s' }}
-        />
-        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 shadow-xl shadow-indigo-500/40">
-          <Zap size={28} className="animate-pulse text-white" />
-        </div>
-      </div>
-      <h2 className="mb-2 text-lg font-semibold text-white">{phase}</h2>
-      <p className="text-sm text-white/40">Building your premium dashboard</p>
-      <div className="mt-6 h-1 w-64 overflow-hidden rounded-full bg-white/10">
-        <div className="h-full animate-[dash_2s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" />
-      </div>
-    </div>
-  );
-}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DashboardData = { plan: any; data: any } | null;
@@ -187,9 +143,7 @@ export default function SpeedPage() {
       } catch (e: unknown) {
         if (e instanceof Error && e.name === 'AbortError') {
           if (timedOut) {
-            setError(
-              'Request timed out after 90 seconds. Please try a simpler query or check that the Speed AI server is running.',
-            );
+            setError('Request timed out after 90 seconds. Please try a simpler query or check that the Speed AI server is running.');
           }
           return;
         }
@@ -203,7 +157,6 @@ export default function SpeedPage() {
     [isLoading, token, startPhases, stopPhases],
   );
 
-  // Voice commands from SpeedCopilot orb
   useEffect(() => {
     const handler = (e: Event) => {
       const q = (e as CustomEvent<{ query: string }>).detail?.query;
@@ -219,50 +172,34 @@ export default function SpeedPage() {
   const showText = !!textResponse && !isLoading && !dashboardData;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full flex-col bg-[#F6F6F8]">
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between border-b border-white/[0.06] px-5 py-3">
+      <div className="flex shrink-0 items-center justify-between px-6 pt-6 pb-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-700 shadow-lg shadow-indigo-500/30">
-            <Zap size={16} className="text-white" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#5B5CEB] shadow-sm shadow-[#5B5CEB]/20">
+            <Zap size={18} className="text-white" />
           </div>
           <div>
-            <h1 className="text-sm leading-none font-bold text-white">Speed</h1>
-            <p className="mt-0.5 text-[10px] text-white/40">AI Dashboard Generator</p>
+            <h1 className="text-lg font-semibold tracking-tight text-[#1d1d1f]">Speed</h1>
+            <p className="mt-0.5 text-xs text-[#86868b]">AI Dashboard Generator</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {(dashboardData || textResponse || isLoading) && (
-            <button
-              onClick={handleReset}
-              className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-xs text-white/60 transition-all hover:bg-white/[0.08] hover:text-white"
-            >
-              <RefreshCw size={11} />
-              New query
-            </button>
-          )}
-          <div className="flex items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.04] px-2.5 py-1">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isLoading
-                  ? 'animate-pulse bg-indigo-400'
-                  : isDone
-                    ? 'bg-emerald-400'
-                    : 'bg-white/30'
-              }`}
-            />
-            <span className="text-[10px] font-medium tracking-widest text-white/40 uppercase">
-              {isLoading ? 'Generating' : isDone ? 'Live' : 'Ready'}
-            </span>
-          </div>
-        </div>
+        {(dashboardData || textResponse || isLoading) && (
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 rounded-[14px] bg-white px-3.5 py-2 text-xs font-medium text-[#86868b] transition-all hover:bg-[#F6F6F8] hover:text-[#1d1d1f]"
+            style={{ border: '1px solid rgba(0,0,0,0.04)', boxShadow: '0 1px 4px rgba(0,0,0,0.02)' }}
+          >
+            <RefreshCw size={13} />
+            New query
+          </button>
+        )}
       </div>
 
       {/* Main content */}
       <div className="relative flex-1 overflow-hidden">
         <AnimatePresence mode="wait">
-          {/* Empty state */}
           {showEmpty && (
             <motion.div
               key="empty"
@@ -270,49 +207,72 @@ export default function SpeedPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="flex h-full flex-col items-center justify-center px-6 py-12"
+              className="flex h-full flex-col items-center justify-center px-6 pb-12"
             >
               <div className="w-full max-w-2xl text-center">
-                <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 shadow-2xl shadow-indigo-500/40">
-                  <Zap size={36} className="text-white" />
-                </div>
-                <h2 className="mb-2 text-3xl font-bold text-white">What do you want to see?</h2>
-                <p className="mx-auto mb-8 max-w-md text-sm text-white/50">
-                  Ask Speed anything about your pipeline, team, tasks, or business. It generates a
-                  full enterprise dashboard — live from your CRM. Click any card or chart to
-                  navigate.
-                </p>
+                {/* AI Assistant Card */}
+                <div
+                  className="mx-auto mb-8 max-w-lg rounded-[32px] bg-white p-8 text-center"
+                  style={{ border: '1px solid rgba(0,0,0,0.04)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}
+                >
+                  <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center">
+                    <div className="absolute inset-0 animate-ping rounded-full bg-[#5B5CEB]/10" />
+                    <div className="absolute inset-2 animate-ping rounded-full bg-[#5B5CEB]/5" style={{ animationDelay: '0.3s' }} />
+                    <div className="relative flex h-16 w-16 items-center justify-center rounded-[18px] bg-gradient-to-br from-[#5B5CEB] to-[#FF8557] shadow-lg shadow-[#5B5CEB]/20">
+                      <Zap size={28} className="animate-pulse text-white" />
+                    </div>
+                  </div>
+                  <h2 className="mb-2 text-2xl font-bold tracking-tight text-[#1d1d1f]">
+                    What do you want to see?
+                  </h2>
+                  <p className="mx-auto mb-6 max-w-md text-sm text-[#86868b]">
+                    Ask Speed anything about your pipeline, team, tasks, or business.
+                    It generates a full enterprise dashboard — live from your CRM.
+                  </p>
 
-                <div className="mb-8 flex flex-wrap justify-center gap-2">
+                  <div className="mb-6 space-y-2 text-left">
+                    {[
+                      { label: '"Hey Speed, show me today\'s sales pipeline"', },
+                      { label: '"Which project is slowing revenue?"', },
+                      { label: '"Generate investor report"', },
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-center gap-2 rounded-[14px] bg-[#F6F6F8] px-4 py-2.5 text-sm text-[#86868b]">
+                        <ChevronRight size={14} className="shrink-0 text-[#5B5CEB]" />
+                        <span>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mx-auto max-w-md">
+                    <AIAskBox
+                      onAsk={handleQuery}
+                      isProcessing={isLoading}
+                      placeholder="Ask Speed anything…"
+                    />
+                  </div>
+                  <p className="mt-3 text-xs text-[#a1a1a6]">
+                    Or say <span className="font-medium text-[#5B5CEB]">"Hey Speed"</span> to trigger with voice
+                  </p>
+                </div>
+
+                {/* Quick queries */}
+                <div className="flex flex-wrap justify-center gap-2">
                   {QUICK_QUERIES.map((item, i) => (
                     <button
                       key={i}
                       onClick={() => handleQuery(item.query)}
-                      className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/70 transition-all hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-white"
+                      className="flex items-center gap-2 rounded-[14px] bg-white px-3.5 py-2 text-xs font-medium text-[#86868b] transition-all hover:text-[#1d1d1f]"
+                      style={{ border: '1px solid rgba(0,0,0,0.04)', boxShadow: '0 1px 4px rgba(0,0,0,0.02)' }}
                     >
-                      <item.icon size={11} className="text-indigo-400" />
+                      <item.icon size={13} className="text-[#5B5CEB]" />
                       {item.label}
                     </button>
                   ))}
                 </div>
-
-                <div className="mx-auto max-w-lg">
-                  <AIAskBox
-                    onAsk={handleQuery}
-                    isProcessing={isLoading}
-                    placeholder="Ask Speed anything… (voice: say 'Hey Speed')"
-                  />
-                </div>
-
-                <p className="mt-4 text-[11px] text-white/25">
-                  Or say <span className="font-medium text-white/40">&ldquo;Hey Speed&rdquo;</span>{' '}
-                  to trigger with voice
-                </p>
               </div>
             </motion.div>
           )}
 
-          {/* Loading state */}
           {showLoader && (
             <motion.div
               key="loader"
@@ -320,13 +280,24 @@ export default function SpeedPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="h-full"
+              className="flex h-full items-center justify-center"
             >
-              <SpeedLoader phase={phase} />
+              <div className="text-center">
+                <div className="relative mx-auto mb-6 flex h-14 w-14 items-center justify-center">
+                  <div className="absolute inset-0 animate-ping rounded-full bg-[#5B5CEB]/10" />
+                  <div className="relative flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#5B5CEB] shadow-sm shadow-[#5B5CEB]/20">
+                    <Zap size={22} className="animate-pulse text-white" />
+                  </div>
+                </div>
+                <p className="text-sm font-medium text-[#1d1d1f]">{phase}</p>
+                <p className="mt-1 text-xs text-[#86868b]">Generating your dashboard from live CRM data</p>
+                <div className="mx-auto mt-5 h-1 w-48 overflow-hidden rounded-full bg-[rgba(0,0,0,0.06)]">
+                  <div className="h-full w-1/2 animate-[loader_1.2s_ease-in-out_infinite] rounded-full bg-[#5B5CEB]" />
+                </div>
+              </div>
             </motion.div>
           )}
 
-          {/* Error state */}
           {error && !isLoading && !dashboardData && (
             <motion.div
               key="error"
@@ -335,15 +306,18 @@ export default function SpeedPage() {
               exit={{ opacity: 0 }}
               className="flex h-full flex-col items-center justify-center px-6"
             >
-              <div className="max-w-md rounded-2xl border border-red-500/20 bg-red-500/10 p-8 text-center">
-                <div className="mb-4 text-4xl">⚡</div>
-                <h3 className="mb-2 text-base font-semibold text-white">
+              <div className="max-w-md rounded-[32px] bg-white p-8 text-center"
+                style={{ border: '1px solid rgba(0,0,0,0.04)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
+                  <Sparkles size={20} className="text-red-400" />
+                </div>
+                <h3 className="mb-2 text-base font-semibold text-[#1d1d1f]">
                   Dashboard generation failed
                 </h3>
-                <p className="mb-6 text-sm text-white/50">{error}</p>
+                <p className="mb-6 text-sm text-[#86868b]">{error}</p>
                 <button
                   onClick={handleReset}
-                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-medium text-white shadow-lg shadow-indigo-500/25 transition-all hover:shadow-indigo-500/40"
+                  className="rounded-[14px] bg-[#5B5CEB] px-5 py-2 text-sm font-medium text-white transition-all hover:bg-[#4a4ad6]"
                 >
                   Try again
                 </button>
@@ -352,7 +326,6 @@ export default function SpeedPage() {
           )}
         </AnimatePresence>
 
-        {/* Text response */}
         {showText && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -362,21 +335,24 @@ export default function SpeedPage() {
           >
             <div className="flex-1 px-6 py-6">
               {currentQuery && (
-                <p className="mb-5 text-xs text-white/30">
-                  <span className="font-medium text-white/50">Query:</span> {currentQuery}
+                <p className="mb-4 text-xs text-[#86868b]">
+                  <span className="font-medium text-[#1d1d1f]">Query:</span> {currentQuery}
                 </p>
               )}
-              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-8">
-                <div className="prose prose-invert max-w-none text-sm leading-relaxed text-white/80">
+              <div
+                className="rounded-[32px] bg-white p-7"
+                style={{ border: '1px solid rgba(0,0,0,0.04)', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}
+              >
+                <div className="prose max-w-none text-sm leading-relaxed text-[#1d1d1f]">
                   {textResponse?.split('\n').map((line, i) => (
-                    <p key={i} className={line.startsWith('#') ? 'text-base font-semibold text-white' : ''}>
+                    <p key={i} className={line.startsWith('#') ? 'text-base font-semibold text-[#1d1d1f]' : ''}>
                       {line}
                     </p>
                   ))}
                 </div>
               </div>
             </div>
-            <div className="shrink-0 border-t border-white/[0.06] bg-[#07080f] px-6 py-3">
+            <div className="shrink-0 bg-[#F6F6F8] px-6 py-3">
               <AIAskBox
                 onAsk={handleQuery}
                 isProcessing={isLoading}
@@ -386,7 +362,6 @@ export default function SpeedPage() {
           </motion.div>
         )}
 
-        {/* Dashboard — rendered by React, fully clickable, no iframe */}
         {showDashboard && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -396,15 +371,13 @@ export default function SpeedPage() {
           >
             <div className="flex-1 px-6 py-6">
               {currentQuery && (
-                <p className="mb-5 text-xs text-white/30">
-                  <span className="font-medium text-white/50">Query:</span> {currentQuery}
+                <p className="mb-4 text-xs text-[#86868b]">
+                  <span className="font-medium text-[#1d1d1f]">Query:</span> {currentQuery}
                 </p>
               )}
               <DashboardRenderer data={dashboardData!} />
             </div>
-
-            {/* Follow-up ask bar */}
-            <div className="shrink-0 border-t border-white/[0.06] bg-[#07080f] px-6 py-3">
+            <div className="shrink-0 bg-[#F6F6F8] px-6 py-3">
               <AIAskBox
                 onAsk={handleQuery}
                 isProcessing={isLoading}
@@ -416,9 +389,9 @@ export default function SpeedPage() {
       </div>
 
       <style>{`
-        @keyframes dash {
+        @keyframes loader {
           0%   { transform: translateX(-100%); }
-          100% { transform: translateX(400%); }
+          100% { transform: translateX(300%); }
         }
       `}</style>
     </div>

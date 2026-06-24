@@ -9,7 +9,6 @@ import { MentorFloatingButton } from '@/components/mentor/mentor-floating-button
 import { SpeedCopilot } from '@/components/speed/speed-copilot';
 import { cn } from '@/lib/utils';
 
-// Routes that need a full-screen dark canvas (no padding, no bg-slate-50)
 const IMMERSIVE_ROUTES = ['/speed'];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,13 +21,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isImmersive = IMMERSIVE_ROUTES.some((r) => pathname.startsWith(r));
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar />
 
       {mobileMenuOpen && (
         <>
-          <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={closeMenu} />
-          <aside className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden">
+          <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={closeMenu} />
+          <aside className="fixed inset-y-0 left-0 z-50 lg:hidden">
             <Sidebar mobile onNavigate={closeMenu} />
           </aside>
         </>
@@ -39,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main
           className={cn(
             'flex-1 overflow-y-auto',
-            isImmersive ? 'bg-background' : 'bg-background p-4 sm:p-6 lg:p-7',
+            isImmersive ? '' : 'p-5 sm:p-7 lg:p-8',
           )}
         >
           {children}

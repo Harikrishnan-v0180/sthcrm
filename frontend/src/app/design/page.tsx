@@ -11,7 +11,7 @@ import { toast, Toaster } from 'sonner';
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-12">
-      <h2 className="font-display mb-6 border-b border-slate-200 pb-3 text-2xl font-semibold text-slate-800">
+      <h2 className="font-display mb-6 border-b border-border pb-3 text-2xl font-semibold text-foreground">
         {title}
       </h2>
       {children}
@@ -22,7 +22,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function SubSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</p>
+      <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</p>
       {children}
     </div>
   );
@@ -30,21 +30,20 @@ function SubSection({ label, children }: { label: string; children: React.ReactN
 
 export default function DesignSystemPage() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <Toaster position="top-right" richColors />
 
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white px-8 py-6">
+      <header className="border-b border-border bg-card px-8 py-6">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-center gap-3">
-            <div className="bg-brand-red-600 h-3.5 w-3.5 rounded-full" />
-            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
-              P2-CRM Design System
+            <div className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: '#5B5CEB' }} />
+            <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
+              STH CRM Design System
             </h1>
           </div>
-          <p className="mt-2 text-sm text-slate-600">
-            Visual reference for all components and tokens. Bricolage Grotesque for headings, Geist
-            for body.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Visual reference for all components and tokens. Satoshi for body, Clash Display for headings.
           </p>
         </div>
       </header>
@@ -52,85 +51,66 @@ export default function DesignSystemPage() {
       <main className="mx-auto max-w-[1440px] px-8 py-10">
         {/* Color Palette */}
         <Section title="Brand Palette">
-          <SubSection label="Primary — Brand Red">
+          <SubSection label="Primary — Purple Blue">
             <div className="flex flex-wrap gap-3">
               {[
-                { name: 'red-50', bg: 'bg-brand-red-50', hex: '#FEF2F2' },
-                { name: 'red-100', bg: 'bg-brand-red-100', hex: '#FEE2E2' },
-                { name: 'red-200', bg: 'bg-brand-red-200', hex: '#FECACA' },
-                { name: 'red-500', bg: 'bg-brand-red-500', hex: '#EF4444' },
-                { name: 'red-600', bg: 'bg-brand-red-600', hex: '#DC2626' },
-                { name: 'red-700', bg: 'bg-brand-red-700', hex: '#B91C1C' },
-                { name: 'red-800', bg: 'bg-brand-red-800', hex: '#991B1B' },
-                { name: 'red-900', bg: 'bg-brand-red-900', hex: '#7F1D1D' },
+                { name: 'primary', hex: '#5B5CEB' },
+                { name: 'primary-foreground', hex: '#FFFFFF' },
+                { name: 'accent', hex: '#FF8557' },
+                { name: 'accent-foreground', hex: '#FFFFFF' },
+                { name: 'success', hex: '#16A34A' },
+                { name: 'warning', hex: '#D97706' },
+                { name: 'info', hex: '#2563EB' },
+                { name: 'destructive', hex: '#EF4444' },
               ].map((c) => (
                 <div key={c.name} className="text-center">
-                  <div className={`h-16 w-24 rounded-lg border border-slate-200 ${c.bg}`} />
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-600">{c.name}</p>
-                  <p className="font-mono text-[10px] text-slate-400">{c.hex}</p>
+                  <div
+                    className="h-16 w-24 rounded-lg border border-border"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{c.name}</p>
+                  <p className="font-mono text-[10px] text-muted-foreground">{c.hex}</p>
                 </div>
               ))}
             </div>
           </SubSection>
 
-          <SubSection label="Accent — Brand Yellow">
+          <SubSection label="Light Backgrounds">
             <div className="flex flex-wrap gap-3">
               {[
-                { name: 'yellow-50', bg: 'bg-brand-yellow-50', hex: '#FEFCE8' },
-                { name: 'yellow-100', bg: 'bg-brand-yellow-100', hex: '#FEF9C3' },
-                { name: 'yellow-300', bg: 'bg-brand-yellow-300', hex: '#FDE047' },
-                { name: 'yellow-400', bg: 'bg-brand-yellow-400', hex: '#FACC15' },
-                { name: 'yellow-500', bg: 'bg-brand-yellow-500', hex: '#EAB308' },
-                { name: 'yellow-600', bg: 'bg-brand-yellow-600', hex: '#CA8A04' },
-                { name: 'yellow-700', bg: 'bg-brand-yellow-700', hex: '#A16207' },
+                { name: 'background', hex: '#F6F6F8' },
+                { name: 'card', hex: '#FFFFFF' },
+                { name: 'secondary', hex: '#F0F0F2' },
+                { name: 'muted', hex: '#F0F0F2' },
               ].map((c) => (
                 <div key={c.name} className="text-center">
-                  <div className={`h-16 w-24 rounded-lg border border-slate-200 ${c.bg}`} />
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-600">{c.name}</p>
-                  <p className="font-mono text-[10px] text-slate-400">{c.hex}</p>
+                  <div
+                    className="h-16 w-24 rounded-lg border border-border"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{c.name}</p>
+                  <p className="font-mono text-[10px] text-muted-foreground">{c.hex}</p>
                 </div>
               ))}
             </div>
           </SubSection>
 
-          <SubSection label="Neutrals (Stone)">
+          <SubSection label="Chart Colors">
             <div className="flex flex-wrap gap-3">
               {[
-                { name: 'neutral-50', bg: 'bg-slate-50', hex: '#FAFAF9' },
-                { name: 'neutral-100', bg: 'bg-slate-100', hex: '#F5F5F4' },
-                { name: 'neutral-200', bg: 'bg-slate-200', hex: '#E7E5E4' },
-                { name: 'neutral-300', bg: 'bg-slate-300', hex: '#D6D3D1' },
-                { name: 'neutral-400', bg: 'bg-slate-400', hex: '#A8A29E' },
-                { name: 'neutral-500', bg: 'bg-slate-500', hex: '#78716C' },
-                { name: 'neutral-600', bg: 'bg-slate-600', hex: '#57534E' },
-                { name: 'neutral-700', bg: 'bg-slate-700', hex: '#44403C' },
-                { name: 'neutral-800', bg: 'bg-slate-800', hex: '#292524' },
-                { name: 'neutral-900', bg: 'bg-slate-900', hex: '#1C1917' },
+                { name: 'chart-1', hex: '#5B5CEB' },
+                { name: 'chart-2', hex: '#FF8557' },
+                { name: 'chart-3', hex: '#71D68B' },
+                { name: 'chart-4', hex: '#FFD166' },
+                { name: 'chart-5', hex: '#EF476F' },
               ].map((c) => (
                 <div key={c.name} className="text-center">
-                  <div className={`h-16 w-24 rounded-lg border border-slate-200 ${c.bg}`} />
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-600">{c.name}</p>
-                  <p className="font-mono text-[10px] text-slate-400">{c.hex}</p>
-                </div>
-              ))}
-            </div>
-          </SubSection>
-
-          <SubSection label="Semantic">
-            <div className="flex flex-wrap gap-3">
-              {[
-                { name: 'success-50', bg: 'bg-success-50', hex: '#F0FDF4' },
-                { name: 'success-600', bg: 'bg-success-600', hex: '#16A34A' },
-                { name: 'success-700', bg: 'bg-success-700', hex: '#15803D' },
-                { name: 'warning-50', bg: 'bg-warning-50', hex: '#FFFBEB' },
-                { name: 'warning-600', bg: 'bg-warning-600', hex: '#D97706' },
-                { name: 'info-50', bg: 'bg-info-50', hex: '#EFF6FF' },
-                { name: 'info-600', bg: 'bg-info-600', hex: '#2563EB' },
-              ].map((c) => (
-                <div key={c.name} className="text-center">
-                  <div className={`h-16 w-24 rounded-lg border border-slate-200 ${c.bg}`} />
-                  <p className="mt-1.5 font-mono text-[11px] text-slate-600">{c.name}</p>
-                  <p className="font-mono text-[10px] text-slate-400">{c.hex}</p>
+                  <div
+                    className="h-16 w-24 rounded-lg border border-border"
+                    style={{ backgroundColor: c.hex }}
+                  />
+                  <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{c.name}</p>
+                  <p className="font-mono text-[10px] text-muted-foreground">{c.hex}</p>
                 </div>
               ))}
             </div>
@@ -139,48 +119,35 @@ export default function DesignSystemPage() {
 
         {/* Typography */}
         <Section title="Typography">
-          <SubSection label="Display — Bricolage Grotesque">
-            <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
-              <p className="font-display text-[56px] leading-[1.05] font-semibold tracking-tight text-slate-900">
+          <SubSection label="Display — Clash Display">
+            <div className="space-y-4 rounded-lg border border-border bg-card p-6">
+              <p className="font-display text-[56px] leading-[1.05] font-semibold tracking-tight text-foreground">
                 display-1 — 56px
               </p>
-              <p className="font-display text-[44px] leading-[1.1] font-semibold tracking-tight text-slate-900">
+              <p className="font-display text-[44px] leading-[1.1] font-semibold tracking-tight text-foreground">
                 display-2 — 44px
               </p>
-              <p className="font-display text-[32px] leading-[1.2] font-semibold tracking-tight text-slate-900">
+              <p className="font-display text-[32px] leading-[1.2] font-semibold tracking-tight text-foreground">
                 h1 — 32px Page Title
               </p>
-              <p className="font-display text-[24px] leading-[1.3] font-semibold tracking-tight text-slate-900">
+              <p className="font-display text-[24px] leading-[1.3] font-semibold tracking-tight text-foreground">
                 h2 — 24px Section Header
               </p>
-              <p className="font-display text-[20px] leading-[1.4] font-semibold tracking-tight text-slate-900">
+              <p className="font-display text-[20px] leading-[1.4] font-semibold tracking-tight text-foreground">
                 h3 — 20px Card Title
               </p>
-              <p className="font-display text-[16px] leading-[1.5] font-semibold text-slate-900">
+              <p className="font-display text-[16px] leading-[1.5] font-semibold text-foreground">
                 h4 — 16px Subsection Label
               </p>
             </div>
           </SubSection>
-          <SubSection label="Body — Geist">
-            <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-6">
-              <p className="text-base leading-[1.6] text-slate-900">
-                body-lg — 16px Primary reading text
-              </p>
-              <p className="text-sm leading-[1.5] text-slate-900">body — 14px Default UI text</p>
-              <p className="text-[13px] leading-[1.45] text-slate-600">
-                body-sm — 13px Secondary info
-              </p>
-              <p className="text-xs font-medium text-slate-600">caption — 12px Labels, badges</p>
-              <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                caption-xs — 11px Uppercase tags, table headers
-              </p>
-            </div>
-          </SubSection>
-          <SubSection label="Monospace — Geist Mono">
-            <div className="rounded-lg border border-slate-200 bg-white p-6">
-              <p className="font-mono text-sm text-slate-700 tabular-nums">
-                LEAD-2026-00001 &nbsp; ₹45,00,000 &nbsp; 12:45:30 IST
-              </p>
+          <SubSection label="Body — Satoshi">
+            <div className="space-y-3 rounded-lg border border-border bg-card p-6">
+              <p className="text-base leading-[1.6] text-foreground">body-lg — 16px Primary reading text</p>
+              <p className="text-sm leading-[1.5] text-foreground">body — 14px Default UI text</p>
+              <p className="text-[13px] leading-[1.45] text-muted-foreground">body-sm — 13px Secondary info</p>
+              <p className="text-xs font-medium text-muted-foreground">caption — 12px Labels, badges</p>
+              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">caption-xs — 11px Uppercase tags, table headers</p>
             </div>
           </SubSection>
         </Section>
@@ -208,24 +175,18 @@ export default function DesignSystemPage() {
 
         {/* Inputs */}
         <Section title="Inputs">
-          <div className="grid max-w-xl gap-6 rounded-lg border border-slate-200 bg-white p-6">
+          <div className="grid max-w-xl gap-6 rounded-lg border border-border bg-card p-6">
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-[13px] font-medium text-slate-700">
-                Email Address
-              </Label>
+              <Label htmlFor="email" className="text-[13px] font-medium text-foreground">Email Address</Label>
               <Input id="email" type="email" placeholder="you@example.com" />
-              <p className="text-xs text-slate-500">Helper text goes here.</p>
+              <p className="text-xs text-muted-foreground">Helper text goes here.</p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="phone" className="text-[13px] font-medium text-slate-700">
-                Phone Number
-              </Label>
+              <Label htmlFor="phone" className="text-[13px] font-medium text-foreground">Phone Number</Label>
               <Input id="phone" type="tel" placeholder="+91 XXXXX-XXXXX" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="disabled" className="text-[13px] font-medium text-slate-400">
-                Disabled Input
-              </Label>
+              <Label htmlFor="disabled" className="text-[13px] font-medium text-muted-foreground">Disabled Input</Label>
               <Input id="disabled" disabled placeholder="Cannot edit" />
             </div>
           </div>
@@ -234,46 +195,41 @@ export default function DesignSystemPage() {
         {/* Cards */}
         <Section title="Cards">
           <div className="grid grid-cols-3 gap-4">
-            {/* Default Card */}
             <Card>
               <CardHeader>
                 <CardTitle>Default Card</CardTitle>
-                <CardDescription>Standard card with neutral border</CardDescription>
+                <CardDescription>Standard shadcn card</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-slate-600">Card content goes here.</p>
+                <p className="text-sm text-muted-foreground">Card content goes here.</p>
               </CardContent>
             </Card>
 
-            {/* KPI Tile */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                 Active Leads
               </p>
-              <p className="font-display mt-3 text-[40px] leading-none font-semibold tracking-tight text-slate-900 tabular-nums">
+              <p className="font-display mt-3 text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
                 1,247
               </p>
-              <div className="text-success-600 mt-2.5 flex items-center gap-1.5 text-[13px] font-medium">
+              <div className="mt-2.5 flex items-center gap-1.5 text-[13px] font-medium text-success">
                 <span>↑</span>
                 <span>12.5%</span>
-                <span className="font-normal text-slate-400">vs last month</span>
+                <span className="font-normal text-muted-foreground">vs last month</span>
               </div>
             </div>
 
-            {/* Hot Lead Card (Yellow Accent) */}
-            <div className="border-brand-yellow-300 from-brand-yellow-50 rounded-xl border bg-gradient-to-br to-white p-6">
+            <div className="rounded-xl border border-border bg-gradient-to-br from-[#FF8557]/10 to-card p-6">
               <div className="flex items-center justify-between">
-                <p className="text-brand-yellow-700 text-[11px] font-semibold tracking-wide uppercase">
+                <p className="text-[11px] font-semibold tracking-wide text-accent uppercase">
                   Top Performer
                 </p>
-                <span className="bg-brand-yellow-400 text-brand-yellow-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                  HOT
-                </span>
+                <Badge variant="default">HOT</Badge>
               </div>
-              <p className="font-display mt-3 text-[40px] leading-none font-semibold tracking-tight text-slate-900 tabular-nums">
+              <p className="font-display mt-3 text-[40px] leading-none font-semibold tracking-tight text-foreground tabular-nums">
                 Ravi K.
               </p>
-              <p className="mt-2 text-[13px] text-slate-600">8 bookings this month</p>
+              <p className="mt-2 text-[13px] text-muted-foreground">8 bookings this month</p>
             </div>
           </div>
         </Section>
@@ -282,44 +238,12 @@ export default function DesignSystemPage() {
         <Section title="Badges">
           <SubSection label="Pipeline Stage Badges">
             <div className="flex flex-wrap gap-2">
-              <span className="bg-info-50 text-info-600 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Fresh
-              </span>
-              <span className="rounded-sm bg-slate-100 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-slate-700 uppercase">
-                Contacted
-              </span>
-              <span className="bg-brand-yellow-100 text-brand-yellow-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Qualified
-              </span>
-              <span className="bg-brand-yellow-100 text-brand-yellow-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Site Visit Scheduled
-              </span>
-              <span className="bg-brand-yellow-100 text-brand-yellow-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Site Visited ✓
-              </span>
-              <span className="bg-brand-red-100 text-brand-red-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Negotiation
-              </span>
-              <span className="bg-success-50 text-success-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Booked
-              </span>
-              <span className="rounded-sm bg-slate-100 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase line-through">
-                Lost
-              </span>
-            </div>
-          </SubSection>
-
-          <SubSection label="Temperature Badges">
-            <div className="flex flex-wrap gap-2">
-              <span className="bg-brand-red-100 text-brand-red-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                🔥 Hot
-              </span>
-              <span className="bg-brand-yellow-100 text-brand-yellow-700 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Warm
-              </span>
-              <span className="bg-info-50 text-info-600 rounded-sm px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase">
-                Cold
-              </span>
+              <span className="rounded-sm bg-info/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-info uppercase">Fresh</span>
+              <span className="rounded-sm bg-secondary px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Contacted</span>
+              <span className="rounded-sm bg-warning/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-warning uppercase">Qualified</span>
+              <span className="rounded-sm bg-warning/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-warning uppercase">Site Visit Scheduled</span>
+              <span className="rounded-sm bg-success/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-success uppercase">Booked</span>
+              <span className="rounded-sm bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-destructive uppercase line-through">Lost</span>
             </div>
           </SubSection>
 
@@ -337,19 +261,19 @@ export default function DesignSystemPage() {
         <Section title="Status Indicators">
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-2 text-sm">
-              <span className="bg-success-600 inline-block h-1.5 w-1.5 rounded-full" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-success" />
               Active / Connected
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="bg-brand-red-700 inline-block h-1.5 w-1.5 rounded-full" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" />
               Failed / Error
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="bg-brand-yellow-500 inline-block h-1.5 w-1.5 rounded-full" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-warning" />
               Pending
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-400" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-muted-foreground" />
               Inactive
             </div>
           </div>
@@ -359,24 +283,16 @@ export default function DesignSystemPage() {
         <Section title="Avatars">
           <div className="flex items-center gap-4">
             <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-brand-red-600 text-xs font-semibold text-white">
-                RK
-              </AvatarFallback>
+              <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">RK</AvatarFallback>
             </Avatar>
             <Avatar className="h-10 w-10">
-              <AvatarFallback className="bg-brand-red-600 text-sm font-semibold text-white">
-                AP
-              </AvatarFallback>
+              <AvatarFallback className="bg-primary text-sm font-semibold text-primary-foreground">AP</AvatarFallback>
             </Avatar>
             <Avatar className="h-12 w-12">
-              <AvatarFallback className="bg-brand-red-600 font-semibold text-white">
-                SM
-              </AvatarFallback>
+              <AvatarFallback className="bg-primary font-semibold text-primary-foreground">SM</AvatarFallback>
             </Avatar>
             <Avatar className="h-10 w-10">
-              <AvatarFallback className="bg-brand-yellow-400 text-brand-yellow-700 text-sm font-semibold">
-                TL
-              </AvatarFallback>
+              <AvatarFallback className="bg-accent text-sm font-semibold text-accent-foreground">TL</AvatarFallback>
             </Avatar>
           </div>
         </Section>
@@ -387,16 +303,10 @@ export default function DesignSystemPage() {
             <Button variant="default" onClick={() => toast.success('Lead assigned to Ravi Kumar')}>
               Success Toast
             </Button>
-            <Button
-              variant="destructive"
-              onClick={() => toast.error('Failed to save lead. Please retry.')}
-            >
+            <Button variant="destructive" onClick={() => toast.error('Failed to save lead. Please retry.')}>
               Error Toast
             </Button>
-            <Button
-              variant="secondary"
-              onClick={() => toast.info('Site visit scheduled for tomorrow 10:00 AM')}
-            >
+            <Button variant="secondary" onClick={() => toast.info('Site visit scheduled for tomorrow 10:00 AM')}>
               Info Toast
             </Button>
             <Button variant="ghost" onClick={() => toast.warning('Follow-up overdue for 3 leads')}>
@@ -405,24 +315,23 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        {/* Shadows */}
+        {/* Shadows & Radius */}
         <Section title="Shadows & Radius">
           <div className="flex flex-wrap gap-6">
-            <div className="flex h-24 w-36 items-center justify-center rounded-sm border border-slate-200 bg-white shadow-xs">
-              <span className="text-xs text-slate-500">radius-sm 4px</span>
-            </div>
-            <div className="flex h-24 w-36 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
-              <span className="text-xs text-slate-500">radius-md 6px</span>
-            </div>
-            <div className="flex h-24 w-36 items-center justify-center rounded-lg border border-slate-200 bg-white shadow-md">
-              <span className="text-xs text-slate-500">radius-lg 8px</span>
-            </div>
-            <div className="flex h-24 w-36 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-lg">
-              <span className="text-xs text-slate-500">radius-xl 12px</span>
-            </div>
-            <div className="flex h-24 w-36 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-lg">
-              <span className="text-xs text-slate-500">radius-2xl 16px</span>
-            </div>
+            {[
+              { label: 'xs / sm 4px', cls: 'shadow-xs' },
+              { label: 'sm / md 6px', cls: 'shadow-sm' },
+              { label: 'md / lg 8px', cls: 'shadow-md' },
+              { label: 'lg / xl 12px', cls: 'shadow-lg' },
+              { label: 'xl / 2xl 16px', cls: 'shadow-xl' },
+            ].map((s) => (
+              <div
+                key={s.label}
+                className={`flex h-24 w-36 items-center justify-center rounded-xl border border-border bg-card ${s.cls}`}
+              >
+                <span className="text-xs text-muted-foreground">{s.label}</span>
+              </div>
+            ))}
           </div>
         </Section>
 
@@ -441,8 +350,8 @@ export default function DesignSystemPage() {
               { label: '16 = 64px', w: 'w-16' },
             ].map((s) => (
               <div key={s.label} className="flex items-center gap-4">
-                <span className="w-24 font-mono text-xs text-slate-500">{s.label}</span>
-                <div className={`bg-brand-red-600 h-3 rounded-sm ${s.w}`} />
+                <span className="w-24 font-mono text-xs text-muted-foreground">{s.label}</span>
+                <div className="h-3 rounded-sm bg-primary" style={{ width: s.w }} />
               </div>
             ))}
           </div>

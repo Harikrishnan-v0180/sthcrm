@@ -44,18 +44,21 @@ export default function AIAskBox({
               key={i}
               onClick={() => onAsk(s)}
               disabled={isProcessing}
-              className="tag flex items-center gap-1.5 text-xs"
+              className="flex items-center gap-1.5 rounded-[14px] bg-white px-3 py-1.5 text-xs font-medium text-[#86868b]"
+              style={{ border: '1px solid rgba(0,0,0,0.04)' }}
             >
-              <Sparkles size={10} className="text-indigo-400" />
+              <Sparkles size={10} className="text-[#5B5CEB]" />
               {s}
             </button>
           ))}
         </div>
       )}
 
-      <div className={`group relative ${isProcessing ? 'pointer-events-none opacity-60' : ''}`}>
-        <div className="absolute -inset-0.5 rounded-[var(--radius-lg)] bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-500 opacity-20 blur-sm transition-opacity duration-300 group-hover:opacity-30" />
-        <div className="ask-input-glass relative flex items-center gap-2 p-1.5">
+      <div className={`relative ${isProcessing ? 'pointer-events-none opacity-60' : ''}`}>
+        <div
+          className="flex items-center gap-2 rounded-[14px] bg-white px-1.5 py-1.5 transition-all focus-within:shadow-sm"
+          style={{ border: '1px solid rgba(0,0,0,0.06)' }}
+        >
           <input
             ref={inputRef}
             type="text"
@@ -69,14 +72,14 @@ export default function AIAskBox({
             }}
             placeholder={placeholder}
             disabled={isProcessing}
-            className="flex-1 border-none bg-transparent px-3 py-2.5 text-sm text-[var(--foreground-primary)] outline-none placeholder:text-[var(--foreground-muted)]"
+            className="flex-1 border-none bg-transparent px-3 py-2.5 text-sm text-[#1d1d1f] outline-none placeholder:text-[#a1a1a6]"
           />
           <button
             onClick={handleSubmit}
             disabled={!query.trim() || isProcessing}
-            className="bg-premium-gradient rounded-[var(--radius-sm)] p-2.5 text-white transition-all hover:shadow-lg hover:shadow-indigo-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-[10px] bg-[#5B5CEB] p-2.5 text-white transition-all hover:bg-[#4a4ad6] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isProcessing ? <Loader2 size={16} className="processing-spin" /> : <Send size={16} />}
+            {isProcessing ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
           </button>
         </div>
       </div>

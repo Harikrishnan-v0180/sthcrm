@@ -1,11 +1,32 @@
 'use client';
 
+import { useState } from 'react';
 import { Shield, CheckCircle2, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FadeInWhenVisible } from '@/components/landing/motion/fade-in-when-visible';
 
 export function CtaSection() {
+  const [phone, setPhone] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!phone.trim()) return;
+    setSubmitted(true);
+  }
+
+  if (submitted)
+    return (
+      <section className="from-brand-navy-700 to-brand-navy-900 relative overflow-hidden bg-gradient-to-br py-24">
+        <div className="relative mx-auto max-w-3xl px-6 text-center">
+          <FadeInWhenVisible>
+            <p className="text-2xl font-bold text-white">Thanks! We&rsquo;ll call you back shortly.</p>
+          </FadeInWhenVisible>
+        </div>
+      </section>
+    );
+
   return (
     <section className="from-brand-navy-700 to-brand-navy-900 relative overflow-hidden bg-gradient-to-br py-24">
       {/* Noise texture overlay */}
@@ -37,19 +58,22 @@ export function CtaSection() {
           </p>
 
           {/* Phone CTA */}
-          <div className="mx-auto mt-10 flex max-w-md flex-col gap-3 sm:flex-row">
+          <form onSubmit={handleSubmit} className="mx-auto mt-10 flex max-w-md flex-col gap-3 sm:flex-row">
             <Input
               type="tel"
               placeholder="Your mobile number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               className="h-12 border-white/20 bg-white/10 text-white placeholder:text-white/50 focus-visible:border-white/50 focus-visible:ring-white/25"
             />
             <Button
+              type="submit"
               size="lg"
               className="bg-brand-yellow-400 text-brand-navy-800 hover:bg-brand-yellow-300 h-12 shrink-0 px-8 font-semibold"
             >
               Request Callback
             </Button>
-          </div>
+          </form>
 
           <p className="mt-4 text-sm text-white/70">
             or call us now —{' '}
