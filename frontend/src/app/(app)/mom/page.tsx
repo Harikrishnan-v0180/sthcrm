@@ -58,7 +58,7 @@ const SPEED_API = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL
   ? process.env.NEXT_PUBLIC_SPEED_AI_WS_URL.replace('ws://', 'http://')
       .replace('wss://', 'https://')
       .replace('/ws', '')
-  : 'http://127.0.0.1:8000';
+  : 'http://127.0.0.1:8001';
 
 const MIN_RECORD_MS = 1_000;
 

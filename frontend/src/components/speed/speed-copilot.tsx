@@ -161,7 +161,7 @@ async function fetchReport(
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
-const WS_URL = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8000/ws';
+const WS_URL = process.env.NEXT_PUBLIC_SPEED_AI_WS_URL ?? 'ws://127.0.0.1:8001/ws';
 
 function playAudio(chunks: string[]) {
   if (!chunks.length) return;

@@ -30,6 +30,7 @@ import operator
 from contextvars import ContextVar
 from datetime import date, datetime, timezone
 from pathlib import Path
+from pydantic import Field, create_model
 
 # pyrefly: ignore [missing-import]
 import edge_tts
@@ -69,7 +70,7 @@ SMART_MODEL: str = os.getenv("GROQ_SMART_MODEL", "llama-3.3-70b-versatile")
 WRITE_MODEL: str = os.getenv("WRITE_MODEL", "claude-haiku-4-5-20251001")
 # Analysis tier: Claude Sonnet 4.6 — deep analytical queries, full Claude.ai quality
 ANALYSIS_MODEL: str = os.getenv("ANALYSIS_MODEL", "claude-sonnet-4-6")
-SPEED_PORT: int = int(os.getenv("SPEED_PORT", "8000"))
+SPEED_PORT: int = int(os.getenv("SPEED_PORT", "8001"))
 ALLOWED_ORIGIN: str = os.getenv("ALLOWED_ORIGIN", "http://localhost:3000")
 MAX_HISTORY_TURNS: int = int(os.getenv("MAX_HISTORY_TURNS", "10"))
 AUDIO_CHUNK_BYTES: int = 15_000  # ~1s of MP3; send first chunk early
@@ -1226,7 +1227,7 @@ class AgentState(TypedDict):
     canvas_actions: Annotated[list, operator.add]
     jwt_token: str
 
-from pydantic import Field
+from pydantic import Field, create_model
 from langchain_core.tools import StructuredTool
 
 ALL_DYNAMIC_TOOLS = get_dynamic_tools(api_url=CRM_API_URL)
@@ -1268,14 +1269,12 @@ async def _crm_get(path: str, token: str, params: dict | None = None) -> str:
 # ── Missing analytics tools (not exported in OpenAPI spec) ──────────────
 _ANALYTICS_TOOLS = []
 
-async def _tool_source_breakdown(**kwargs):
+async def _tool_get_source_breakdown(**kwargs):
     return await _crm_get("/reports/source-breakdown", kwargs.get("_jwt_token", ""))
-_tool_source_breakdown.__name__ = "get_source_breakdown"
 
-async def _tool_conversion_trend(**kwargs):
+async def _tool_get_conversion_trend(**kwargs):
     period = kwargs.pop("period", "weekly")
     return await _crm_get("/reports/conversion-trend", kwargs.get("_jwt_token", ""), {"period": period})
-_tool_conversion_trend.__name__ = "get_conversion_trend"
 
 for _fn, _desc, _schema in [
     ("get_source_breakdown", "Lead source breakdown as a donut chart: which channels (Meta Ads, Walk-in, etc.) are generating leads.", {"period": None}),

@@ -80,7 +80,7 @@ export function LiveVoiceMentor({ scenarioPrompt, scenarioTitle, onClose }: Live
     setWsStatus('connecting');
     const wsUrl =
       process.env.NEXT_PUBLIC_SPEED_AI_WS_URL?.replace('/ws', '/ws/mentor') ||
-      'ws://127.0.0.1:8000/ws/mentor';
+      'ws://127.0.0.1:8001/ws/mentor';
     const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => {
