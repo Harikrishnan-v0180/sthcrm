@@ -39,6 +39,7 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
+    virtual-host: ${RABBITMQ_VHOST:/}
     username: ${RABBITMQ_USER:p2crm}
     password: ${RABBITMQ_PASSWORD:p2crm_dev}
 
