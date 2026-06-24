@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { ArrowLeft, Check, ChevronRight, ClockIcon, Loader2, MessagesSquare, Mic } from 'lucide-react';
+import { Check, ChevronRight, ClockIcon, Loader2, MessagesSquare, Mic } from 'lucide-react';
 import { toast } from 'sonner';
 import { rolePlayApi, projectsApi } from '@/lib/api/client';
 import type {
@@ -39,6 +39,7 @@ import {
 import { AvatarSelector } from '@/components/roleplay/avatar-selector';
 import { StartModeSelector } from '@/components/roleplay/start-mode-selector';
 import { RolePlayConfigurationSummary } from '@/components/roleplay/roleplay-configuration-summary';
+import { RolePlayNav } from '@/components/roleplay/roleplay-nav';
 
 const DURATION_OPTIONS = [
   { value: 300, label: '5 minutes' },
@@ -148,27 +149,18 @@ export default function RolePlaySetupPage() {
 
   return (
     <div className="space-y-5">
-      {/* Back navigation */}
-      <button
-        type="button"
-        onClick={() => router.push('/dashboard')}
-        className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-700"
-        aria-label="Back to CRM"
-      >
-        <ArrowLeft className="size-4" />
-        Back
-      </button>
-
       {/* Page header */}
       <header>
         <h1 className="font-display flex items-center gap-2 text-2xl font-semibold text-neutral-900">
           <MessagesSquare className="size-6 text-brand-red-600" />
-          Practice Role-Play
+          Role-Play AI Mentor
         </h1>
         <p className="mt-1 text-sm text-neutral-600">
-          Simulate a real customer conversation to sharpen your sales skills.
+          Simulate real customer conversations to sharpen your sales skills.
         </p>
       </header>
+
+      <RolePlayNav />
 
       {/* Progress steps */}
       <div className="flex items-center gap-1">

@@ -79,7 +79,8 @@ export function useWakeWordWatchdog(
         fatalErrorRef.current = true;
         return;
       }
-      if (event.error !== 'no-speech' && event.error !== 'aborted') {
+      // 'network' is transient (remote STT service blip) — onend will auto-restart
+      if (event.error !== 'no-speech' && event.error !== 'aborted' && event.error !== 'network') {
         console.error('[WakeWord] Error:', event.error);
       }
     };

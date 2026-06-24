@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { rolePlayApi } from '@/lib/api/client';
 import type { RolePlaySession, RolePlayStatus } from '@/lib/api/types';
+import { RolePlayNav } from '@/components/roleplay/roleplay-nav';
 import { getRolePlayLanguageLabel } from '@/lib/roleplay/languages';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -81,15 +81,7 @@ export default function RolePlayHistoryPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Header */}
-      <button
-        type="button"
-        onClick={() => router.push('/roleplay')}
-        className="flex w-fit items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-700"
-      >
-        <ArrowLeft className="size-4" />
-        Back to Role-Play
-      </button>
+      <RolePlayNav />
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">

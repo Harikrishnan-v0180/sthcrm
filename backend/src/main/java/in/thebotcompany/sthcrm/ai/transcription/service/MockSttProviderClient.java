@@ -6,14 +6,13 @@ import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
+/** Registers as the STT fallback for any provider value that isn't a real implementation. */
 @Component
-@ConditionalOnProperty(
-    name = "app.ai.stt.provider",
-    havingValue = "mock",
-    matchIfMissing = true)
+@ConditionalOnExpression(
+    "!'deepgram'.equals('${app.ai.stt.provider:mock}') and !'whisper'.equals('${app.ai.stt.provider:mock}')")
 public class MockSttProviderClient implements SttProviderClient {
 
   private static final Logger log = LoggerFactory.getLogger(MockSttProviderClient.class);

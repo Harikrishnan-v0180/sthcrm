@@ -9,6 +9,7 @@ import type { RolePlaySession, RolePlayAnalyticsOverview } from '@/lib/api/types
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { RolePlayNav } from '@/components/roleplay/roleplay-nav';
 
 const DIFFICULTY_LABEL: Record<string, string> = {
   BEGINNER: 'Beginner',
@@ -47,6 +48,8 @@ export default function RolePlayAnalyticsPage() {
 
   return (
     <div className="space-y-6">
+      <RolePlayNav />
+
       {/* Page header */}
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>

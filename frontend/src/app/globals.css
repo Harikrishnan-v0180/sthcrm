@@ -168,6 +168,13 @@
   --color-rose-400: #fb7185;
   --color-rose-500: #f43f5e;
   --color-rose-600: #e11d48;
+
+  /* ── Role-Play avatar stage palette (dark canvas) ───────── */
+  --color-rp-violet: #8b5cf6;   /* AI speaking / waveform */
+  --color-rp-cyan:   #22d3ee;   /* Employee speaking / waveform */
+  --color-rp-glow:   #a855f7;   /* AI generating glow */
+  --color-rp-text:   #f0f1f7;   /* Primary text on dark stage */
+  --color-rp-muted:  #94a3b8;   /* Secondary text on dark stage */
 }
 
 :root {
@@ -459,4 +466,34 @@
 /* gradient-radial utility (Tailwind 4 doesn't ship this by default). */
 .bg-gradient-radial {
   background-image: radial-gradient(circle, var(--tw-gradient-stops));
+}
+
+/* ─── Role-Play Avatar Stage ─────────────────────────────────────── */
+
+/* Waveform bar — used by VoiceWaveform component */
+@keyframes rp-waveform-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Particle rise — used by AtmosphericBackground component */
+@keyframes rp-particle-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(1);
+  }
+  20% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(0.5);
+  }
 }
