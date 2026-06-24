@@ -35,7 +35,7 @@ Groq's free tier is sufficient for production use. Speed AI uses:
 ### macOS / Linux
 
 ```bash
-cd /path/to/sth-crm-web/speed_ai
+cd /path/to/p2-crm-web/speed_ai
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 ### Windows (PowerShell)
 
 ```powershell
-cd C:\path\to\sth-crm-web\speed_ai
+cd C:\path\to\p2-crm-web\speed_ai
 
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -89,7 +89,7 @@ Everything else in `.env.example` has working defaults.
 ## Step 4 — Configure the Next.js frontend
 
 ```bash
-cd /path/to/sth-crm-web
+cd /path/to/p2-crm-web
 cp .env.example .env.local
 ```
 
@@ -122,7 +122,7 @@ CRM_SERVICE_TOKEN=
 **Terminal 2 — Speed AI server**
 
 ```bash
-cd /path/to/sth-crm-web/speed_ai
+cd /path/to/p2-crm-web/speed_ai
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 python speed_ai_server.py
 ```
@@ -138,7 +138,7 @@ INFO  uvicorn: Uvicorn running on http://0.0.0.0:8000
 **Terminal 3 — Next.js frontend**
 
 ```bash
-cd /path/to/sth-crm-web
+cd /path/to/p2-crm-web
 npm install
 npm run dev
 # Open: http://localhost:3000

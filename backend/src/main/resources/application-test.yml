@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sthcrm_test}
-    username: ${DB_USER:sthcrm}
-    password: ${DB_PASSWORD:sthcrm_dev}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:p2crm_test}
+    username: ${DB_USER:p2crm}
+    password: ${DB_PASSWORD:p2crm_dev}
 
   flyway:
     clean-disabled: false

@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Generate V61__seed_enhanced_demo_data.sql with realistic south Indian data via Claude."""
+
+import anthropic
+import os
+import re
+
+DOTENV = os.path.join(os.path.dirname(__file__), '..', 'speed_ai', '.env')
+
+def load_api_key():
+    with open(DOTENV) as f:
+        for line in f:
+            if line.startswith('ANTHROPIC_API_KEY='):
+                return line.strip().split('=', 1)[1]
+    raise SystemExit("ANTHROPIC_API_KEY not found in speed_ai/.env")
+
+# UUID ranges already used in V24+V60
+USED_UUIDS = """
+Leads:       00000000-0000-0000-0000-000000001001 to 00000000-0000-0000-0000-000000001030
+Customers:   cc000000-0000-0000-0000-000000000001 to cc000000-0000-0000-0000-000000000009
+Bookings:    b0000000-0000-0000-0000-000000000001 to b0000000-0000-0000-0000-000000000010
+Tasks:       00000000-0000-0000-0000-000000002001 to 00000000-0000-0000-0000-000000002010
+Site Visits: 00000000-0000-0000-0000-000000003001 to 00000000-0000-0000-0000-000000003006
+Call Logs:   00000000-0000-0000-0000-000000004001 to 00000000-0000-0000-0000-000000004015
+Towers:      00000000-0000-0000-0000-000000000200, 00000000-0000-0000-0000-000000000201, 00000000-0000-0000-0000-000000000202
+Units:       00000000-0000-0000-0000-000000000300 to 00000000-0000-0000-0000-000000000310
+Projects:    00000000-0000-0000-0000-000000000100, 00000000-0000-0000-0000-000000000101
+Campaigns:   00000000-0000-0000-0000-000000000400 to 00000000-0000-0000-0000-000000000402
+Users:       00000000-0000-0000-0000-000000000010 (admin), 00000000-0000-0000-0000-000000000011 (exec Ravi), 00000000-0000-0000-0000-000000000012 (manager Priya), 00000000-0000-0000-0000-000000000013 (exec2 Amit)
+CP:          00000000-0000-0000-0000-000000005001
+Tenant:      00000000-0000-0000-0000-000000000001
+"""
+
+PROMPT = f""""You are a SQL generator for a real estate CRM demo. Generate a Flyway migration file V61__seed_enhanced_demo_data.sql with INSERT statements using ONLY these used UUIDs as foreign keys.
+Add ON CONFLICT DO NOTHING to every INSERT.
+
+{USED_UUIDS}
+(Use new UUID ranges for all new data — avoid any collision with above.)
+
+Generate realistic, abundant south Indian data for ALL these tables (at least 10+ rows for main tables):
+1. leads (30 more leads — fresh, contacted, qualified, site_visit_scheduled, site_visited, negotiation, booking, lost stages). Use ONLY Telugu/Tamil/Kannada/Malayalam names.
+2. lead_sources (if empty — "Walk-in", "Reference", "Facebook Lead Ads", "Google Ads", "99acres", "MagicBricks", "Housing.com")
+3. tasks (25 tasks: followup_call, followup_meeting, followup_whatsapp, site_visit)
+4. site_visits (12 visits: scheduled, confirmed, done, no_show outcomes)
+5. call_logs (25 calls: outbound/inbound, connected/no_answer/busy/failed)
+6. whatsapp_messages (20 messages using V14 schema — outbound/inbound with templates)
+7. email_logs (15 emails using V15 schema)
+8. notifications (20 notifications using V11 schema using various notification types)
+9. customers (15 more customers tied to leads)
+10. bookings (8 more bookings with realistic price ranges)
+11. payment_receipts (12 receipts)
+12. tower_milestones (for any new towers added)
+13. construction_progress_updates (6 weekly updates)
+14. knowledge_base_articles (8 articles using V18 schema — project FAQs, pricing guides, documentation tips)
+15. ai_mentor_sessions (5 sessions using V41 schema)
+16. stories (5 posts — wins, marketing, training)
+17. channel_partner_commissions (5 commission records)
+18. campaign_daily_metrics (30 more days of data for existing campaigns)
+19. lead_notes (20 notes on various leads)
+20. gamification_scores, badges, leaderboard entries
+
+SOUTH INDIAN DATA REQUIREMENTS:
+- ALL person names: Telugu, Tamil, Kannada, Malayalam names ONLY (e.g., Venkata Subbaiah, Lakshmipathi, Parimala, Eswaraiah, Nagendra Babu, Soundarya, Maheshwari, Tirumalesh, Anjaneyulu, Narasimha Murthy)
+- Cities: Hyderabad, Chennai, Bangalore, Coimbatore, Vizag, Vijayawada, Kochi, Mysuru, Tirupati only
+- Phone numbers: +91 format with real Indian prefix (9876, 9849, 9989, etc.)
+- Budgets: realistic INR amounts (35L to 1.2Cr for 2BHK, 55L to 1.5Cr for 3BHK)
+- Email addresses: indian domains (gmail, yahoo, rediffmail, outlook)
+- Everything in one V61__seed_enhanced_demo_data.sql file
+
+Output ONLY the SQL — no commentary, no markdown."""
+
+def generate():
+    key = load_api_key()
+    client = anthropic.Anthropic(api_key=key)
+    print("Calling Claude to generate seed data (this may take a few minutes)...")
+    sql = ""
+    with client.messages.stream(
+        model="claude-haiku-4-5-20251001",
+        max_tokens=64000,
+        messages=[{"role": "user", "content": PROMPT}]
+    ) as stream:
+        for text in stream.text_stream:
+            print(text, end="", flush=True)
+            sql += text
+    print()
+    # Strip markdown code fences if present
+    sql = re.sub(r'^```sql\s*', '', sql)
+    sql = re.sub(r'\s*```$', '', sql)
+    sql = f"-- V61__seed_enhanced_demo_data.sql\n-- Generated by Claude for realistic south Indian demo data\n\n{sql}"
+    out_path = os.path.join(os.path.dirname(__file__), '..', 'backend',
+                            'src', 'main', 'resources', 'db', 'migration',
+                            'V61__seed_enhanced_demo_data.sql')
+    with open(out_path, 'w') as f:
+        f.write(sql)
+    lines = sql.count('\n')
+    print(f"Wrote {lines} lines to {out_path}")
+    return out_path
+
+if __name__ == '__main__':
+    generate()

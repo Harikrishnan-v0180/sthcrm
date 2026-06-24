@@ -2,11 +2,11 @@
 
 ## What it is
 
-**Speed AI** is a fully local, zero-cost voice executive assistant built into STH-CRM. It gives the founder and sales head hands-free, voice-driven access to the company's live CRM data and the full intelligence of a large language model — without any audio or query data leaving the founder's machine.
+**Speed AI** is a fully local, zero-cost voice executive assistant built into P2-CRM. It gives the founder and sales head hands-free, voice-driven access to the company's live CRM data and the full intelligence of a large language model — without any audio or query data leaving the founder's machine.
 
 Think of it as Jarvis from Iron Man, but grounded in your real pipeline numbers, your real team's activity, and your real follow-up tasks.
 
-Built and maintained by **The Bot Company** as part of the STH-CRM platform.
+Built and maintained by **The Bot Company** as part of the P2-CRM platform.
 
 ---
 

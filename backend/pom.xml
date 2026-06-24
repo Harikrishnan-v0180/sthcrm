@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>in.thebotcompany</groupId>
-    <artifactId>sth-crm</artifactId>
+    <artifactId>p2-crm</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>STH-CRM</name>
+    <name>P2-CRM</name>
     <description>AI-powered Sales CRM for Sri Tirumala Housing</description>
 
     <properties>

@@ -1,6 +1,6 @@
-# STH-CRM — Web client
+# P2-CRM — Web client
 
-Next.js 16 + React 19 + TypeScript + Tailwind 4 frontend for STH-CRM, an AI-powered sales CRM for Sri Tirumala Housing (Indian real estate). The web app is the primary surface — sales managers, team leads, and the sales head all live in it. Sales executives use the Flutter mobile app for field work.
+Next.js 16 + React 19 + TypeScript + Tailwind 4 frontend for P2-CRM, an AI-powered sales CRM for P2 (Indian real estate). The web app is the primary surface — sales managers, team leads, and the sales head all live in it. Sales executives use the Flutter mobile app for field work.
 
 This folder is the **web client in isolation** — copied from the monorepo for review/sharing. The full project (backend, mobile, docs, deploy) is at <https://github.com/sritharun242004/real-estate-GPT>.
 
@@ -12,7 +12,7 @@ Five reference docs in `docs/`. Pick whichever matches what you need:
 
 | Doc | What's in it |
 |---|---|
-| **[docs/ABOUT.md](./docs/ABOUT.md)** | What STH-CRM is, who uses it, problem solved, 28 modules across 5 phases, current production state, anti-scope guard rails |
+| **[docs/ABOUT.md](./docs/ABOUT.md)** | What P2-CRM is, who uses it, problem solved, 28 modules across 5 phases, current production state, anti-scope guard rails |
 | **[docs/API.md](./docs/API.md)** | 193 backend endpoints, auth flow (JWT + refresh), response shapes, full controller index, link to live Swagger |
 | **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** | System architecture, request lifecycle, async work via RabbitMQ, why each piece exists, deployment flow |
 | **[docs/DATA_MODEL.md](./docs/DATA_MODEL.md)** | Core entities, lead lifecycle (stage transitions), RBAC roles, multi-tenancy + RLS, ID/money/phone/timestamp conventions |
@@ -58,7 +58,7 @@ You'll need credentials provisioned by an admin — ask Tharun. Phone-number + p
 ## What's in this folder
 
 ```text
-sth-crm-web/
+p2-crm-web/
 ├── frontend/               # Next.js 16 App Router web client
 │   ├── src/                # React components, pages, hooks
 │   ├── public/             # Static assets

@@ -39,7 +39,7 @@ export default function DesignSystemPage() {
           <div className="flex items-center gap-3">
             <div className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: '#5B5CEB' }} />
             <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
-              STH CRM Design System
+              P2 CRM Design System
             </h1>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">

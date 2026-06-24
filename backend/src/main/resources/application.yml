@@ -1,6 +1,6 @@
 spring:
   application:
-    name: sth-crm
+    name: P2-CRM
 
   servlet:
     multipart:
@@ -9,9 +9,9 @@ spring:
       max-request-size: 110MB
 
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sthcrm}
-    username: ${DB_USER:sthcrm}
-    password: ${DB_PASSWORD:sthcrm_dev}
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:p2crm}}
+    username: ${DB_USER:p2crm}
+    password: ${DB_PASSWORD:p2crm_dev}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -39,8 +39,8 @@ spring:
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USER:sthcrm}
-    password: ${RABBITMQ_PASSWORD:sthcrm_dev}
+    username: ${RABBITMQ_USER:p2crm}
+    password: ${RABBITMQ_PASSWORD:p2crm_dev}
 
   jackson:
     default-property-inclusion: non_null
@@ -94,7 +94,7 @@ app:
       partner-id: ${AISENSY_PARTNER_ID:}
   email:
     provider: ${EMAIL_PROVIDER:mock}
-    from-address: ${EMAIL_FROM_ADDRESS:noreply@sthcrm.in}
+    from-address: ${EMAIL_FROM_ADDRESS:noreply@p2crm.in}
     from-name: ${EMAIL_FROM_NAME:Sri Tirumala Housing}
     tracking-base-url: ${EMAIL_TRACKING_BASE_URL:http://localhost:8080}
     # Public base URL where /assets/brand/* logos resolve from. Embedded in
@@ -135,7 +135,7 @@ app:
     s3:
       enabled: ${AWS_S3_ENABLED:false}
       region: ${AWS_REGION:ap-south-1}
-      bucket: ${AWS_S3_BUCKET:sth-crm-uploads}
+      bucket: ${AWS_S3_BUCKET:p2-crm-uploads}
       recordings-prefix: call-recordings/
 
 springdoc:
@@ -159,4 +159,4 @@ sentry:
   # Don't ship spans for healthcheck pings or actuator probes.
   ignored-spring-init: true
   in-app-includes:
-    - in.thebotcompany.sthcrm
+    - in.thebotcompany.p2crm

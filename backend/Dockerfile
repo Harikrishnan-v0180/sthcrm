@@ -11,7 +11,7 @@ RUN mvn -B -q -DskipTests dependency:go-offline
 # Now copy sources and build.
 COPY src ./src
 RUN mvn -B -q -DskipTests package \
- && mv target/$(ls target | grep -E 'sth-crm.*\.jar$' | head -1) target/app.jar
+ && mv target/$(ls target | grep -E 'p2-crm.*\.jar$' | head -1) target/app.jar
 
 # ---- Runtime stage: slim JRE on multi-arch (amd64 + arm64) --------------------
 FROM eclipse-temurin:21-jre

@@ -1,0 +1,44 @@
+package in.thebotcompany.p2crm.auth.dto;
+
+import in.thebotcompany.p2crm.auth.entity.Gender;
+import in.thebotcompany.p2crm.auth.entity.User;
+import in.thebotcompany.p2crm.auth.entity.UserRole;
+import in.thebotcompany.p2crm.auth.entity.UserStatus;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+public record UserResponse(
+    UUID id,
+    String email,
+    String phone,
+    String fullName,
+    UserRole role,
+    UUID teamId,
+    UUID reportingManagerId,
+    UserStatus status,
+    String address,
+    LocalDate dateOfBirth,
+    Gender gender,
+    boolean mustChangePassword,
+    Instant lastLoginAt,
+    Instant createdAt) {
+
+  public static UserResponse fromEntity(User user) {
+    return new UserResponse(
+        user.getId(),
+        user.getEmail(),
+        user.getPhone(),
+        user.getFullName(),
+        user.getRole(),
+        user.getTeamId(),
+        user.getReportingManagerId(),
+        user.getStatus(),
+        user.getAddress(),
+        user.getDateOfBirth(),
+        user.getGender(),
+        user.isMustChangePassword(),
+        user.getLastLoginAt(),
+        user.getCreatedAt());
+  }
+}
