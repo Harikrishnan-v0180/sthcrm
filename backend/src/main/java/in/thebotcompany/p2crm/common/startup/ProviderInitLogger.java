@@ -40,7 +40,7 @@ public class ProviderInitLogger {
 
   @PostConstruct
   public void logProviders() {
-    log.info("┌── STH-CRM provider matrix ─────────────────");
+    log.info("┌── P2-CRM provider matrix ─────────────────");
     log.info("│  TELEPHONY  : {}{}", telephonyProvider, banner(telephonyProvider));
     log.info("│  WHATSAPP   : {}{}", whatsappProvider, banner(whatsappProvider));
     log.info("│  EMAIL      : {}{}", emailProvider, banner(emailProvider));
