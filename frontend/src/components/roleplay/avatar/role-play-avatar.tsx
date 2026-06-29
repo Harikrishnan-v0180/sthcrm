@@ -3,7 +3,6 @@
 import type { AvatarGender, CustomerEmotion } from '@/lib/api/types';
 import type { SessionPhase } from '@/hooks/use-roleplay-session';
 import { RolePlayVideoAvatar } from './role-play-video-avatar';
-import { RolePlayFemaleAvatar } from './role-play-female-avatar';
 
 interface RolePlayAvatarProps {
   gender: AvatarGender;
@@ -43,11 +42,7 @@ export function RolePlayAvatar({ gender, phase, emotion, characterName }: RolePl
     <div className="flex h-full w-full flex-col">
       {/* Video fills all available height */}
       <div className="relative min-h-0 flex-1">
-        {gender === 'MALE' ? (
-          <RolePlayVideoAvatar phase={phase} characterName={characterName} />
-        ) : (
-          <RolePlayFemaleAvatar phase={phase} characterName={characterName} />
-        )}
+        <RolePlayVideoAvatar phase={phase} characterName={characterName} gender={gender === 'FEMALE' ? 'female' : 'male'} />
       </div>
 
       {emotion && (

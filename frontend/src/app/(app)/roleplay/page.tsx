@@ -275,7 +275,7 @@ export default function RolePlaySetupPage() {
                 </div>
 
                 <FormField label="AI Customer Avatar">
-                  <AvatarSelector value={avatarGender} onChange={setAvatarGender} />
+                  <AvatarSelector value={avatarGender} onChange={setAvatarGender} language={language} />
                 </FormField>
 
                 <FormField label="Who Starts the Conversation?">

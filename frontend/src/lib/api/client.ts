@@ -637,6 +637,93 @@ export const channelPartnersApi = {
   },
 };
 
+// ── Intelligence Dashboard ─────────────────────────────────────────────
+export const intelligenceApi = {
+  snapshot: () =>
+    api.get<import('./types').DashboardSnapshotResponse>('/dashboard/intelligence/snapshot'),
+
+  tickers: () =>
+    api.get<import('./types').TickersResponse>('/dashboard/intelligence/tickers'),
+
+  kpis: () =>
+    api.get<import('./types').KpisResponse>('/dashboard/intelligence/kpis'),
+
+  revenueSeries: (metric = 'Bookings', period = '1M') =>
+    api.get<import('./types').RevenuePipelineSeriesResponse>(
+      `/dashboard/intelligence/revenue-series?metric=${metric}&period=${period}`,
+    ),
+
+  funnel: () =>
+    api.get<import('./types').FunnelResponse>('/dashboard/intelligence/funnel'),
+
+  bookingConversion: () =>
+    api.get<import('./types').BookingConversionResponse>(
+      '/dashboard/intelligence/booking-conversion',
+    ),
+
+  collectionsProgress: () =>
+    api.get<import('./types').CollectionsProgressResponse>(
+      '/dashboard/intelligence/collections-progress',
+    ),
+
+  siteVisitTrend: (period = '1M') =>
+    api.get<import('./types').SiteVisitTrendResponse>(
+      `/dashboard/intelligence/site-visit-trend?period=${period}`,
+    ),
+
+  teamPerformance: (rankBy = 'Bookings', period = 'This Month') =>
+    api.get<import('./types').TeamPerformanceResponse>(
+      `/dashboard/intelligence/team-performance?rankBy=${rankBy}&period=${encodeURIComponent(period)}`,
+    ),
+
+  projectsAtGlance: () =>
+    api.get<import('./types').ProjectsAtGlanceResponse>(
+      '/dashboard/intelligence/projects-at-glance',
+    ),
+
+  revenueLeakage: () =>
+    api.get<import('./types').RevenueLeakageResponse>('/dashboard/intelligence/revenue-leakage'),
+
+  collectionAging: () =>
+    api.get<import('./types').CollectionAgingResponse>('/dashboard/intelligence/collection-aging'),
+
+  roleplayPerformance: () =>
+    api.get<import('./types').RoleplayPerformanceResponse>(
+      '/dashboard/intelligence/roleplay-performance',
+    ),
+
+  projectPerformance: () =>
+    api.get<import('./types').ProjectPerformanceResponse>('/dashboard/intelligence/project-performance'),
+
+  leadResponseHeatmap: (params?: {
+    metric?: string; viewMode?: string;
+    dateFrom?: string; dateTo?: string;
+    projectId?: string; teamId?: string; employeeId?: string;
+    leadSource?: string; campaignId?: string;
+  }) => {
+    const sp = new URLSearchParams();
+    if (params?.metric)     sp.set('metric',     params.metric);
+    if (params?.viewMode)   sp.set('viewMode',   params.viewMode);
+    if (params?.dateFrom)   sp.set('dateFrom',   params.dateFrom);
+    if (params?.dateTo)     sp.set('dateTo',     params.dateTo);
+    if (params?.projectId)  sp.set('projectId',  params.projectId);
+    if (params?.teamId)     sp.set('teamId',     params.teamId);
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    if (params?.leadSource) sp.set('leadSource', params.leadSource);
+    if (params?.campaignId) sp.set('campaignId', params.campaignId);
+    const qs = sp.toString();
+    return api.get<import('./types').LeadResponseHeatmapResponse>(
+      `/dashboard/intelligence/lead-response-heatmap${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  liveStream: (): EventSource => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    const url = `${API_BASE_URL}/dashboard/intelligence/live${token ? `?token=${encodeURIComponent(token)}` : ''}`;
+    return new EventSource(url);
+  },
+};
+
 // ── Dashboard ──────────────────────────────────────────────────────────
 export const dashboardApi = {
   executive: () => api.get<ExecutiveDashboardResponse>('/dashboard/executive'),
@@ -1159,6 +1246,16 @@ export const rolePlayApi = {
     });
   },
 
+  debriefTtsFetch: (debriefId: string, turnId: string): Promise<Response> => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    return fetch(`${API_BASE_URL}/roleplay/debriefs/${debriefId}/turns/${turnId}/tts`, {
+      method: 'POST',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+  },
+
   getAnalyticsOverview: (params?: {
     employeeId?: string;
     projectId?: string;
@@ -1194,6 +1291,96 @@ export const rolePlayApi = {
       `/roleplay/analytics/sessions?${sp.toString()}`,
     );
   },
+
+  getTeamAnalytics: (params?: { projectId?: string; from?: string; to?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    return api.get<import('./types').TeamMemberAnalytics[]>(
+      `/roleplay/analytics/team?${sp.toString()}`,
+    );
+  },
+
+  getBandDistribution: (params?: { employeeId?: string; projectId?: string; from?: string; to?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    return api.get<import('./types').BandDistributionPoint[]>(
+      `/roleplay/analytics/band-distribution?${sp.toString()}`,
+    );
+  },
+
+  getScoreTrend: (params?: { employeeId?: string; projectId?: string; from?: string; to?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    return api.get<import('./types').ScoreTrendPoint[]>(
+      `/roleplay/analytics/score-trend?${sp.toString()}`,
+    );
+  },
+
+  getCategoryAverages: (params?: { employeeId?: string; projectId?: string; from?: string; to?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.from) sp.set('from', params.from);
+    if (params?.to) sp.set('to', params.to);
+    return api.get<import('./types').CategoryAverage[]>(
+      `/roleplay/analytics/category-averages?${sp.toString()}`,
+    );
+  },
+
+  getDashboardAnalytics: (params?: {
+    range?: string;
+    projectId?: string;
+    scenarioId?: string;
+    languageCode?: string;
+    employeeId?: string;
+  }) => {
+    const sp = new URLSearchParams();
+    if (params?.range) sp.set('range', params.range);
+    if (params?.projectId) sp.set('projectId', params.projectId);
+    if (params?.scenarioId) sp.set('scenarioId', params.scenarioId);
+    if (params?.languageCode) sp.set('languageCode', params.languageCode);
+    if (params?.employeeId) sp.set('employeeId', params.employeeId);
+    return api.get<import('./types').RolePlayDashboardAnalytics>(
+      `/roleplay/analytics/dashboard?${sp.toString()}`,
+    );
+  },
+
+  // ── Coach Debrief ─────────────────────────────────────────────────────────
+
+  createOrGetDebrief: (sessionId: string) =>
+    api.post<import('./types').CoachDebriefSession>(`/roleplay/sessions/${sessionId}/debrief`),
+
+  getDebrief: (sessionId: string) =>
+    api.get<import('./types').CoachDebriefSession>(`/roleplay/sessions/${sessionId}/debrief`),
+
+  getWeakTurns: (sessionId: string) =>
+    api.get<import('./types').WeakTurnItem[]>(`/roleplay/sessions/${sessionId}/weak-turns`),
+
+  submitReflection: (
+    debriefId: string,
+    data: import('./types').CoachReflectionRequest,
+  ) =>
+    api.post<import('./types').DebriefTurnItem[]>(`/roleplay/debriefs/${debriefId}/turns`, data),
+
+  submitRetry: (
+    debriefId: string,
+    data: import('./types').RetryAttemptRequest,
+  ) =>
+    api.post<import('./types').RetryAttempt>(`/roleplay/debriefs/${debriefId}/retry`, data),
+
+  completeDebrief: (debriefId: string) =>
+    api.post<import('./types').CoachDebriefSession>(`/roleplay/debriefs/${debriefId}/complete`),
+
+  getCoachDebriefAnalytics: (params?: { from?: string; to?: string }) =>
+    api.get<import('./types').CoachDebriefAnalytics>('/roleplay/analytics/coach-debrief', { params }),
 };
 
 export function downloadCsv(blob: Blob, filename: string) {
@@ -1206,5 +1393,25 @@ export function downloadCsv(blob: Blob, filename: string) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+// ── Session Builder (self-service /me/* — employee always from JWT) ───────────
+export const sessionBuilderApi = {
+  analyseMe: (data: import('./types').BuilderAnalyseMeRequest) =>
+    api.post<import('./types').BuilderRunResponse>('/roleplay/session-builder/me/analyse', data),
+
+  getBuilderRun: (builderRunId: string) =>
+    api.get<import('./types').BuilderRunResponse>(`/roleplay/session-builder/me/${builderRunId}`),
+
+  customise: (builderRunId: string, data: import('./types').BuilderCustomiseRequest) =>
+    api.patch<import('./types').BuilderRunResponse>(
+      `/roleplay/session-builder/me/${builderRunId}/recommendation`,
+      data,
+    ),
+
+  createSession: (builderRunId: string) =>
+    api.post<import('./types').RolePlaySession>(
+      `/roleplay/session-builder/me/${builderRunId}/create-session`,
+    ),
+};
 
 export default api;

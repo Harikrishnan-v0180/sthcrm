@@ -136,6 +136,23 @@ app:
         api-key: ${GOOGLE_CLOUD_TTS_API_KEY:}
       sarvam:
         api-key: ${SARVAM_API_KEY:}
+        base-url: ${SARVAM_TTS_BASE_URL:https://api.sarvam.ai}
+        model: ${SARVAM_TTS_MODEL:bulbul:v3}
+        sample-rate: ${SARVAM_TTS_SAMPLE_RATE:24000}
+        output-codec: ${SARVAM_TTS_OUTPUT_CODEC:wav}
+        voices:
+          mani:
+            pace: ${SARVAM_MANI_PACE:1.12}
+          simran:
+            pace: ${SARVAM_SIMRAN_PACE:1.00}
+          shubh:
+            pace: ${SARVAM_SHUBH_PACE:1.08}
+          priya:
+            pace: ${SARVAM_PRIYA_PACE:1.00}
+          ratan:
+            pace: ${SARVAM_RATAN_PACE:1.08}
+          ishita:
+            pace: ${SARVAM_ISHITA_PACE:1.00}
       azure:
         api-key: ${AZURE_TTS_API_KEY:}
         region: ${AZURE_TTS_REGION:eastus}
@@ -164,6 +181,8 @@ app:
         format: ${OPENAI_TTS_FORMAT:mp3}
       evaluation:
         model: ${OPENAI_EVALUATION_MODEL:gpt-4.1-mini-2025-04-14}
+      coach:
+        model: ${OPENAI_COACH_MODEL:gpt-4.1-mini-2025-04-14}
   aws:
     # Static credentials (from backend/.env). Leave blank to fall back to the
     # SDK default chain (useful in prod where an EC2/ECS role provides them).
@@ -217,6 +236,18 @@ ai:
       browser-tts-enabled: ${ROLEPLAY_BROWSER_TTS_ENABLED:true}
       evaluation-prompt-version: ${ROLEPLAY_EVALUATION_PROMPT_VERSION:openai-roleplay-evaluation-v1}
       evaluation-temperature: ${ROLEPLAY_EVAL_TEMPERATURE:0.1}
+
+dashboard:
+  demo:
+    enabled: ${SOUTH_INDIA_SEED_ENABLED:false}
+    target: ${SOUTH_INDIA_SEED_TARGET:}
+    size: ${SOUTH_INDIA_SEED_SIZE:FULL}
+    profile: ${SOUTH_INDIA_SEED_PROFILE:SOUTH_INDIA_SHOWCASE}
+    seed: ${DASHBOARD_DEMO_DATA_SEED:20260625}
+    key: ${SOUTH_INDIA_SEED_KEY:}
+    dry-run: ${SOUTH_INDIA_SEED_DRY_RUN:true}
+    confirmation: ${SOUTH_INDIA_SEED_CONFIRMATION:}
+    allow-production: ${SOUTH_INDIA_SEED_ALLOW_PRODUCTION:false}
 
 logging:
   level:

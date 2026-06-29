@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isImmersive = IMMERSIVE_ROUTES.some((r) => pathname.startsWith(r));
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-dvh overflow-hidden bg-background">
       <Sidebar />
 
       {mobileMenuOpen && (
@@ -37,8 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {!isImmersive && <TopBar onMenuToggle={toggleMenu} />}
         <main
           className={cn(
-            'flex-1',
-            isImmersive ? 'flex flex-col overflow-hidden' : 'overflow-y-auto p-5 sm:p-7 lg:p-8',
+            isImmersive ? 'h-full flex flex-col overflow-hidden' : 'flex-1 overflow-y-auto p-5 sm:p-7 lg:p-8',
           )}
         >
           {children}

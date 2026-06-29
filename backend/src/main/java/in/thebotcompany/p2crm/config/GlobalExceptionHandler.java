@@ -16,9 +16,12 @@ import in.thebotcompany.p2crm.tasks.service.TaskException;
 import in.thebotcompany.p2crm.visits.service.VisitException;
 import java.net.URI;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.env.Environment;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -32,6 +35,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+  private final Environment env;
+
+  public GlobalExceptionHandler(Environment env) {
+    this.env = env;
+  }
+
+  private boolean isProduction() {
+    return Arrays.asList(env.getActiveProfiles()).stream().anyMatch(p -> p.contains("prod"));
+  }
 
   @ExceptionHandler(AuthException.class)
   public ProblemDetail handleAuthException(AuthException ex) {
@@ -185,6 +198,17 @@ public class GlobalExceptionHandler {
     return problem;
   }
 
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+    log.warn("[DB] DataIntegrityViolation: {}", ex.getMostSpecificCause().getMessage());
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+        HttpStatus.CONFLICT, "A record with this key already exists.");
+    problem.setTitle("Conflict");
+    problem.setType(URI.create("about:blank"));
+    problem.setProperty("timestamp", Instant.now());
+    return problem;
+  }
+
   @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
   public ProblemDetail handleOptimisticLockFailure(ObjectOptimisticLockingFailureException ex) {
     ProblemDetail problem =
@@ -208,13 +232,18 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ProblemDetail handleGeneric(Exception ex) {
-    log.error("Unhandled exception", ex);
+    log.error("Unhandled exception [{}]: {}", ex.getClass().getName(), ex.getMessage(), ex);
     ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(
             HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
     problem.setTitle("Internal Server Error");
     problem.setType(URI.create("about:blank"));
     problem.setProperty("timestamp", Instant.now());
+    if (!isProduction()) {
+      problem.setProperty("exceptionClass", ex.getClass().getName());
+      String msg = ex.getMessage();
+      problem.setProperty("exceptionMessage", msg != null && msg.length() > 400 ? msg.substring(0, 400) : msg);
+    }
     return problem;
   }
 }

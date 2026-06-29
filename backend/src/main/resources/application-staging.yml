@@ -1,0 +1,8 @@
+spring:
+  config:
+    activate:
+      on-profile: staging
+  datasource:
+    url: ${AWS_DATABASE_URL}
+    username: ${AWS_DATABASE_USERNAME}
+    password: ${AWS_DATABASE_PASSWORD}

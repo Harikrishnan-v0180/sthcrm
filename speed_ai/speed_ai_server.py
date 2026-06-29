@@ -1075,7 +1075,10 @@ def _verify_jwt(authorization: str | None) -> str:
         except Exception:
             return "unknown"
     try:
-        claims = jose_jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        # Accept all three HMAC variants — JJWT auto-picks the algorithm based on
+        # key byte length (≥32→HS256, ≥48→HS384, ≥64→HS512), so we can't know
+        # which one the backend used without inspecting the key ourselves.
+        claims = jose_jwt.decode(token, JWT_SECRET, algorithms=["HS256", "HS384", "HS512"])
         user_id = claims.get("sub") or claims.get("userId")
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token: missing subject claim.")

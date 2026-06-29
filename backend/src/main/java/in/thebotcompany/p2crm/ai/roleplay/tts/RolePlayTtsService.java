@@ -41,9 +41,11 @@ public class RolePlayTtsService {
 
   private final ObjectMapper objectMapper;
   private final HttpClient httpClient;
+  private final SarvamVoicePaceResolver voicePaceResolver;
 
-  public RolePlayTtsService(ObjectMapper objectMapper) {
-    this.objectMapper = objectMapper;
+  public RolePlayTtsService(ObjectMapper objectMapper, SarvamVoicePaceResolver voicePaceResolver) {
+    this.objectMapper     = objectMapper;
+    this.voicePaceResolver = voicePaceResolver;
     this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
   }
 
@@ -80,11 +82,13 @@ public class RolePlayTtsService {
   private TtsResult callSarvamTts(String text, String languageCode, String gender) {
     try {
       String speaker = selectSarvamSpeaker(languageCode, gender);
+      double pace    = voicePaceResolver.resolve(speaker);
       Map<String, Object> requestBody = Map.of(
           "inputs", List.of(text),
           "target_language_code", languageCode,
           "speaker", speaker,
           "model", "bulbul:v3",
+          "pace", pace,
           "enable_preprocessing", true);
 
       String body = objectMapper.writeValueAsString(requestBody);
@@ -195,10 +199,11 @@ public class RolePlayTtsService {
   private String selectSarvamSpeaker(String languageCode, String gender) {
     boolean female = "FEMALE".equalsIgnoreCase(gender);
     return switch (languageCode) {
-      case "te-IN" -> female ? "meera"    : "arvind";
-      case "hi-IN" -> female ? "pavithra" : "amol";
-      case "ta-IN" -> female ? "meera"    : "arvind";
-      default      -> female ? "meera"    : "arvind";
+      case "te-IN" -> female ? "priya"  : "shubh";
+      case "hi-IN" -> female ? "priya"  : "shubh";
+      case "ta-IN" -> female ? "ishita" : "ratan";
+      case "kn-IN" -> female ? "ishita" : "shubh";
+      default      -> female ? "simran" : "mani";   // en-IN
     };
   }
 

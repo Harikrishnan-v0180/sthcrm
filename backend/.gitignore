@@ -43,3 +43,7 @@ buildNumber.properties
 .classpath
 .settings/
 .metadata/
+
+# Demo seeder env files with real credentials — never commit these
+seed-local.env
+seed-aws.env

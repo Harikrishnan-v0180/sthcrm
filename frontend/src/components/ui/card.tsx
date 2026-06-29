@@ -12,7 +12,7 @@ function Card({
       data-slot="card"
       data-size={size}
       className={cn(
-        'group/card bg-card/80 backdrop-blur-xl border border-border shadow-lg text-card-foreground flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:-translate-y-1 hover:border-primary/30 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
+        'group/card bg-card border border-border/70 shadow-[0_2px_12px_rgba(15,23,42,0.05)] text-card-foreground flex flex-col gap-4 overflow-hidden rounded-2xl py-4 text-sm transition-all duration-200 ease-out hover:shadow-[0_8px_28px_rgba(91,92,235,0.10)] hover:-translate-y-0.5 hover:border-primary/25 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl @media(prefers-reduced-motion:reduce):hover:translate-y-0',
         className,
       )}
       {...props}

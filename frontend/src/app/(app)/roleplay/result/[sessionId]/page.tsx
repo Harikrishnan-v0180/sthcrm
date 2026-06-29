@@ -7,7 +7,7 @@ import type { AxiosError } from 'axios';
 import {
   ArrowLeft, Download, Loader2, CheckCircle, ArrowRight, Trophy,
   TrendingUp, MessageSquare, Clock, Activity, Lightbulb,
-  ShieldCheck, Star, RefreshCw, AlertCircle, XCircle, Quote,
+  ShieldCheck, Star, RefreshCw, AlertCircle, XCircle, Quote, Brain,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { rolePlayApi } from '@/lib/api/client';
@@ -344,6 +344,15 @@ export default function ResultPage({ params }: PageProps) {
                 <Download className="mr-1.5 size-4" />
               )}
               {isDownloading ? 'Preparing Report…' : 'Download Complete Report'}
+            </Button>
+          )}
+          {isCompleted && (
+            <Button
+              onClick={() => router.push(`/roleplay/session/${sessionId}/coach`)}
+              className="whitespace-nowrap bg-violet-600 text-white hover:bg-violet-700"
+            >
+              <Brain className="mr-1.5 size-4" />
+              Start AI Coach Debrief
             </Button>
           )}
           <Button

@@ -220,6 +220,24 @@
   display: none;
 }
 
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 9999px;
+}
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 70, 229, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -286,14 +304,42 @@
 .card-premium {
   background: var(--card);
   border-radius: var(--radius-2xl);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm-val);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
   padding: 24px;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .card-premium:hover {
-  box-shadow: var(--shadow-md-val);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(91, 92, 235, 0.10);
+  border-color: rgba(91, 92, 235, 0.20);
+  transform: translateY(-2px);
+}
+
+/* Dashboard-specific utilities */
+.dashboard-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+  min-width: 0;
+}
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(91, 92, 235, 0.10);
+  border-color: rgba(91, 92, 235, 0.20);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-card:hover {
+    transform: none;
+  }
+}
+
+/* Chart containers — prevent horizontal overflow */
+.dashboard-chart-container {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .card-glass {

@@ -7,11 +7,12 @@ import type { SessionPhase } from '@/hooks/use-roleplay-session';
 interface RolePlayVideoAvatarProps {
   phase: SessionPhase;
   characterName: string;
+  gender?: 'male' | 'female';
 }
 
 const SPEAK_PHASES = new Set<SessionPhase>(['AI_SPEAKING']);
 
-export function RolePlayVideoAvatar({ phase, characterName }: RolePlayVideoAvatarProps) {
+export function RolePlayVideoAvatar({ phase, characterName, gender = 'male' }: RolePlayVideoAvatarProps) {
   const speakRef = useRef<HTMLVideoElement>(null);
   const listenRef = useRef<HTMLVideoElement>(null);
   const [speakLoaded, setSpeakLoaded] = useState(false);
@@ -20,6 +21,8 @@ export function RolePlayVideoAvatar({ phase, characterName }: RolePlayVideoAvata
 
   const isSpeaking = SPEAK_PHASES.has(phase);
   const isSpeakingRef = useRef(isSpeaking);
+  const speakSrc = gender === 'female' ? '/avatars/female/f_speak.mp4' : '/avatars/male/ma_speak.mp4';
+  const listenSrc = gender === 'female' ? '/avatars/female/f_listen.mp4' : '/avatars/male/m_listen.mp4';
   isSpeakingRef.current = isSpeaking;
 
   // Drive speak video
@@ -87,7 +90,7 @@ export function RolePlayVideoAvatar({ phase, characterName }: RolePlayVideoAvata
         }}
         onLoadedData={() => setListenLoaded(true)}
       >
-        <source src="/avatars/male/male-listen.mp4" type="video/mp4" />
+        <source src={listenSrc} type="video/mp4" />
       </video>
 
       {/* Speak video — visible during AI_SPEAKING / AI_AUDIO_LOADING */}
@@ -104,7 +107,7 @@ export function RolePlayVideoAvatar({ phase, characterName }: RolePlayVideoAvata
         }}
         onLoadedData={() => setSpeakLoaded(true)}
       >
-        <source src="/avatars/male/male-speak.mp4" type="video/mp4" />
+        <source src={speakSrc} type="video/mp4" />
       </video>
     </div>
   );

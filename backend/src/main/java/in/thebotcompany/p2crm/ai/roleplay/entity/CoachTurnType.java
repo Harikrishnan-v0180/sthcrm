@@ -1,0 +1,13 @@
+package in.thebotcompany.p2crm.ai.roleplay.entity;
+
+public enum CoachTurnType {
+  COACH_OPENING,
+  COACH_QUESTION,
+  EMPLOYEE_REFLECTION,
+  COACH_EXPLANATION,
+  RETRY_PROMPT,
+  EMPLOYEE_RETRY,
+  RETRY_FEEDBACK,
+  IMPROVEMENT_SUMMARY,
+  COACH_CLOSING
+}

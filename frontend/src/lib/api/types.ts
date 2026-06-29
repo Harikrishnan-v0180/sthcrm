@@ -2014,3 +2014,712 @@ export interface RolePlayAnalyticsOverview {
   totalCompleted: number;
   averageScore: number;
 }
+
+export interface TeamMemberAnalytics {
+  employeeId: string;
+  employeeName: string;
+  totalSessions: number;
+  averageScore: number;
+  bestScore: number;
+  lastSessionAt: string | null;
+}
+
+export interface CategoryAverage {
+  category: EvaluationCategory;
+  averageScore: number;
+  maximumScore: number;
+  percentage: number;
+}
+
+export interface ScoreTrendPoint {
+  week: string;
+  averageScore: number;
+  sessionCount: number;
+}
+
+export interface BandDistributionPoint {
+  band: PerformanceBand;
+  count: number;
+}
+
+// ── Role-Play Analytics Dashboard (aggregate endpoint) ─────────────────────
+
+export interface DashboardSummary {
+  sessionsCompleted: number;
+  sessionsChangePct: number | null;
+  averageScore: number;
+  averageScoreChangePts: number | null;
+  participants: number;
+  participantsChange: number | null;
+  topScore: number | null;
+  topScoreEmployeeId: string | null;
+  topScoreEmployeeName: string | null;
+  comparisonAvailable: boolean;
+}
+
+export interface DashboardScoreTrend {
+  bucket: string;
+  bucketLabel: string;
+  averageScore: number;
+  sessionCount: number;
+  participantCount: number;
+}
+
+export interface DashboardBand {
+  band: string;
+  label: string;
+  count: number;
+  percentage: number;
+}
+
+export interface DashboardCategory {
+  category: string;
+  label: string;
+  averageScore: number;
+  maximumScore: number;
+  percentage: number;
+}
+
+export interface DashboardLeaderboardEntry {
+  rank: number;
+  employeeId: string;
+  employeeName: string;
+  initials: string;
+  sessions: number;
+  averageScore: number;
+  bestScore: number;
+  lastSessionAt: string | null;
+}
+
+export interface DashboardRecentSession {
+  id: string;
+  employeeName: string;
+  scenarioName: string;
+  personaName: string;
+  projectName: string;
+  difficulty: string;
+  languageCode: string;
+  durationSeconds: number | null;
+  overallScore: number | null;
+  performanceBand: string | null;
+  status: string;
+  evaluationStatus: string;
+  completedAt: string | null;
+}
+
+export interface DashboardInsights {
+  strongestCategory: string | null;
+  strongestCategoryLabel: string | null;
+  strongestCategoryPct: number;
+  weakestCategory: string | null;
+  weakestCategoryLabel: string | null;
+  weakestCategoryPct: number;
+  employeesNeedingCoaching: number;
+}
+
+export interface RolePlayDashboardAnalytics {
+  summary: DashboardSummary;
+  scoreTrend: DashboardScoreTrend[];
+  performanceBands: DashboardBand[];
+  categoryPerformance: DashboardCategory[];
+  leaderboard: DashboardLeaderboardEntry[];
+  recentSessions: DashboardRecentSession[];
+  insights: DashboardInsights;
+  generatedAt: string;
+}
+
+// ── Intelligence Dashboard ──────────────────────────────────────────────────
+
+export type TrendDirection = 'UP' | 'DOWN' | 'NEUTRAL';
+
+export interface TickerCard {
+  id: string;
+  label: string;
+  value: string;
+  changePercent: number;
+  changeDirection: TrendDirection;
+  comparisonLabel: string;
+  sparkline: number[];
+  computedAt: string;
+}
+
+export interface TickersResponse {
+  hotLeads: TickerCard;
+  bookingVelocity: TickerCard;
+  collectionRate: TickerCard;
+  conversionTrend: TickerCard;
+  siteVisitRate: TickerCard;
+  revenueMomentum: TickerCard;
+  computedAt: string;
+}
+
+export interface KpiCard {
+  id: string;
+  label: string;
+  value: string;
+  previousValue: string;
+  trendPercent: number;
+  trendDirection: TrendDirection;
+  sparkline: number[];
+  drillDownPath: string;
+  hint: string;
+}
+
+export interface KpisResponse {
+  pipelineTotal: KpiCard;
+  visitsToday: KpiCard;
+  bookingsThisMonth: KpiCard;
+  teamConversion: KpiCard;
+  collectionsThisMonth: KpiCard;
+  outstandingAmount: KpiCard;
+  newLeads: KpiCard;
+  activeProjects: KpiCard;
+  computedAt: string;
+}
+
+// ── AI Coach Debrief ────────────────────────────────────────────────────────
+
+export type CoachDebriefStatus =
+  | 'CREATED'
+  | 'ACTIVE'
+  | 'PAUSED'
+  | 'COMPLETED'
+  | 'FAILED';
+
+export type CoachSpeaker = 'COACH' | 'EMPLOYEE';
+
+export type CoachTurnType =
+  | 'COACH_OPENING'
+  | 'COACH_QUESTION'
+  | 'EMPLOYEE_REFLECTION'
+  | 'COACH_EXPLANATION'
+  | 'RETRY_PROMPT'
+  | 'EMPLOYEE_RETRY'
+  | 'RETRY_FEEDBACK'
+  | 'IMPROVEMENT_SUMMARY'
+  | 'COACH_CLOSING';
+
+export type CoachDebriefState =
+  | 'LOADING'
+  | 'READY'
+  | 'COACH_SPEAKING'
+  | 'LISTENING'
+  | 'EMPLOYEE_SPEAKING'
+  | 'ANALYSING'
+  | 'RETRY_READY'
+  | 'RETRY_LISTENING'
+  | 'SCORING_RETRY'
+  | 'COMPARISON_READY'
+  | 'PAUSED'
+  | 'COMPLETING'
+  | 'COMPLETED'
+  | 'FAILED';
+
+export interface WeakTurnItem {
+  turnId: string;
+  turnSequence: number;
+  customerQuestion: string;
+  employeeResponse: string;
+  category: string | null;
+  originalScore: number;
+  maximumScore: number;
+  scorePercent: number;
+  issues: string[];
+  coachingRecommendation: string;
+}
+
+export interface DebriefTurnItem {
+  id: string;
+  speaker: CoachSpeaker;
+  turnType: CoachTurnType;
+  text: string;
+  relatedRoleplayTurnId: string | null;
+  sequenceNumber: number;
+  requestedCategory: string | null;
+  coachIntent: string | null;
+  createdAt: string;
+}
+
+export interface RetryAttempt {
+  id: string;
+  originalRoleplayTurnId: string;
+  originalResponse: string;
+  improvedResponse: string;
+  originalScore: number;
+  newScore: number;
+  improvement: number;
+  improvedAreas: string[];
+  remainingIssues: string[];
+  coachFeedback: string;
+  createdAt: string;
+}
+
+export type CoachStage =
+  | 'OPENING'
+  | 'EVIDENCE_REVIEW'
+  | 'REFLECTION'
+  | 'DIAGNOSIS'
+  | 'GUIDANCE'
+  | 'RETRY_PREPARATION'
+  | 'RETRY'
+  | 'RETRY_SCORING'
+  | 'COMPARISON'
+  | 'NEXT_ACTION'
+  | 'COMPLETED';
+
+export interface CoachDebriefSession {
+  id: string;
+  roleplaySessionId: string;
+  status: CoachDebriefStatus;
+  currentStage: CoachStage;
+  selectedWeakTurnId: string | null;
+  languageCode: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  turns: DebriefTurnItem[];
+  weakTurns: WeakTurnItem[];
+  selectedWeakTurn: WeakTurnItem | null;
+  latestRetry: RetryAttempt | null;
+  // Voice profile — read-only, set by backend from the original roleplay session.
+  // Null when the session used browser TTS.
+  coachVoiceProvider: string | null;
+  coachVoiceModel: string | null;
+  coachVoiceSpeaker: string | null;
+  coachVoiceLanguage: string | null;
+  voiceProfileSource: string | null;
+}
+
+export interface CoachReflectionRequest {
+  text: string;
+  /** EvaluationCategory enum name from the UI (e.g. 'PROJECT_KNOWLEDGE'). Optional. */
+  requestedCategory?: string;
+  source?: string;
+  idempotencyKey?: string;
+}
+
+export interface RetryAttemptRequest {
+  originalRoleplayTurnId: string;
+  improvedResponse: string;
+  idempotencyKey?: string;
+}
+
+export interface EmployeeDebriefDetail {
+  employeeId: string;
+  employeeName: string;
+  originalScore: number;
+  retryScore: number | null;
+  improvement: number | null;
+  weakCategory: string | null;
+  coachingCompleted: boolean;
+  nextRecommendedScenario: string | null;
+}
+
+export interface CoachDebriefAnalytics {
+  debriefStarted: number;
+  debriefCompleted: number;
+  debriefSkipped: number;
+  averageRetryImprovement: number;
+  mostCommonWeakCategory: string | null;
+  employeesRequiringHumanCoaching: number;
+  employeesWithStrongImprovement: number;
+  employeeDetails: EmployeeDebriefDetail[];
+}
+
+export interface SeriesPoint {
+  date: string;
+  value: number;
+  previousValue: number | null;
+  movingAvg: number | null;
+  target: number | null;
+  eventLabel: string | null;
+}
+
+export interface OhlcPoint {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface ForecastPoint {
+  date: string;
+  actual: number | null;
+  forecast: number | null;
+  confidenceLow: number | null;
+  confidenceHigh: number | null;
+  bestCase: number | null;
+  riskCase: number | null;
+  target: number | null;
+}
+
+export interface RevenuePipelineSeriesResponse {
+  metric: string;
+  period: string;
+  trendSeries: SeriesPoint[];
+  ohlcSeries: OhlcPoint[];
+  forecastSeries: ForecastPoint[];
+  currentTotal: number;
+  previousTotal: number;
+  changePercent: number;
+  computedAt: string;
+}
+
+export interface FunnelStageDetail {
+  stage: string;
+  displayName: string;
+  count: number;
+  percentOfInitial: number;
+  dropOffFromPrevious: number;
+  avgDaysInStage: number | null;
+  pipelineValuePaise: number;
+  color: string;
+  drillDownPath: string;
+}
+
+export interface FunnelResponse {
+  stages: FunnelStageDetail[];
+  totalLeads: number;
+  computedAt: string;
+}
+
+export interface BookingConversionResponse {
+  converted: number;
+  inNegotiation: number;
+  qualified: number;
+  lost: number;
+  totalOpportunities: number;
+  conversionRate: number;
+  previousConversionRate: number;
+  pointChange: number;
+  period: string;
+  computedAt: string;
+}
+
+export interface CollectionsProgressResponse {
+  targetAmountPaise: number;
+  collectedAmountPaise: number;
+  remainingAmountPaise: number;
+  collectionPercent: number;
+  overdueAmountPaise: number;
+  expectedThisMonthPaise: number;
+  period: string;
+  computedAt: string;
+}
+
+export interface SiteVisitPoint {
+  date: string;
+  scheduled: number;
+  completed: number;
+  noShow: number;
+  rescheduled: number;
+  convertedToBooking: number;
+}
+
+export interface SiteVisitTrendResponse {
+  series: SiteVisitPoint[];
+  totalScheduled: number;
+  totalCompleted: number;
+  totalNoShow: number;
+  totalRescheduled: number;
+  totalConverted: number;
+  completionRate: number;
+  conversionRate: number;
+  period: string;
+  computedAt: string;
+}
+
+export interface AgingBucket {
+  label: string;
+  amountPaise: number;
+  customerCount: number;
+  percentage: number;
+  riskStatus: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  drillDownPath: string;
+}
+
+export interface CollectionAgingResponse {
+  buckets: AgingBucket[];
+  totalOverduePaise: number;
+  totalOverdueCount: number;
+  computedAt: string;
+}
+
+export interface ExecutiveRankItem {
+  rank: number;
+  userId: string;
+  name: string;
+  avatarUrl: string | null;
+  leadsAssigned: number;
+  followUpsCompleted: number;
+  siteVisits: number;
+  bookings: number;
+  bookingValuePaise: number;
+  collectionsPaise: number;
+  conversionRate: number;
+  avgResponseTimeHours: number | null;
+  trendSparkline: number[];
+  trendDirection: TrendDirection;
+}
+
+export interface TeamPerformanceResponse {
+  executives: ExecutiveRankItem[];
+  rankingBy: string;
+  period: string;
+  computedAt: string;
+}
+
+export interface ProjectGlanceItem {
+  projectId: string;
+  name: string;
+  status: string;
+  totalInventory: number;
+  availableUnits: number;
+  soldPercent: number;
+  bookingValuePaise: number;
+  collectionsPaise: number;
+  outstandingPaise: number;
+  leadDemand: number;
+  conversionRate: number;
+  riskStatus: 'LOW' | 'MEDIUM' | 'HIGH';
+}
+
+export interface ProjectsAtGlanceResponse {
+  projects: ProjectGlanceItem[];
+  computedAt: string;
+}
+
+export interface LeakageItem {
+  id: string;
+  category: string;
+  label: string;
+  count: number;
+  estimatedValuePaise: number;
+  drillDownPath: string;
+}
+
+export interface RevenueLeakageResponse {
+  items: LeakageItem[];
+  totalLeakageLeads: number;
+  estimatedRecoverablePipelinePaise: number;
+  estimatedRecoverableRevenuePaise: number;
+  computedAt: string;
+}
+
+export interface RoleplayEmployeeStat {
+  userId: string;
+  name: string;
+  sessionsCompleted: number;
+  avgScore: number;
+  band: string;
+  needsCoaching: boolean;
+}
+
+export interface RoleplayScoreTrendPoint {
+  date: string;
+  averageScore: number;
+  sessions: number;
+}
+
+export interface LanguagePerformanceItem {
+  language: string;
+  sessions: number;
+  averageScore: number;
+}
+
+export interface RoleplayPerformanceResponse {
+  totalSessionsCompleted: number;
+  avgScore: number | null;
+  employeesTrained: number;
+  employeesNeedingCoaching: number;
+  completionRate: number | null;
+  avgDurationSeconds: number | null;
+  strongestSkill: string | null;
+  weakestSkill: string | null;
+  scoreChange: number | null;
+  commonWeakSkills: string[];
+  topPerformers: RoleplayEmployeeStat[];
+  needsCoachingList: RoleplayEmployeeStat[];
+  scoreTrend: RoleplayScoreTrendPoint[];
+  languagePerformance: LanguagePerformanceItem[];
+  computedAt: string;
+}
+
+export interface ProjectPerformanceItem {
+  projectId: string;
+  projectName: string;
+  city: string;
+  locality: string;
+  bookingValuePaise: number;
+  collectionsPaise: number;
+  pipelineValuePaise: number;
+  bookingsCount: number;
+  conversionRate: number;
+  collectionRate: number;
+  totalInventory: number;
+  soldUnits: number;
+  soldPercent: number;
+  previousBookingValuePaise: number;
+  bookingValueTrend: number;
+  riskStatus: 'LOW' | 'MEDIUM' | 'HIGH';
+}
+
+export interface ProjectPerformanceResponse {
+  projects: ProjectPerformanceItem[];
+  period: string;
+  computedAt: string;
+}
+
+// ── Lead Response Heatmap ──────────────────────────────────────────────────
+
+export interface LeadResponseHeatmapCell {
+  xIndex: number;
+  yIndex: number;
+  value: number;
+  displayValue: string;
+  sampleSize: number;
+  severity: 'GOOD' | 'NORMAL' | 'WARNING' | 'CRITICAL' | 'NO_DATA';
+}
+
+export interface LeadResponseHeatmapResponse {
+  xAxis: string[];
+  yAxis: string[];
+  cells: LeadResponseHeatmapCell[];
+  metric: string;
+  viewMode: string;
+  overallValue: number;
+  overallDisplayValue: string;
+  totalSampleSize: number;
+  dateFrom: string;
+  dateTo: string;
+  computedAt: string;
+}
+
+export interface DashboardSnapshotResponse {
+  tickers: TickersResponse;
+  kpis: KpisResponse;
+  funnel: FunnelResponse;
+  bookingConversion: BookingConversionResponse;
+  collectionsProgress: CollectionsProgressResponse;
+  revenueLeakage: RevenueLeakageResponse;
+  computedAt: string;
+}
+
+// ── Session Builder ─────────────────────────────────────────────────────────
+
+export type BuilderRunStatus =
+  | 'ANALYSING'
+  | 'SESSION_READY'
+  | 'CREATING_SESSION'
+  | 'SESSION_CREATED'
+  | 'FAILED'
+  | 'CANCELLED';
+
+export type SkillCategory =
+  | 'OPENING'
+  | 'QUALIFICATION'
+  | 'LISTENING'
+  | 'PROJECT_KNOWLEDGE'
+  | 'VALUE_EXPLANATION'
+  | 'OBJECTION_HANDLING'
+  | 'COMPETITOR_COMPARISON'
+  | 'COMMUNICATION'
+  | 'COMPLIANCE'
+  | 'SITE_VISIT_CLOSING'
+  | 'FOLLOW_UP'
+  | 'NEGOTIATION';
+
+export type WeaknessPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+export interface BuilderSkillScore {
+  skillCategory: SkillCategory;
+  score: number;
+  confidence: number;
+  sourceCount: number;
+}
+
+export interface BuilderWeakness {
+  skillCategory: SkillCategory;
+  priority: WeaknessPriority;
+  skillScore: number;
+  businessImpact: number;
+  evidence: string[];
+  rank: number;
+}
+
+export interface BuilderRecommendation {
+  scenarioId: string | null;
+  scenarioName: string | null;
+  personaId: string | null;
+  personaName: string | null;
+  difficulty: RolePlayDifficulty;
+  projectId: string | null;
+  projectName: string | null;
+  targetScore: number;
+  durationSeconds: number;
+  focusAreas: string[];
+  languageCode: string;
+  avatarGender: AvatarGender;
+  conversationStartMode: ConversationStartMode;
+}
+
+export interface BuilderEvidence {
+  title: string;
+  evidenceSummary: string;
+  impact: string;
+}
+
+export interface BuilderPreview {
+  customerOpening: string;
+  expectedObjections: number;
+  keyChallenges: string[];
+  successCriteria: string[];
+}
+
+export interface BuilderRunResponse {
+  builderRunId: string;
+  status: BuilderRunStatus;
+  employee: {
+    id: string;
+    name: string;
+    role: string;
+  };
+  analysis: {
+    overallPerformanceScore: number;
+    confidence: number;
+    processedSources: number;
+    availableSources: number;
+    skillScores: BuilderSkillScore[];
+  };
+  weaknesses: BuilderWeakness[];
+  recommendation: BuilderRecommendation | null;
+  explanation: BuilderEvidence[];
+  preview: BuilderPreview | null;
+}
+
+export interface BuilderAnalyseRequest {
+  employeeId?: string;
+  projectId?: string;
+  idempotencyKey?: string;
+}
+
+/** Self-service variant — no employeeId accepted from the client. */
+export interface BuilderAnalyseMeRequest {
+  projectId?: string;
+  idempotencyKey?: string;
+}
+
+export interface BuilderCustomiseRequest {
+  projectId?: string;
+  scenarioId?: string;
+  personaId?: string;
+  difficulty?: RolePlayDifficulty;
+  languageCode?: string;
+  avatarGender?: AvatarGender;
+  conversationStartMode?: ConversationStartMode;
+  durationSeconds?: number;
+  targetScore?: number;
+  focusAreas?: string[];
+}

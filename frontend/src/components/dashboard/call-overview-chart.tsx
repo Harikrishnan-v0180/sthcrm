@@ -1,6 +1,6 @@
 'use client';
 
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { PieChart, Pie, Cell } from 'recharts';
 
 interface CallOverviewChartProps {
   total: number;
@@ -26,24 +26,22 @@ export function CallOverviewChart({ total, connected, connectRate }: CallOvervie
   return (
     <div className="flex flex-col items-center">
       <div className="relative" style={{ width: 180, height: 180 }}>
-        <ResponsiveContainer minWidth={1} minHeight={1} width="99%" height="100%">
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              cx="50%"
-              cy="50%"
-              innerRadius={55}
-              outerRadius={80}
-              paddingAngle={2}
-              startAngle={90}
-              endAngle={-270}
-            >
-              <Cell fill="#16a34a" />
-              <Cell fill="#e5e5e5" />
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
+        <PieChart width={180} height={180}>
+          <Pie
+            data={data}
+            dataKey="value"
+            cx="50%"
+            cy="50%"
+            innerRadius={55}
+            outerRadius={80}
+            paddingAngle={2}
+            startAngle={90}
+            endAngle={-270}
+          >
+            <Cell fill="#16a34a" />
+            <Cell fill="#e5e5e5" />
+          </Pie>
+        </PieChart>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-display text-2xl font-bold text-slate-900">
             {connectRate.toFixed(0)}%

@@ -1095,7 +1095,7 @@ export function SpeedCopilot() {
       </AnimatePresence>
 
       {/* ponytail: floating mic button to re-enable wake word after denial or manual stop */}
-      {!isActive && (
+      {!isActive && !isRoleplaySession && (
         <button
           onClick={() => { startListeningRef.current(); }}
           className="fixed bottom-6 right-6 z-[60] flex size-12 items-center justify-center rounded-full border border-border bg-card shadow-lg transition-all hover:bg-secondary active:scale-95"

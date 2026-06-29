@@ -1,0 +1,16 @@
+package in.thebotcompany.p2crm.ai.roleplay.builder.entity;
+
+public enum SkillCategory {
+  OPENING,
+  QUALIFICATION,
+  LISTENING,
+  PROJECT_KNOWLEDGE,
+  VALUE_EXPLANATION,
+  OBJECTION_HANDLING,
+  COMPETITOR_COMPARISON,
+  COMMUNICATION,
+  COMPLIANCE,
+  SITE_VISIT_CLOSING,
+  FOLLOW_UP,
+  NEGOTIATION
+}

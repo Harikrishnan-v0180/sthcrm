@@ -1,0 +1,8 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: ${LOCAL_DATABASE_URL:jdbc:postgresql://localhost:5432/p2crm}
+    username: ${LOCAL_DATABASE_USERNAME:p2crm}
+    password: ${LOCAL_DATABASE_PASSWORD:p2crm_dev}

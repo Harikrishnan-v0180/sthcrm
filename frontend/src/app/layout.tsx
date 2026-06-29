@@ -82,6 +82,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Runs synchronously before React hydrates — prevents a flash of incorrect
+// theme class on the <html> element. Rendered inside a Server Component so
+// React 19 never warns about "script tag while rendering". The script is
+// inlined to the SSR HTML and executed by the browser's HTML parser before
+// any React code runs.
+const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('theme')||'light';document.documentElement.classList.remove('light','dark');document.documentElement.classList.add(t==='dark'?'dark':'light')}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -95,6 +102,8 @@ export default function RootLayout({
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="bg-[#F6F6F8] text-[#1d1d1f] flex min-h-full flex-col">
+        {/* Theme FOUC prevention — server component <script>, no React 19 warning */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Providers>{children}</Providers>
       </body>
     </html>

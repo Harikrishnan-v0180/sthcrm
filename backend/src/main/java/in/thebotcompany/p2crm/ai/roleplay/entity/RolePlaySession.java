@@ -91,6 +91,27 @@ public class RolePlaySession {
   @Column(name = "conversation_state_json", columnDefinition = "JSONB")
   private String conversationStateJson;
 
+  // TTS voice resolved server-side on first synthesis call and persisted here
+  // so the same voice is reused for all subsequent turns (including coach debrief).
+  // The frontend never controls these fields.
+  @Column(name = "tts_provider", length = 20)
+  private String ttsProvider;
+
+  @Column(name = "tts_model", length = 50)
+  private String ttsModel;
+
+  @Column(name = "tts_speaker", length = 50)
+  private String ttsSpeaker;
+
+  @Column(name = "tts_language", length = 10)
+  private String ttsLanguage;
+
+  @Column(name = "tts_pace")
+  private Double ttsPace;
+
+  @Column(name = "tts_audio_codec", length = 10)
+  private String ttsAudioCodec;
+
   @jakarta.persistence.PrePersist
   protected void onCreate() {
     Instant now = Instant.now();

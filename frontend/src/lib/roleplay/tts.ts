@@ -14,6 +14,47 @@ export function abortCurrentTts(): void {
   }
 }
 
+export interface DebriefTtsOptions {
+  debriefId: string;
+  turnId: string;
+  onPlayStart?: () => void;
+}
+
+/**
+ * Fetch the stored COACH turn from the backend and play it using the session's
+ * Sarvam voice profile.  Reuses the same audio pipeline as roleplay TTS.
+ *
+ * Resolves when playback ends.  Rejects on network failure or audio error.
+ */
+export async function playDebriefTts(opts: DebriefTtsOptions): Promise<void> {
+  const { debriefId, turnId } = opts;
+
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[COACH-TTS] requestStarted', { debriefId, turnId });
+  }
+
+  abortCurrentTts();
+
+  const response = await rolePlayApi.debriefTtsFetch(debriefId, turnId);
+
+  if (!response.ok) {
+    throw new Error(`Coach TTS request failed: ${response.status}`);
+  }
+
+  const contentType = response.headers.get('content-type') ?? '';
+  const buffer = await response.arrayBuffer();
+
+  if (!buffer || buffer.byteLength <= 44) {
+    throw new Error('Coach TTS returned an empty or invalid audio response.');
+  }
+
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[COACH-TTS] byteLength', buffer.byteLength, 'contentType', contentType);
+  }
+
+  return playBufferedAudio(buffer, contentType, opts.onPlayStart);
+}
+
 export interface BackendTtsOptions {
   sessionId: string;
   /** The persisted AI customer turn whose text the backend will synthesise. */

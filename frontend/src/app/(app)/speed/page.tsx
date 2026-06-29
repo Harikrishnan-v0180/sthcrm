@@ -10,7 +10,10 @@ import AIAskBox from '@/components/speed/AIAskBox';
 import DashboardRenderer from '@/components/speed/DashboardRenderer';
 
 const SPEED_URL =
-  process.env.NEXT_PUBLIC_SPEED_AI_WS_URL?.replace('ws://', 'http://').replace('/ws', '') ??
+  process.env.NEXT_PUBLIC_SPEED_AI_WS_URL
+    ?.replace('wss://', 'https://')
+    .replace('ws://', 'http://')
+    .replace('/ws', '') ??
   'http://localhost:8001';
 
 const QUICK_QUERIES = [

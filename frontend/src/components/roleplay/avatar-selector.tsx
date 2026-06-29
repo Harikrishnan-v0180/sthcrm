@@ -29,13 +29,21 @@ const OPTIONS: AvatarOption[] = [
   },
 ];
 
+function getVoiceLabel(gender: AvatarGender, language?: string): string {
+  if (language === 'en-IN') {
+    return gender === 'MALE' ? 'Mani' : 'Simran';
+  }
+  return gender === 'MALE' ? 'Male voice' : 'Female voice';
+}
+
 interface AvatarSelectorProps {
   value: AvatarGender;
   onChange: (value: AvatarGender) => void;
   dark?: boolean;
+  language?: string;
 }
 
-export function AvatarSelector({ value, onChange, dark }: AvatarSelectorProps) {
+export function AvatarSelector({ value, onChange, dark, language }: AvatarSelectorProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
       {OPTIONS.map((opt) => {
@@ -110,7 +118,7 @@ export function AvatarSelector({ value, onChange, dark }: AvatarSelectorProps) {
                     : 'text-neutral-400',
               )}
             >
-              {opt.voice}
+              {getVoiceLabel(opt.value, language)}
             </span>
           </button>
         );

@@ -90,7 +90,8 @@ public class SecurityConfig {
                         "/api/v1/webhooks/**",
                         "/assets/**",
                         "/swagger-ui/**",
-                        "/v3/api-docs/**")
+                        "/v3/api-docs/**",
+                        "/error")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
@@ -126,6 +127,8 @@ public class SecurityConfig {
         List.of(
             "http://localhost:3000",
             "http://127.0.0.1:3000",
+            "http://192.168.20.110:3000",
+            "https://192.168.20.110:3000",
             "https://app.sritirumalahousing.co.in",
             "https://*.sritirumalahousing.co.in",
             "http://3.108.79.185"));

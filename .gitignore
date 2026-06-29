@@ -30,6 +30,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# runtime logs and JVM crash dumps
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
 # env files (secrets — never commit; .env.example is allowed)
 .env
 .env.local

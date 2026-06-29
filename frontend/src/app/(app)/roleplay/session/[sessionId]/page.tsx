@@ -243,10 +243,10 @@ export default function LiveSessionPage({ params }: PageProps) {
 
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-background">
+    <div className="relative flex h-full flex-col overflow-hidden bg-background">
 
       {/* ── HEADER ─────────────────────────────────────────────────── */}
-      <header className="flex shrink-0 items-center gap-4 border-b border-border bg-card/95 px-5 py-3 shadow-xs backdrop-blur-sm">
+      <header className="relative z-10 flex shrink-0 items-center gap-4 border-b border-border bg-card px-5 py-3 shadow-sm">
         <button
           type="button"
           onClick={handleBack}
@@ -325,7 +325,7 @@ export default function LiveSessionPage({ params }: PageProps) {
 
           {/* Video hero */}
           <div className="relative z-[2] min-h-0 flex-1">
-            <RolePlayVideoAvatar phase={phase} characterName={characterName} />
+            <RolePlayVideoAvatar phase={phase} characterName={characterName} gender={session?.avatarGender === 'FEMALE' ? 'female' : 'male'} />
           </div>
 
           {/* Speech bubble */}
@@ -438,9 +438,6 @@ export default function LiveSessionPage({ params }: PageProps) {
             <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
               {turns.length === 0 && phase === 'CREATED' && (
                 <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-                  <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
-                    <Mic className="size-5 text-muted-foreground" />
-                  </div>
                   <p className="text-xs text-muted-foreground">Start session to begin the conversation</p>
                 </div>
               )}
@@ -548,7 +545,7 @@ export default function LiveSessionPage({ params }: PageProps) {
       </div>
 
       {/* ── BOTTOM CONTROLS ──────────────────────────────────────────── */}
-      <div className="flex shrink-0 items-center justify-center gap-4 border-t border-border bg-card/95 py-4 shadow-xs backdrop-blur-sm">
+      <div className="relative z-10 flex shrink-0 items-center justify-center gap-4 border-t border-border bg-card py-4 shadow-sm">
 
         {phase === 'CREATED' && (
           <button onClick={handleStart} disabled={permissionRequested}

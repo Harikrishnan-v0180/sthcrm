@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Mic, History, BarChart3 } from 'lucide-react';
+import { Mic, History, BarChart3, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TABS = [
   { label: 'New Session', href: '/roleplay', icon: Mic },
   { label: 'My Sessions', href: '/roleplay/history', icon: History },
   { label: 'Analytics', href: '/roleplay/analytics', icon: BarChart3 },
+  { label: 'Session Builder', href: '/roleplay/builder', icon: Sparkles },
 ];
 
 export function RolePlayNav() {
@@ -17,7 +18,8 @@ export function RolePlayNav() {
   return (
     <div className="flex items-center gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-1">
       {TABS.map(({ label, href, icon: Icon }) => {
-        const active = pathname === href;
+        // Exact match for /roleplay (new session), prefix match for sub-paths
+        const active = href === '/roleplay' ? pathname === href : pathname.startsWith(href);
         return (
           <Link
             key={href}

@@ -30,11 +30,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
       throws ServletException, IOException {
     try {
+      String token = null;
       String authHeader = request.getHeader("Authorization");
       if (authHeader != null && authHeader.startsWith("Bearer ")) {
-        String token = authHeader.substring(7);
+        token = authHeader.substring(7);
+      } else {
+        // SSE clients cannot send headers — accept token as query param on the live endpoint only
+        String path = request.getServletPath();
+        if (path.endsWith("/dashboard/intelligence/live")) {
+          token = request.getParameter("token");
+        }
+      }
+      if (token != null) {
+        final String finalToken = token;
         jwtService
-            .validateToken(token)
+            .validateToken(finalToken)
             .ifPresent(
                 claims -> {
                   String tokenType = jwtService.extractTokenType(claims);
