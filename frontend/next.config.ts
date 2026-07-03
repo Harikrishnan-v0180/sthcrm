@@ -11,15 +11,13 @@ const nextConfig: NextConfig = {
   // Turbopack to inline the package through the app bundle instead.
   transpilePackages: ['framer-motion'],
   // Proxy rewrites — used when NEXT_PUBLIC_API_URL is a relative path (e.g. /api/v1).
-  // All backend and Speed-AI traffic flows through port 3000, keeping a single
-  // browser origin (important for HTTPS LAN testing where mixed-content is blocked).
+  // All backend traffic flows through port 3000, keeping a single browser
+  // origin (important for HTTPS LAN testing where mixed-content is blocked).
   async rewrites() {
     const backend = process.env.BACKEND_PROXY_ORIGIN ?? 'http://localhost:8080';
-    const speedAi = process.env.SPEED_AI_PROXY_ORIGIN ?? 'http://localhost:8001';
     return [
       { source: '/api/v1/:path*',  destination: `${backend}/api/v1/:path*` },
       { source: '/assets/:path*',  destination: `${backend}/assets/:path*` },
-      { source: '/speed-ai/:path*', destination: `${speedAi}/:path*` },
     ];
   },
 };

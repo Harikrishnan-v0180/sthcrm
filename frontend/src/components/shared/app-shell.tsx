@@ -6,10 +6,9 @@ import { Sidebar } from './sidebar';
 import { TopBar } from './top-bar';
 import { Toaster } from '@/components/ui/sonner';
 import { MentorFloatingButton } from '@/components/mentor/mentor-floating-button';
-import { SpeedCopilot } from '@/components/speed/speed-copilot';
 import { cn } from '@/lib/utils';
 
-const IMMERSIVE_ROUTES = ['/speed', '/roleplay/session'];
+const IMMERSIVE_ROUTES = ['/roleplay/session'];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -45,7 +44,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <MentorFloatingButton />
-      <SpeedCopilot />
       <Toaster position="top-right" richColors />
     </div>
   );

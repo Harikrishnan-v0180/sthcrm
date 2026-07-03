@@ -48,7 +48,6 @@ const navItems: NavItem[] = [
     roles: ['SUPER_ADMIN', 'SALES_HEAD', 'SALES_MANAGER', 'TEAM_LEAD', 'SALES_EXECUTIVE', 'CP_MANAGER'],
   },
   { label: 'Performance',      href: '/leaderboard',      icon: Trophy,          group: 'analytics' },
-  { label: 'Speed',            href: '/speed',            icon: Zap,             group: 'ai' },
   { label: 'Mentor',           href: '/mentor',           icon: Sparkles,        group: 'ai' },
   { label: 'Meeting Notes',    href: '/mom',              icon: FileAudio,       group: 'ai' },
   { label: 'Role-Play',        href: '/roleplay',         icon: MessagesSquare,  group: 'ai' },
